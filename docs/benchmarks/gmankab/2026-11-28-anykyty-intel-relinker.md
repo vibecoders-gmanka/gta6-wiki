@@ -89,3 +89,13 @@ REA traced the 127 waiting variants of the sampled program. The live layout cont
 The saved table at the next refusal had a sampler override to skip sRGB decoding. Its typed heap child used the same numeric class and dimension. The heap key represents that override through the heap binding. Commit `b181ff94bcd` uses the live sampler state when it checks whether the heap can be rebound to the table. Five focused tests passed, including a binding with the required override and rejection after the live override changed.
 
 On the same 141 synthetic variants, the sampler change reduced waits from **127 to 67**. Prepared recipes covered the 60 variants in the buffer-format group that had previously waited. The build for the RX 6800 retest uses the saved manifest with 2,432 module and 1,854 graphics pipeline records. These figures cover the offline replay of one program.
+
+### RX 6800 run with the heap-to-table corrections
+
+The packaged `b181ff94bcdf` runtime rebuilt 2,437 shader modules and released startup after 128.80 seconds of manifest work. VideoOut completed its first flip at process second 143.00. The image-matched Continue input advanced the title. In the loading-artwork window at seconds 225–255, REA measured 848 completed flips (28.27/s) with 33.91 ms p95 spacing, 11.51% graphics-engine activity and 5.41 CPU cores. One second contained no completed flips.
+
+The title exited with status 139 after 4 minutes 20 seconds. Its last flip was #3,128 at process second 256.99, 77.26 seconds after Continue. REA matched the fault location and signal code to the earlier guest pointer-range assertions. The kernel recorded no graphics-ring reset during this trial, and Niri kept its PID. The title logged zero synchronous compute waits before the assertion. The run ended before the longer transition windows measured in the earlier trials.
+
+### APR completion publication retest
+
+AnyKyty's APR write-address helper wrote the completion value through a copy and again through an atomic store. An existing AnyPS5 change publishes the completion once after validating the guest word. I applied it as `9c9a92c179ca` with the original authorship and kept the preceding renderer fixes. REA captured all 13 APR and AMPR tests passing, including the completion-store fixture. The rebuilt read-only loader resolved all 62 mappings with the same three converted inputs. The title retest reused the preceding startup seed and renderer settings. [APR completion PR](https://github.com/boykopovar/AnyPS5/pull/24924)
