@@ -221,3 +221,27 @@ The AMD shader cache had grown to 15 GB across several builds. About 1 GB of it 
 
 - **Trees still sway back and forth** in both ray-traced sessions, with `VICTORY_SUBMIT_FRAMES=0` as well. The drop-out fix does not cover it, and this matches the uneven frame presentation in the pacing data above.
 - **Series S output** cannot go lower without a loss: below 1920×1080 the interface goes with it. `VICTORY_FFX_SCALE` crashed the title on Series S in an earlier fork test (division by zero at `+0x28f03e8`).
+
+## November 29, 2026 · LibsMQG/hle-d3d12-amd, boat
+
+**Run by** [@sillynocodecat](https://github.com/sillynocodecat)
+
+**Build and setup** [LibsMQG/hle-d3d12-amd](https://github.com/LibsMQG/hle-d3d12-amd) at `59a6da3` (2026-11-28), release build (`cargo build --locked --release -p victory`), with two local commits that change no rendering: DualSense input read from HID reports when XInput slot 0 is empty, and a `-Console` parameter for `scripts\play.ps1`. Started with the author's `play.ps1 -Tuned`, which sized 52 settings to this PC (12 threads, 32 GB). This fork has no FSR yet, so the title ran at its own output resolution, without frame generation. Windows 11, RX 7800 XT.
+
+**Caches** All 25,782 shaders were translated ahead in 224 s; 203 do not translate. The pipeline book from eikkapine/victory-amd did not apply: `victory warm --used` made 0 of its pipelines. The first run therefore met every pipeline cold. The second and third runs loaded 4,235 pipelines from the host library at the start.
+
+**Workload** Save 02: opening cinematics, then the boat, played by hand with a DualSense. FPS is the median of the layer's 5-second lines with at least 1,000 draws per frame during controllable gameplay on the boat.
+
+| Run | Console | Gameplay sampled | FPS median | Worst 10% | Spread (σ) | Card busy |
+|---|---|---|---|---|---|---|
+| First run, cold pipelines | Series X | Not comparable | 2.7–3.3 while ~3,000 pipelines were queued | — | — | ~12% |
+| Second run, warm | Series X | 114 s (23 lines) | 13.7 | 10.8 | 1.5 FPS | 57% |
+| Third run, warm | Series S | 36 s (8 lines) | 12.2 | 11.8 | 0.2 FPS | 45% |
+
+- **Cold pipelines** In the first run up to 44% of each frame's draws were dropped for want of a host pipeline (1,639 dropped against 2,115 drawn at the worst line), with about 3,000 queued and made at roughly 4 per second. The picture was black or washed out with only subtitles and the interface visible for several minutes. Characters, then the sky, then the water and the boat appeared as the queue drained. Judge this fork only after a warm run.
+- **Smoothness** The player found the warm Series X run much steadier than eikkapine/victory-amd (fewer hitches and drops), at fewer frames: a spread of 1.5 FPS around 13.7. Our eikkapine/victory-amd baseline on Series S was 17.7 FPS median in the November 28 manual-play entry, with FSR and frame pacing settings that differ, so the two are not an A/B of each other.
+- **Limit: CPU, not the card** At 73 ms per frame the card was busy 57% of the time. About 32 ms of each frame it had nothing queued: about 11 ms while the layer's submitting thread was preparing the frame (25 ms of preparation, plus 11 ms copying back on the relay thread), and the rest while the title had not submitted yet. Total CPU use was 72% on the 6-core Ryzen 5 5600; the author's numbers are from a 12-core Ryzen 9 5900X.
+- **Series S did not help here** Draws per frame did not fall (3,914 against 3,374), FPS was not higher, and to the player the picture was visibly worse, more so in dark scenes. On eikkapine/victory-amd, Series S had cut draws by 28%.
+- **Memory** During the warm Series X run: private 25.1 GB, working set 15.9 GB, 7.5 GB of RAM free, 11.1 GB of VRAM for the game, and 1.29 GB of VRAM held by `dwm`. Allocation waits for new memory (`VICTORY_WAIT_RESIDENT`, on by default) added up to 49 s over the cold run, the longest 0.87 s; the switch stays on because turning it off caused device losses on AMD.
+
+[5-second lines of all three runs](../../data/benchmarks/sillynocodecat/2026-11-29-hle-d3d12-amd-boat.csv)
