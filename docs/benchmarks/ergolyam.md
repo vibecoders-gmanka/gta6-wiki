@@ -106,3 +106,13 @@ and 1920×1080 output. The failure therefore reproduced across Wine
 runtimes and PC upscaler providers. Its cause remains unverified.
 
 The detached [Proton compatibility candidate 993dff8](https://github.com/Marvisak/VIctory/pull/994) also ran on Wine Staging 11.21 with the same native D3D12 and DXGI DLLs. It used its own title data and shader cache, the Series S profile, the console upscaler, and scripted Enter and D-pad inputs. The first run presented 2,048 logged frames and was stopped manually during the menu at about 154 seconds. A second run with a warm cache and frame capture raised the same guest breakpoint after frame 256. The sampled GPU junction stayed at or below 42 °C, and peak sampled VRAM in the longer run was 2.67 GiB. Neither run verified story loading or produced an in-world frame-time series.
+
+Read-only GDB inspection through REA located the conditional branch to the
+guest breakpoint. The guest append routine compares the requested byte
+count with the remaining capacity before copying. In the recorded fault,
+the request was 1,728 bytes and the remaining capacity was 80 bytes.
+The caller chain initializes a 32 KiB stack-backed buffer before processing
+the startup transition. Its ownership and the reason the serialized data
+exceeds the available space still need runtime verification. The breakpoint
+was preserved. REA evidence for the branch is
+`ev_ce4c58d272b16b0bbdbe8c7d595604c93fa74ea3e3f0d3b64f6fc8525d16a50c`.
