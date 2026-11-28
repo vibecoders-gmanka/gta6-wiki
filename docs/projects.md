@@ -85,6 +85,21 @@ These repositories and commits were checked as source. The BC-250 reports use it
 - Celegans12's AnyKyty branch for Ghost of Yōtei resolves a GPU-written page once per shader resource table walk and can time GPU work by shader and guest marker. The timing commit credits earlier KytyPS5 implementations by joshweible and Erlou93. The metadata walk is relevant to Vulkan renderer readback measurements on the RX 6800. [Resource table reads](https://github.com/Celegans12/AnyPS5-Ghost-of-Yotei/commit/b8bcc23747c3034d562c7fd28d9323585d12403e) · [GPU timing](https://github.com/Celegans12/AnyPS5-Ghost-of-Yotei/commit/a40b89a3579e1a9147fe2e45dcb75161f58bb4ab)
 - In the Xbox forks, `zocram4cc/victory-linux-perf` corrected a launch setting that inadvertently disabled deferred waits. SlaktarnVI targets RDNA4 under Proton. The wiki has separate `victory-amd` results from @sillynocodecat. [Deferred wait fix](https://github.com/zocram4cc/victory-linux-perf/pull/3) · [SlaktarnVI source](https://github.com/Slaktarn700/SlaktarnVI/commit/03f0f1042cb1c00f79c7d9397a89ed836439ccec) · [Victory AMD benchmark](benchmarks/sillynocodecat.md#november-2728-2026--eikkapinevictory-amd-opening-cinematics-and-the-boat)
 
+### November 28 social-source follow-up
+
+These are source checks and maintainer reports. No local title benchmark used these revisions. GitHub counts are a snapshot, and contributor counts can include inherited history.
+
+| Repository | Platform and changes | Stars | Contributors | Open / total PRs |
+|---|---|---:|---:|---:|
+| [KytyPS5-Native beta](https://github.com/dmorazasanchez/KytyPS5-Native-beta/blob/b37cf543ce864c95f323555c1123cf636c7cfcf1/README.md#gta-vi-on-cachyos) | PS5 on CachyOS, AMD BC-250. The maintainer reports about 30 rendered FPS and 60 displayed FPS with 1080p rendering, Helix upscaling and FSR 3 frame generation. The implementation captures the game's depth and motion vectors during the TAA pass. | 48 | 120 | 0 / 2 |
+| [Ekt0re/KytyPS5](https://github.com/Ekt0re/KytyPS5/commit/b4ec7ffd793f9b5bd09d72adf640e4eee0d9c413) | PS5 through Vulkan. Bypasses the per-CU L0 cache for compute buffers written and shared across waves with a workgroup barrier. The author links stale reads on RADV to facial animation errors and includes Wave32 and Wave64 tests. | 0 | 125 | 0 / 0 |
+| [VIctory Linux Proton](https://github.com/kroeeee-eeee/VIctory-Linux-Proton-Wine-7900XT-XTX/blob/a4ceb63060e82d0792342b1fc5054a2b663b5a22/LINUX.md) | Xbox through Proton and RADV. The author reports about 20–25 FPS standing in the open world and 13–14 FPS while turning quickly on an RX 7900 XT. The repository includes an optional Wine mapping lookup patch and describes the memory settings of its test runs. | 5 | 110 | 0 / 2 |
+| [VIctory BigCheese](https://github.com/computermakemegta6/VIctory-BigCheese/tree/amd) | Xbox Cool Fox derivative with launch presets for 16 GB system RAM and 8 GB GPU memory. | 20 | 2 | 0 / 0 |
+| [victory-rx6600](https://github.com/olivertgwalton/victory-rx6600/commit/5c57cd5f5a8d98bff56337b7c32a19a67d11b878) | Xbox Victory derivative that replaces three polling waits with waits that are woken by the relevant event. | 0 | 137 | 0 / 1 |
+| [nativ64](https://github.com/Ybucaille/nativ64) | Separate Linux native Xbox host API library. Its first adapter uses Victory, and its coverage map tracks the remaining Windows imports. | 7 | 1 | 1 / 1 |
+
+Reddit's BC-250 thread still points to Superkeka's previously recorded CI build. Senaxx's public X clip reports ray tracing under KytyPS5 and names no source revision. The visible Fluxer channels pointed to the Xbox repositories above and discussed the existing PS5 builds. [Reddit BC-250 thread](https://www.reddit.com/r/BC250Gaming/comments/1y6xjn3/gta_6/) · [Senaxx clip](https://x.com/Senaxx/status/2125878651321233884)
+
 ## PS5 and Xbox storage comparison
 
 The 201.64 GiB PS5 package and Xbox working directory reside on the same Btrfs volume with `compress=zstd:8`. Btrfs applies compression to extents. `compsize` measured a physical-to-uncompressed extent ratio of about 100.0% for the PS5 package and 99.8% for the Xbox directory.
