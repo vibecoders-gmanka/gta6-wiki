@@ -32,4 +32,23 @@ The same loss of lookahead progress appeared in the live warm run. In the three 
 
 The repeat reached the opening credits. A 45-second sample at title seconds 820–865 averaged **2.93 FPS**, **21.36%** graphics-engine activity and **2.79%** compute-engine activity. A low-priority build overlapped this sample. The emulator later exited about **30.6 seconds** after its last completed flip with the same guest watchdog signature seen in the stock ray-tracing run. The terminal REA trace recorded almost no scheduler wait time. The package was still readable four seconds before exit, and the kernel logged no graphics reset in this repeat. [Stock ray-tracing run](2026-11-28-flo-stock-ray-tracing-radv.md)
 
-I built the patched emulator as `97d69ed1` and started the follow-up with the same seed. The build's cache key includes the changed renderer files, so the follow-up uses the emulator's shader-store validation before boot. No open-world result has been recorded for the patched build yet.
+## Lookahead capacity fix in 3D
+
+I ran `97d69ed1` with the same save and cache seed as the warm repeat. The changed renderer has its own shader-store key. Before the timed title run, validation retained **3,204 of 3,217** stored modules and precompilation created **2,871** pipelines with zero shader translation failures. Runtime startup found all **3,210** recipes and had zero to retranslate. I used the same RX 6800, RADV, software ray-query path and 1080p output, with the Vulkan recorder off. A low-priority build overlapped the first 3D samples.
+
+The patched run reached the first sustained 3D reports around title second 440. I aligned the comparison by this phase because the Cross press and startup sequence occurred earlier. The captures show similar opening scenes with differences in camera position and rendering workload.
+
+| Build and scene | Title seconds | Completed flips | FPS | 95th-percentile gap | Graphics engine | Compute engine |
+|---|---:|---:|---:|---:|---:|---:|
+| Warm repeat, opening 3D | 485–515 | 61 | 2.03 | 600.33 ms | 24.44% | 2.19% |
+| Lookahead fix, opening 3D | 445–475 | 44 | 1.47 | 950.22 ms | 24.99% | 2.14% |
+| Warm repeat, later opening scene | 675–690 | 15 | 1.00 | 1,233.39 ms | 57.92% | 2.97% |
+| Lookahead fix, later opening scene | 635–650 | 17 | 1.13 | 1,049.81 ms | 51.06% | 3.33% |
+
+The warm repeat resolved none of the **74,834** jobs in the later 15-second sample. The patched worker resolved **34,468** jobs and supplied **238** hits to the command thread in its corresponding sample. Each of the following twelve five-second reports at title seconds 690–750 also had successful resolutions and hits. The combined drop counter includes evicted results as well as dropped jobs. This verifies that the worker kept making progress under pressure. The different scene workloads and measured frame rates leave an FPS benefit unverified.
+
+In a nearby 24-second patched opening trace, REA counted **9,730** `CommandScheduler::Wait` calls with **2.22 seconds** of summed self time, and **4,569** submissions with **1.06 seconds** of summed self time. The controller probe delivered look and movement input during the opening sequence, and the captures show camera cuts. Player-controlled movement remains unverified.
+
+Late in the opening credits, the patched run hit another wave of pipeline compilation. Title seconds 825–865 had **25 flips**, **8.82%** graphics-engine activity and **5.19 CPU cores**. The longest completed flip interval was **18.30 seconds**. The renderer reported 89 shaders compiled over 30.1 seconds and 30.3 seconds of guest clock holds while waiting for compiles. REA measured **64.32 seconds** of summed caller self time across 17 Vulkan compute pipeline creations in the nearby 24-second trace. Those calls overlapped across workers. Rendering resumed after the burst, and the read-only package health checks continued to pass.
+
+I built the same lookahead change and the compatibility commits on Flo's `c73c0ea7` base to prepare a separate shader-resource readback comparison. REA captured successful exits from the resource-materialization, resource-tracking, readback-batch and readback-wait host tests. The GPU forwarding, early submission and branch-union paths still need measurement on this RX 6800. [Flo's merged readback changes](https://git.disroot.org/flo/kyty/pulls/99)
