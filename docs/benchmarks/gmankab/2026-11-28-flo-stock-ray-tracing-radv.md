@@ -19,6 +19,12 @@ The 520–550 sample includes ten full seconds without a completed flip. The fiv
 
 REA inspected the 24-second Tracy capture around the first native dispatches. Time attributed to `BufferCache::ReadMemory(caller)` and `CpOpDispatchIndirect` was about **12.17 s** and **11.88 s** respectively, summed across matching events that can include waits and overlap across threads. The available images show the opening sequence. Player control and open-world frame times remain unverified.
 
+## Credits and terminal watchdog
+
+At title time 1050–1110 the run completed **165 flips at 2.75 FPS**, with a 434 ms 95th-percentile gap, 13.67% graphics-engine activity, and 2.72% compute-engine activity. The longest gap was 6.65 seconds. Later pause, Circle, and opposite right-stick inputs produced no confirmed response. The captured changes followed the credits sequence.
+
+REA matched the terminal fault to an instruction that deliberately writes zero to address zero. The same site appeared in six earlier local reports. It ran **30.59 seconds after the last completed flip**, and the graphics engine was active for **0.036%** of the sampled stall. The last package read check passed **12.16 seconds before the fault**, and the kernel log showed no GPU reset around the exit. The emulator exited with code 65 at title time 1250.62. These observations fit the prior [guest watchdog](2026-11-28-anyvi-package-liveness.md#dawn-watchdog). The first thread or operation to stop making progress remains unidentified.
+
 ## Readback copy-queue comparison
 
 I switched the existing `copy_queue` setting on, off, on, and off in the same running title. Each measurement excludes the first three and last two seconds of its phase. The readback columns use three full five-second counter intervals within each measurement.
