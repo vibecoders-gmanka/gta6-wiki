@@ -23,3 +23,21 @@ The first run seeded the recorded pipeline manifest and shader code. It built al
 The warm retry restored **1,830 shader modules**, reused **105.26 MB** of Vulkan pipeline cache data, and released the startup manifest in **0.18 seconds**. The first completed guest flip came at **13.81 seconds**. It passed Continue and exited after **87 seconds** with status **133**, consistent with SIGTRAP. The last capture showed the illustrated loading screen. The abort site is unknown. The kernel logged no graphics-ring timeout or reset.
 
 A second warm retry enabled Kyty's console log. REA measured **1,498 completed flips in 50 seconds (29.96/s)** during illustrated loading, with **33.50 ms** p95 spacing and **2.08%** graphics-engine activity. The last recorded completion came at **166.97 seconds**. The title exited at **204 seconds** after Vulkan reported `ErrorDeviceLost` during submission. AMDGPU logged a graphics-ring timeout for the title process and a successful ring reset. Niri stayed alive with its original PID. The most recent shader translation in the log matches the compute program tracked in the upstream report. Submission timing leaves the exact stalled command unresolved. [Upstream first-scene device-loss report](https://github.com/simnJS/AnyPS5/issues/314)
+## Newer `arch/30fps` runtime with emulated ray tracing
+
+I rebuilt the Linux native relinker and the 58 runtime targets from local revision `7f69246264`, based on `d470bac6ca`. The relinker passed three conversion tests. REA observed a byte-identical Linux x86-64 title executable compared with the previous conversion and verified both bundled Linux modules. The source executable's hash stayed the same. The Linux loader resolved all dependencies from the updated runtime or the host with the package mounted read-only. [Upstream revision](https://github.com/simnJS/AnyPS5/commit/d470bac6ca194860f74a466372ec3394dd6448ca)
+
+I ran with emulated ray tracing and ray tracing diagnostics off for comparison with the earlier forced-native ray query runs. It used the existing shader code and pipeline manifest seed. The runtime prepared all 2,049 manifest modules and 524 manifest pipelines and released the guest after 258.9 seconds of manifest work. The first completed VideoOut flip was at process second 272.68. An image-matched Continue input advanced to the loading artwork.
+
+During a 30-second shader preparation sample, REA measured 11.91 CPU cores and 0.19% process graphics-engine activity, with no completed flips. After release, completed VideoOut timestamps and process AMDGPU counters used the same monotonic clock.
+
+| Scene | Process seconds | Completed flips | Flips per second | p95 spacing | Graphics engine | Process CPU |
+|---|---:|---:|---:|---:|---:|---:|
+| Startup presentations | 277–307 | 740 | 24.67 | 33.57 ms | 2.32% | 1.70 cores |
+| Transition to loading artwork | 315–345 | 861 | 28.70 | 33.44 ms | 4.49% | 2.12 cores |
+| Loading artwork | 390–420 | 742 | 24.73 | 49.77 ms | 11.82% | 6.26 cores |
+| Last measured loading artwork | 425–450 | 532 | 21.28 | 63.49 ms | 12.17% | 7.22 cores |
+
+The last completed flip came at process second 454.64. The title exited with status 139 after a guest breakpoint assertion. REA mapped the instruction through the executable's ELF load segment and verified that the guest reached the assertion after a pointer lookup missed both entries in a thread-local translation table. The trace does not identify where the table or pointer was populated. The kernel logged the CPU exception and no graphics-ring reset. The final captures still showed loading artwork.
+
+I also prepared `test/anykyty-arch30-99885-radv` with the same five compatibility commits over a newer upstream revision that includes smaller shader modules and depth-cache fixes. This comparison used the pinned build. [Newer upstream revision](https://github.com/simnJS/AnyPS5/commit/99885b9f06be50558e29613f2644f8bbb9b0eb91)
