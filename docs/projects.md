@@ -147,6 +147,19 @@ REA read the compute float mode from the serialized stage keys in two earlier Fl
 - `developer/victory-coolfox-linux` is a distinct Xbox fork targeting Fedora 45 and an RTX 5080. It has `main` and `no-copies` branches. The latest `main` adds notes on imported hardware ray-tracing work and marks the listed title behavior as unconfirmed by the fork's own runs. [GitServer source](https://gitserver.click/developer/victory-coolfox-linux/commit/7a10e5f7879fad2ce780679eb253c8408dd4ec8e)
 - GTaHub's API redirects the `Trex/Whiplash` URL to `Trex/Dolores`. Both export links refer to the same downstream NVIDIA Victory project. [Canonical repository](https://git.gtahub.st/Trex/Dolores)
 
+### November 29 Fluxer fork checks
+
+The export added no distinct PS5 GTA VI runtime to the test list. `virax22/KytyPS5-GTA` and `simnJS/KytyPS5-GTA` had the same `main` commit, and that line targets GTA V. `Axellito/AnyKytyVI` still pointed to its initial import. Flo's linked `grand-theft-shaders` head documented its Windows launcher. [Shared KytyPS5-GTA head](https://github.com/simnJS/KytyPS5-GTA/commit/73ea67a15bc9e58b1dc2f36537ffe6a6b6e6eb59) · [AnyKytyVI head](https://git.disroot.org/Axellito/AnyKytyVI/src/commit/e493a221433e75680bc7d8fe17e361fded56487a) · [Flo branch head](https://git.disroot.org/flo/kyty/commit/cddcb72da5f23d56ac3ff9026f89f23e84dd5fa8)
+
+Two Xbox Victory derivatives in the export publish AMD Linux results. These figures come from their maintainers. Contributor totals can include inherited history.
+
+| Repository | Source finding | Stars | Contributors | Open / total PRs |
+|---|---|---:|---:|---:|
+| [VIctory-xmem](https://github.com/lobomfz/VIctory-xmem/blob/ca97da24162ece5cf25a041b5856f96f1fe7f014/README.md) | Patches RADV to map title memory on the GPU. The maintainer reports about 44 FPS at 1080p with Series X and ray tracing off on an RX 9070 XT under Arch Linux and Wine 11.22. The default configuration has a facial rendering issue. | 9 | 1 | 3 / 3 |
+| [Legendary](https://github.com/maakiopus/Legendary/blob/01a1e5821b01640f32f8b8a5ff2bf22bede572e7/docs/linux-worklog.md) | RX 7900 XTX Proton and vkd3d-proton port. The maintainer's fixed-save test reported 166.0 ms with GPU copyback skipped for shader-written write-combined ranges, compared with 171.4 and 170.6 ms in the two controls. [Measured change](https://github.com/maakiopus/Legendary/commit/24664d0a9d15) | 2 | 122 | 0 / 0 |
+
+Breakwater's open PR documents a test of VIctory-xmem on an RX 7900 XTX and adds a launcher for that repository. It uses the same renderer source. [Breakwater PR #1](https://git.disroot.org/bonaza/breakwater-victory-7900xtx/pulls/1)
+
 ## PS5 and Xbox storage comparison
 
 The 201.64 GiB PS5 package and Xbox working directory reside on the same Btrfs volume with `compress=zstd:8`. Btrfs applies compression to extents. `compsize` measured a physical-to-uncompressed extent ratio of about 100.0% for the PS5 package and 99.8% for the Xbox directory.
