@@ -116,3 +116,15 @@ the startup transition. Its ownership and the reason the serialized data
 exceeds the available space still need runtime verification. The breakpoint
 was preserved. REA evidence for the branch is
 `ev_ce4c58d272b16b0bbdbe8c7d595604c93fa74ea3e3f0d3b64f6fc8525d16a50c`.
+
+A follow-up distinguished the two buffers. The 32 KiB buffer stages a
+packet on the stack. At the end of the scope, the guest selects a destination
+through an indexed table, aligns its write cursor, and appends the packet.
+The bounds check subtracts the destination cursor from the destination
+capacity. All six recorded breakpoint contexts had a cursor of 98,224
+bytes, 80 bytes remaining, and a 1,728-byte packet. This puts the
+destination capacity at 96 KiB. Enlarging the stack buffer would therefore
+leave the failing destination check in place. The table's consumer and
+the condition that should drain or rotate the destination remain unknown.
+REA evidence for the arithmetic is
+`ev_a3bef51dd3d14fc7f5369c20525087a06a5f6b356dca9c42a30aba455c7442a2`.
