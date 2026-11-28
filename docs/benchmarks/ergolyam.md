@@ -128,3 +128,37 @@ leave the failing destination check in place. The table's consumer and
 the condition that should drain or rotate the destination remain unknown.
 REA evidence for the arithmetic is
 `ev_a3bef51dd3d14fc7f5369c20525087a06a5f6b356dca9c42a30aba455c7442a2`.
+
+### Matched startup with a container-local audio sink
+
+The FXceless control reports associated the same stream failure with the
+absence of a working Wine playback endpoint. We repeated the no-input
+Series S startup on the RX 6600 at VIctory `63bcca4` using its diagnostics
+build, Wine Staging 11.21, the same warm prefix and cache, PC FidelityFX,
+and no frame capture. Weston used the same 1920×1080 virtual output. The
+configured FSR input remained 1280×720. These startup runs used the
+existing baseline RT behavior and did not exercise in-world RT.
+
+The intervention started PipeWire, pipewire-pulse and WirePlumber as
+the Wine UID in an isolated D-Bus session. It loaded a stereo 48 kHz
+`module-null-sink` named `victory_null` with `pactl` and started the same
+launch with `PULSE_SERVER=unix:$XDG_RUNTIME_DIR/pulse/native` and
+`PULSE_SINK=victory_null`. The launcher removed the session bus address
+and PID from the title environment. A preliminary run that inherited
+the D-Bus session ended in a Weston segmentation fault after 3 seconds
+and was excluded from the matched comparison.
+
+| Audio endpoint | Outcome | Sampled peak VRAM | Peak GPU junction / CPU package |
+| --- | --- | --- | --- |
+| No Pulse socket | Guest breakpoint at about 23 s, last logged frame 256 | 2.98 GiB | 37 °C / 54 °C |
+| Container-local null sink | 48 kHz Wine playback stream, logged frame 1,024, stopped at the 70 s launch cap | 2.98 GiB | 39 °C / 50 °C |
+
+The audio run logged 512 startup frames in 17.07 seconds between the
+frame 512 and 1,024 counters. These are aggregate startup intervals.
+The comparison reproduced the audio dependency on a second GPU and
+runtime configuration. It leaves the guest stream's internal consumer
+unidentified.
+
+[Independent FXceless control](gmankab/fxceless-startup-controls.md) ·
+[Control telemetry](../../data/benchmarks/ergolyam/2026-11-29-victory-series-s-audio-control.csv) ·
+[Audio telemetry](../../data/benchmarks/ergolyam/2026-11-29-victory-series-s-audio-null-sink.csv)
