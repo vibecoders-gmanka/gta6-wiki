@@ -168,3 +168,23 @@ frame capture. It reached the first-run Rockstar legal terms screen by
 frame 2,200. Frame 3,800 still showed the disabled confirmation control
 with both boxes unchecked. I stopped the isolated Wine process at about
 102 seconds. There was no logged guest breakpoint in this run.
+
+### First Series S 3D submissions after setup
+
+The `63bcca4` diagnostics build reused the container-local 48 kHz audio
+route and warm startup cache. After first-run confirmation in the
+isolated profile, it entered the loading transition and reached frame
+6,033, the first frame where the runtime counted at least 500 draws
+(727). Captures around this point remained black. The test therefore
+confirms submission of the first 3D workload and leaves visibility
+and player control unverified. The run used a 300-second limit and the
+baseline's incomplete RT path. FidelityFX again reported a 1280×720
+configured render size and a 1920×1080 upscaler target.
+
+Wine's HLSL compiler rejected a raw UAV load in the indirect argument
+clamp. One early 3D report averaged 2,050.6 ms per frame. It attributed
+875.3 ms to copies and 90.8 ms to GPU time and reported 2,727 dropped
+indirect operations. This was an aggregate interval while pipelines
+were still being compiled, with 1,100 reported missing and 849 being
+made. The one-second telemetry ended before the 3D interval, so its
+temperature and memory samples cover startup and loading only.
