@@ -24,3 +24,18 @@ REA also measured a later interval near **916 seconds** with **7 completed flips
 The title reached further into the credits with its package reader still live. During a **60-second** late window it completed **47 flips** at **0.78 flips/s**, with a **2,833 ms** p95 interval and **43.50%** graphics-engine activity. Across an earlier 18.99-second controller check it completed **23 flips**, and REA matched all three alternating right-stick commands to events on the virtual device the emulator opened. The screenshots showed changing shots within the credits sequence, so they leave player camera control unverified.
 
 The launch ended with an interruption marker after **1,556.69 seconds**. The last completed flip was about **0.86 seconds** earlier. All **104** package checks passed, with the final read **11.13 seconds** before the interruption. No guest exit record or mount failure marker was present. Controllable open-world gameplay at 30 FPS remains unverified.
+
+## November 29 matched street replay
+
+I tested the single-worker lookahead from Flo’s `98dc4e47` with local CPU-replay revision `6cf63346`. Lavapipe 26.2.7 and headless Weston ran in a sandbox without access to the RX 6800. After one warm-up per setting, the same captured street sequence ran eight times in ABBA order. Every measured pass recorded **four flips, 20 submissions, 2,104 draws, 3,957 dispatches and 204 readbacks**, with zero new pipelines and zero pacing timeouts. The replay released one recorded register wait per measured pass. [Street capture and replay setup](2026-11-28-kyty-3d-street-capture-and-shader-cache-verification.md#november-29-cpu-only-street-replay)
+
+| Median per four-flip pass | Lookahead off | Lookahead on |
+| --- | ---: | ---: |
+| Command-thread CPU time | 1,205.20 ms | 1,203.78 ms |
+| Command-thread CPU time excluding replay memory writes | 949.90 ms | 945.77 ms |
+| Resource-walk phase | 244.02 ms | 240.54 ms |
+| Total process CPU time | 2,832.80 ms | 3,334.50 ms |
+
+REA counted **13,533 reused results in 29,203 lookups (46.3%)** across the run, including warm-ups. The measured mean change in command-thread CPU time excluding replay writes was **+0.67%**, within the replay’s reported uncertainty of **±8.20 percentage points**. Total process CPU time rose by **337–649 ms** in all four pairs. I kept lookahead off for subsequent tests. These measurements cover CPU replay of one scripted scene.
+
+The same revision already includes Flo’s serial index for image-heap changes. REA also captured the existing `materialization_memo` test passing on this build. Its eight checks cover resource key and range reuse, write stamps, heap replay and changes between the walk and cache insertion. [Image serial index](https://git.disroot.org/flo/kyty/commit/94275a4e) · [Resource materialization memo](https://git.disroot.org/flo/kyty/commit/f652ace5)
