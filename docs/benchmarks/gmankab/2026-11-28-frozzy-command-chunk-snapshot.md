@@ -54,3 +54,13 @@ Late in the opening credits, the patched run hit another wave of pipeline compil
 I built the same lookahead change and the compatibility commits on Flo's `c73c0ea7` base to prepare a separate shader-resource readback comparison. REA captured successful exits from the resource-materialization, resource-tracking, readback-batch and readback-wait host tests. The GPU forwarding, early submission and branch-union paths still need measurement on this RX 6800. [Flo's merged readback changes](https://git.disroot.org/flo/kyty/pulls/99)
 
 Flo subsequently opened a lookahead experiment that also makes room at capacity. It adds multiple helpers and image-heap lookahead. The author reports higher hit rates on an RX 7800 XT alongside an increase in command-thread time. I kept the narrower local patch for the comparison and prepared the next build on `eac32bd9`, which fixes stale reads from cached command chunks on RADV. [Flo’s lookahead experiment](https://git.disroot.org/flo/kyty/pulls/102) · [RADV command-chunk fix](https://git.disroot.org/flo/kyty/commit/eac32bd9a596169c2b9e69eb3e2a9c55a5e79bf6)
+
+### Lookahead switch during the credits
+
+I switched `lookahead` on, off and on within the same run. REA used the inner 25 seconds of each 35-second phase to avoid sampling the transitions. The switch disabled all lookahead jobs and then restored the default. The scene continued to change and the phases created different numbers of new pipelines, so these samples measure the worker’s activity and observed frame rate during the switch. They leave its effect on FPS unverified.
+
+| Lookahead | Title seconds | FPS | Graphics engine | Process CPU | New pipelines | Summed lookahead resolve time |
+|---|---:|---:|---:|---:|---:|---:|
+| On | 1540–1565 | 2.56 | 22.53% | 4.73 cores | 10 | 12.08 s |
+| Off | 1575–1600 | 2.20 | 20.90% | 3.75 cores | 17 | 0 s |
+| On | 1610–1635 | 2.64 | 18.22% | 4.48 cores | 0 | 11.25 s |
