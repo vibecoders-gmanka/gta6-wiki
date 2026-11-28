@@ -130,6 +130,23 @@ The export contained 3,955 messages and 283 distinct repository URLs. Forge meta
 
 Flo also merged Frozzy's snapshot implementation into `gta6-bringup`. The author measured **0.46 to 1.41 flips per second** in a 90-second warm comparison using the same world save on an RTX 4070 Ti SUPER. The author reported zero remaining zero-copy waits inside the pool. This is upstream evidence about the snapshot mechanism. The local RX 6800 run used a separate AnyVI revision. [Merged PR #98](https://git.disroot.org/flo/kyty/pulls/98) · [Measurement and source](https://git.disroot.org/flo/kyty/commit/7077de9c)
 
+### Follow-up on the Fluxer export
+
+The second pass found additional public source links on Git CTAG, GitServer and Radicle. The results below come from repository metadata, Git refs, source review and an offline shader-cache check. They add no title performance measurements.
+
+| PS5 project | Source finding | Stars | Contributors | Open / total PRs |
+|---|---|---:|---:|---:|
+| [carbonimax/Kytsu](https://github.com/carbonimax/Kytsu/tree/e2c4e1bdc39e6f1f7fb2bd5cb98701285fdba729) | Active KytyPS5 fork with a compute denormal fix adapted from upstream. Its open FHD output-status change overlaps Flo's existing `--output-1080p` behavior. [Merged denormal patch](https://github.com/carbonimax/Kytsu/pull/215) · [Output status PR](https://github.com/carbonimax/Kytsu/pull/221) | 0 | 132 | 1 / 221 |
+| [Touché PX5](https://github.com/Techx3/TouchePX5/tree/e2dd0dcc44d2e8f9b62238ca8f5eb4b669793e51) | Separately published C# emulator with a Linux Vulkan path. Its compatibility table shows results for other PS5 titles. | 10 | 82 | 0 / 7 |
+| [AnyPS5 OSX Edition](https://github.com/romangalaxys10-spec/AnyPS5-OSX/tree/59f6ab745a980725ac1296e2412db292d1ab71b0) | AnyPS5 derivative centered on Metal, MetalFX and Mach-O. The README refers Linux builds to the upstream instructions. | 43 | 1 | 0 / 0 |
+
+REA read the compute float mode from the serialized stage keys in two earlier Flo recipe stores from the RX 6800. All 3,001 and 1,603 recorded variants respectively used `0xc0`. The Kytsu denormal fix activates when the f32-preserve bits are both set, so none of these recorded variants exercises it. [Flo compute stage key](https://git.disroot.org/flo/kyty/src/commit/0aab9749/src/graphics/shader/shader.cpp) · [Upstream proposal](https://github.com/KytyPS5/KytyPS5/pull/1619)
+
+- A Radicle repository adds a Nix-based Steam Deck bench harness around Victory. It pins downstream fork variants and records repeated A/B runs with live telemetry. Its README reports a loading-screen stall before the measured scene, so it is a source for benchmark design and fork leads. Git returned `5ffaff76226f12086af9b8c12a7c02378f3c3664` for `main`. [Radicle source](https://radicle.network/nodes/radicle.jobby.work/rad:z2Q1tGQtH9yEdRyG5x6v4Bw8qBry5)
+- `qualk/cool_fox` has the exact `f4b48ad766ddbec1a1867022cd42f7645b0dd55e` already in the Cool Fox mirrors. The same forge hosts `hotdaduska/hotscarlett`, another Xbox Victory derivative focused on Series X/S presentation, DLSS and artifact fixes. [Cool Fox copy](https://git.ctag-cf.com/qualk/cool_fox) · [HotScarlett source](https://git.ctag-cf.com/hotdaduska/hotscarlett/commit/b572828f18d6040b28a4bd47eb656383ade6835e)
+- `developer/victory-coolfox-linux` is a distinct Xbox fork targeting Fedora 45 and an RTX 5080. It has `main` and `no-copies` branches. The latest `main` adds notes on imported hardware ray-tracing work and marks the listed title behavior as unconfirmed by the fork's own runs. [GitServer source](https://gitserver.click/developer/victory-coolfox-linux/commit/7a10e5f7879fad2ce780679eb253c8408dd4ec8e)
+- GTaHub's API redirects the `Trex/Whiplash` URL to `Trex/Dolores`. Both export links refer to the same downstream NVIDIA Victory project. [Canonical repository](https://git.gtahub.st/Trex/Dolores)
+
 ## PS5 and Xbox storage comparison
 
 The 201.64 GiB PS5 package and Xbox working directory reside on the same Btrfs volume with `compress=zstd:8`. Btrfs applies compression to extents. `compsize` measured a physical-to-uncompressed extent ratio of about 100.0% for the PS5 package and 99.8% for the Xbox directory.
