@@ -100,3 +100,7 @@ I toggled only the SRT early producer submission setting off, on and off. REA sc
 | Off | 780–805 | 0.48 | 36.01% | 16 | 1.821 ms | 6.269 ms |
 
 The script restored the starting settings. The title continued into the credits with the package health checks passing. [Flo's readback changes](https://git.disroot.org/flo/kyty/pulls/99)
+
+A Cross hold during the nighttime credits displayed **Skip**, then the title switched to a loading screen and later drew a daylight exterior. REA recorded **23 flips in 30 seconds** at title seconds 1030–1060, or **0.77 FPS**, with **38.32%** graphics-engine activity. The follow-up movement and camera probe captured scripted cuts and a fixed camera. The imported save file had no recorded opens or reads by the end of that probe.
+
+I then enabled the existing SRT GPU forwarding verification mode for 45 seconds while keeping the other SRT settings off. REA counted **273 GPU word checks and zero mismatches** across four mode reports. In this mode the renderer uses its regular load to obtain the expected value and records a GPU-side copy for comparison. The sample validates the observed words. Frame pacing with forwarding enabled for normal rendering remains unmeasured. The test restored the starting settings.
