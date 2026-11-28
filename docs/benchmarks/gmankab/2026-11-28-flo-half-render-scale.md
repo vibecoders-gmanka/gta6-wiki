@@ -16,3 +16,15 @@ The half-scale sample contained three full seconds without a flip. A runtime rep
 The scene work and available cache differed between runs, so these windows do not isolate the effect of resolution. The half-scale run remained far below 30 FPS during early 3D.
 
 I held each right-stick direction and then held movement forward and back. The first three captures retained the cinematic camera behind the car. The later captures changed with scene cuts, and a Start press did not show a pause menu in the captured window. The run continued, with player control still unverified.
+
+REA measured these later windows from guest output completions and the process's AMDGPU counters. A low-priority Toolbox build overlapped the first two windows.
+
+| Title window | Completed flips | Flips/s | 95th-percentile gap | Graphics engine | Compute engine | Process CPU |
+|---|---:|---:|---:|---:|---:|---:|
+| Beginning of credits, seconds 780–840 | 172 | 2.87 | 500 ms | 14.58% | 3.00% | 4.47 cores |
+| Later credits, seconds 1075–1135 | 107 | 1.78 | 800 ms | 63.08% | 1.97% | 3.03 cores |
+| Transition after the credits, seconds 1660–1720 | 71 | 1.18 | 1,000 ms | 21.19% | 2.19% | 3.45 cores |
+
+In a 24-second Tracy capture during the credits, REA measured **11.21 s** of summed self time in indirect dispatch and **5.22 s** in buffer-readback callers. Some events include waits and overlap across threads. The later credits window reached 63% graphics-engine activity at 1.78 flips per second. The transition window included an 18.38-second gap between flips.
+
+I repeated the stick and movement tests during the later credits and again after the scene advanced into a new interior. The second probe captured the same camera during the first stick direction, then cuts to a different scene and a white transition. Neither probe established player control. At the last check the run was still presenting frames, and the selected save file had recorded only startup reads.
