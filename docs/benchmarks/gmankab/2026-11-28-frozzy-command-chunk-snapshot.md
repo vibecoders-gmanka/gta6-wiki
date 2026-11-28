@@ -14,4 +14,12 @@ The archive contained **3,203 shader variants to retranslate**. REA captured **9
 | 440–500 | Black startup screen with overlay | 1,800 | 30.00 | 33.47 ms | 1.30% | 1.21 cores |
 | 550–610 | Same screen, Vulkan recorder switched off | 1,800 | 30.00 | 33.47 ms | 1.41% | 1.20 cores |
 
-The recorder switch changed the submission path and the display remained black. A single Cross press then advanced into the rendered startup logos. The controller check confirms that the title responded at startup. Open-world performance is still unmeasured in this run.
+The recorder switch changed the submission path and the display remained black. A single Cross press then advanced into the startup logos and illustrated loading screen. The controller check confirms that the title responded at startup.
+
+The first run reached a rendered nighttime scene. REA counted **197 flips in 60 seconds** at title seconds 1080–1140, or **3.28 FPS**, with a **366.78 ms** p95 interval. The title averaged **21.78%** graphics-engine activity, **2.67%** compute-engine activity and **4.13 CPU cores**. In a nearby 24-second trace, REA measured **9.40 seconds** of summed self time in 8,536 buffer-readback calls, **3.20 seconds** in indirect-dispatch handling and **2.87 seconds** in download-window batches. Instrumented zones can overlap across threads.
+
+The final counter samples reported roughly **33,000–37,000** streamed bindings per 10 seconds and **1–2 ms** of summed command-chunk fence waits per report. These runs use the default guest-buffer policy, with zero-copy imports disabled. The zero-copy wait counters therefore cannot quantify the snapshot's effect on the wait reduced in Flo's comparison. [Flo's matched comparison](https://git.disroot.org/flo/kyty/pulls/98)
+
+The 19-minute 20-second cap ended the first run while it was still presenting. The package health check passed within three seconds of the end. The kernel logged no graphics-ring timeout or reset in the run window. The nighttime captures do not establish player control.
+
+**Warm repeat.** I copied the completed run's shader cache and save into a new test directory and used the same binary with the Vulkan recorder off from launch. The runtime found all **3,210** recipe variants in its store and reported zero to retranslate. Background pipeline creation finished in **2.02 seconds**, and the module decode burst finished in **7.4 seconds**, down from the first run's 432.4-second initial compile burst. Another Cross press was sent once the cached startup screen stabilized.
