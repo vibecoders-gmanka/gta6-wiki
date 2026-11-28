@@ -162,3 +162,9 @@ unidentified.
 [Independent FXceless control](gmankab/fxceless-startup-controls.md) ·
 [Control telemetry](../../data/benchmarks/ergolyam/2026-11-29-victory-series-s-audio-control.csv) ·
 [Audio telemetry](../../data/benchmarks/ergolyam/2026-11-29-victory-series-s-audio-null-sink.csv)
+
+A follow-up reused the same audio route with scripted setup input and local
+frame capture. It reached the first-run Rockstar legal terms screen by
+frame 2,200. Frame 3,800 still showed the disabled confirmation control
+with both boxes unchecked. I stopped the isolated Wine process at about
+102 seconds. There was no logged guest breakpoint in this run.
