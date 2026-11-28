@@ -16,4 +16,8 @@ The fix runs ray-query recognition while the loop-carried EXEC-masked selects ar
 
 REA captured the full `--bvh-mirror-only` fixture running on the RX 6800 with RADV. The standard harness stopped at its byte-granular robustness check. Setting the existing `KYTY_TEST_ALLOW_COARSE_ROBUST_BUFFER_ACCESS=1` option allowed the fixture to use RADV's four-byte granularity. BVH mirror formats **1, 3, and 10** passed, and the traversal fixture produced equivalent hits in both its **32-lane** and **64-lane** variants. The test exited with code 0.
 
-Native ray-query coverage and frame-rate effects in the title remain unverified. The change lives on a local branch based on the Disroot fork.
+## Offline title shader comparison
+
+I compiled **17 recorded variants from 14 game compute programs** using the original compiler and the reordered compiler. The first capsule extraction misidentified seven variants' input length. I rebuilt those capsule wrappers from the original records' **104-byte compute inputs**. Both compiler runs then emitted every variant using its captured specialization.
+
+REA compared the resulting SPIR-V. All **17 pairs were byte-identical**, and neither compiler emitted an `OpRayQueryInitializeKHR` instruction in the sampled variants. The Radeon fixture demonstrates that the reordered passes can produce correct native hits for supported traversal shapes. The game sample shows that those passes alone leave these particular shaders on software traversal. Full-title coverage and frame-rate effects remain unverified. The change lives on a local branch based on the Disroot fork.
