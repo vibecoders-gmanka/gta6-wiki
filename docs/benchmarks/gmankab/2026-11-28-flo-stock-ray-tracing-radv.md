@@ -19,6 +19,19 @@ The 520–550 sample includes ten full seconds without a completed flip. The fiv
 
 REA inspected the 24-second Tracy capture around the first native dispatches. Time attributed to `BufferCache::ReadMemory(caller)` and `CpOpDispatchIndirect` was about **12.17 s** and **11.88 s** respectively, summed across matching events that can include waits and overlap across threads. The available images show the opening sequence. Player control and open-world frame times remain unverified.
 
+## Readback copy-queue comparison
+
+I switched the existing `copy_queue` setting on, off, on, and off in the same running title. Each measurement excludes the first three and last two seconds of its phase. The readback columns use three full five-second counter intervals within each measurement.
+
+| Title seconds | Copy queue | Flips/s | Graphics engine | Readback calls | Readback submissions |
+|---|---|---:|---:|---:|---:|
+| 620–640 | On | 2.75 | 10.59% | 4,861 | 3,976 |
+| 645–665 | Off | 1.95 | 12.23% | 5,242 | 8,262 |
+| 670–690 | On | 1.75 | 9.97% | 4,901 | 4,160 |
+| 695–715 | Off | 1.05 | 8.52% | 3,401 | 5,166 |
+
+REA verified that copy-queue downloads fell to zero in both off windows. The off windows generated **1.55 submissions per readback call** in total, compared with **0.83** in the on windows. The scenes and pipeline creation counts varied, which limits the frame-rate comparison. I restored the default copy queue at the end of the test.
+
 ## Render-scale comparison prepared
 
 REA verified that the published TAA2U patch matches the original instruction sequence at exactly one location in the local executable. It changes both axes from a scale of two-thirds to one-half. At **1920×1080** output the expected internal size is **960×540**, compared with **1280×720** at the original scale. The exact version and original bytes guard the separate in-memory test input. No game file was changed, and the stock run used the original scale. [Patch source](https://github.com/ZiZc3/VI-Patch/blob/5d3a128cacc9bbd4c5991434a594332a4b8749ee/src/PPSA38500.xml) · [Resolution research](https://github.com/HSgod/ps5-fpsunlocker-gta6/blob/main/SETTINGS.md)
