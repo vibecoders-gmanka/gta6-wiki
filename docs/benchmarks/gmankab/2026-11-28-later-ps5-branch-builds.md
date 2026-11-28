@@ -16,3 +16,7 @@ The cold run reached its **25-minute** limit during first-scene pipeline compila
 The same build's warm run seeded the cache from that cold run. Its startup manifest reported **509** cached compute pipelines and **13** newly created ones before releasing the guest after **22.93 seconds** of preparation. In a separate 45-second illustrated loading window it completed **1,063 presentations (23.62/s)** with **62.27 ms** p95 and **6.58%** graphics-engine activity. These windows measure loading throughout different portions of the animation.
 
 The warm run stopped after **299 seconds**. REA verified that the reported failure came from a guest software assertion. The kernel logged no graphics-ring timeout or reset in this run.
+
+## Updated AnyKyty ray-query fixture
+
+I built AnyKyty `arch/30fps` at `d470bac6ca` as local revision `7f69246264` with the same Intel cache-flush conversion and RADV memory-report workaround. REA captured a successful `kyty_shim_rt_oracle` CTest run. The fixture covers multi-tree and computed-header recognition, per-lane entry conditions, and SPIR-V emission. These checks exercise the compiler on synthetic inputs. Title coverage and the effect on frame times remain unverified for this revision. [AnyKyty revision](https://github.com/simnJS/AnyPS5/commit/d470bac6ca194860f74a466372ec3394dd6448ca) · [BVH recognition changes](https://github.com/simnJS/AnyPS5/pull/350)
