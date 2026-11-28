@@ -114,6 +114,22 @@ Reddit's BC-250 thread still points to Superkeka's previously recorded CI build.
 | [8hodgsonkh/victory-linux-hazza](https://github.com/8hodgsonkh/victory-linux-hazza) | 3 | 111 | 0 / 0 |
 | [DoubleGhosty/cool_fox](https://github.com/DoubleGhosty/cool_fox) | 987 | 116 | 30 / 83 |
 
+### November 28 Fluxer export review
+
+The export contained 3,955 messages and 283 distinct repository URLs. Forge metadata resolved 255 URLs to 247 public repositories after redirects. The forges marked 67 of those repositories as forks. The remaining 28 URLs were unavailable through the public repository checks. The names and source revisions below were checked on November 28. Contributor totals can include inherited history.
+
+| Repository or branch | Source finding | Stars | Contributors | Open / total PRs |
+|---|---|---:|---:|---:|
+| [simnJS/KytyPS5-GTA](https://github.com/simnJS/KytyPS5-GTA/commit/f3a50191967de50ed2a6c4983f9f593993b4fe83) | Adds Linux GPU-stage thread placement using the largest shared last-level cache. The author tested it with Subnautica. The default placement does not change hosts where a single cache spans every allowed CPU. | 14 | 118 | 0 / 0 |
+| [Senaxx/KytyPS5](https://github.com/Senaxx/KytyPS5/commit/ec6c3f18460d6b101bce61b51ca04dfef22ddaba) | The public `main` head reduces Vulkan memory allocation block sizes. The export contains no commit linking this branch to Senaxx's GTA VI clip. | 75 | 116 | 0 / 19 |
+| [chenxiao07/KytyPS5](https://github.com/chenxiao07/KytyPS5/tree/216ce7f16795fd1a2d83fd011585989152982725) | The performance branch documents frame-generation, GPU writeback and Linux page-tracking changes. The published examples concern other PS5 titles. | 528 | 56 | 10 / 137 |
+| [ymatrix1/PortPS5](https://github.com/ymatrix1/PortPS5/tree/aa7d6da4759b3e9d5da8c1e580bf7b3ec3739725) | A separate relinker with Windows executables as its documented target. Its source tracks candidate ports from AnyPS5. | 458 | 8 | 0 / 100 |
+| [bordersky/victory-linux](https://github.com/bordersky/victory-linux/blob/2294b8318bc0a8f269d24066c2279887973e0c72/README.md) | Xbox on Wine and RADV. The author's RX 7900 XT setup carries fixes for persistent pipelines and 16-bit shader loads that affected faces. | 4 | 1 | 0 / 0 |
+| [kcdev1/victory-linux-native](https://github.com/kcdev1/victory-linux-native/commit/06a25dc17435d0a5548c271433bed72ea38e0229) | Xbox with a Linux native PE loader and vkd3d-proton. The revision retains the old texture until its replacement uploads and reports the first unfinished submission after device loss. AMD GPU behavior remains unverified. | 0 | 47 | 0 / 0 |
+| [datingesp-hash/victory-proton](https://github.com/datingesp-hash/victory-proton/tree/e707bd48a1c5342a2da583be7097013793dcc4f5) | Linux launcher for multiple Victory forks. Its launch path can build a Wine server with view-tree lookup changes. | 9 | 1 | 0 / 0 |
+
+Flo also merged Frozzy's snapshot implementation into `gta6-bringup`. The author measured **0.46 to 1.41 flips per second** in a 90-second warm comparison using the same world save on an RTX 4070 Ti SUPER. The author reported zero remaining zero-copy waits inside the pool. This is upstream evidence about the snapshot mechanism. The local RX 6800 run used a separate AnyVI revision. [Merged PR #98](https://git.disroot.org/flo/kyty/pulls/98) · [Measurement and source](https://git.disroot.org/flo/kyty/commit/7077de9c)
+
 ## PS5 and Xbox storage comparison
 
 The 201.64 GiB PS5 package and Xbox working directory reside on the same Btrfs volume with `compress=zstd:8`. Btrfs applies compression to extents. `compsize` measured a physical-to-uncompressed extent ratio of about 100.0% for the PS5 package and 99.8% for the Xbox directory.
