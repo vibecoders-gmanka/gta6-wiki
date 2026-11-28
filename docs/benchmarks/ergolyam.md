@@ -87,3 +87,22 @@ and graphics helper DLLs. The read-only GDKX 10.0.26100.9661 metadata and
 archive index locate the DirectStorage overview and Xbox BVH Builder
 documentation for subsequent streaming and RT work.
 [Wine compatibility investigation](https://github.com/Marvisak/VIctory/issues/844) · [FidelityFX SDK v2.4.0](https://github.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK/releases/tag/v2.4.0)
+
+### Startup breakpoint follow-up
+
+On the same 63bcca4 runtime, two further frame-capture attempts and one
+run without capture reproduced the release breakpoint at RVA
+`0x4dcbc9d`, before story loading. The latest confirmed captured scene
+among those repeats was the first-run subtitle setup at frame 1,000.
+The upper stack frames matched the initial run, with one repeat taking
+a different caller path below the first three frames.
+
+GE-Proton11-14's Wine 11.0 reproduced the same breakpoint in a separate
+prefix. The test installed the GE bundle's three built-in VKD3D
+dependencies in the prefix, while using the same VKD3D-Proton D3D12 and
+DXVK DXGI overrides beside VIctory. This run reached frame 256 and used
+the FidelityFX 4.1.2 provider for the same configured 1280×720 input
+and 1920×1080 output. The failure therefore reproduced across Wine
+runtimes and PC upscaler providers. Its cause remains unverified.
+
+The detached [Proton compatibility candidate 993dff8](https://github.com/Marvisak/VIctory/pull/994) also ran on Wine Staging 11.21 with the same native D3D12 and DXGI DLLs. It used its own title data and shader cache, the Series S profile, the console upscaler, and scripted Enter and D-pad inputs. The first run presented 2,048 logged frames and was stopped manually during the menu at about 154 seconds. A second run with a warm cache and frame capture raised the same guest breakpoint after frame 256. The sampled GPU junction stayed at or below 42 °C, and peak sampled VRAM in the longer run was 2.67 GiB. Neither run verified story loading or produced an in-world frame-time series.
