@@ -188,3 +188,36 @@ indirect operations. This was an aggregate interval while pipelines
 were still being compiled, with 1,100 reported missing and 849 being
 made. The one-second telemetry ended before the 3D interval, so its
 temperature and memory samples cover startup and loading only.
+
+### Wine indirect clamp retest
+
+**Run by** [@ergolyam](https://github.com/ergolyam)
+
+VIctory `d6df981` built the argument clamp with structured word buffers
+and an explicit root signature, preserving the source buffer and the
+ordered work budget. The Windows MSVC diagnostics build and all six
+`indirect::tests::` GPU tests passed under Wine Staging 11.21, with VKD3D-Proton
+selecting the RX 6600 on RADV 26.2.7.
+
+The run command was `wine victory-indirect.exe run <title> --console series-s --execute`
+with a 300-second command cap, the working local audio route, the
+approved first-run profile, warm startup caches, windowed headless
+Weston, 1080p output and the same 720p configured FSR input. Diagnostics
+captured the first 3D frame and offsets of 3 and 10. This build used the
+baseline's incomplete RT path.
+
+The first 3D submission was logged at frame 3,653 with 7,269 draws.
+Its capture showed the opening title card. Both later captures were
+black. The previous argument-clamp compile error was absent. Host
+pipeline creation and missing root views continued to cause drops. An
+early 3D interval reported 3,170.6 ms/frame, including 1,616.7 ms for
+copies and 179.0 ms GPU time. Other intervals varied substantially
+while pipelines were still compiling. These figures do not measure
+controllable gameplay or a speed-up. The process exited with status
+137 after about 252 seconds, before the command cap. The container
+reported no OOM kills.
+
+Across 246 telemetry samples, VRAM peaked at 4.44 GiB, available host
+RAM stayed above 13.1 GiB, and sampled GPU busy peaked at 78%. GPU
+junction reached 42 °C and CPU package reached 56 °C.
+[Telemetry](../../data/benchmarks/ergolyam/2026-11-29-victory-series-s-indirect-clamp.csv)
