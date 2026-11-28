@@ -35,6 +35,7 @@ Run by [@gmankab](https://github.com/gmankab) on the machine below. Each result 
 - [November 28, 2026 · Later PS5 branch builds](2026-11-28-later-ps5-branch-builds.md)
 - [November 28, 2026 · VIcky Blue shader compile-time branch](2026-11-28-vicky-blue-shader-compile-time-branch.md)
 - [November 28, 2026 · Frozzy AnyVI outdoor cinematic](2026-11-28-frozzy-anyvi-outdoor-cinematic.md)
+- [November 28, 2026 · Frozzy AnyVI command-chunk snapshots](2026-11-28-frozzy-command-chunk-snapshot.md)
 - [November 28, 2026 · AnyVI software BVH4 bounds decoding](2026-11-28-anyvi-software-bvh4-bounds.md)
 - [November 28, 2026 · AnyVI indirect shared-memory readback mirror](2026-11-28-anyvi-indirect-lds-readback-mirror.md)
 - [November 28, 2026 · AnyVI with package liveness checks](2026-11-28-anyvi-package-liveness.md)
