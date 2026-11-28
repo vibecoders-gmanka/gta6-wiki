@@ -42,6 +42,7 @@ Run by [@gmankab](https://github.com/gmankab) on the machine below. Each result 
 - [November 28, 2026 · Flo ray-query recognition and EXEC selects](2026-11-28-flo-ray-query-recognition.md)
 - [November 28, 2026 · Flo native ray tracing with a warmed cache](2026-11-28-flo-native-rt-warm.md)
 - [November 28, 2026 · Stock Flo ray tracing with standard RADV](2026-11-28-flo-stock-ray-tracing-radv.md)
+- [November 28, 2026 · Flo compute shader recipe compatibility](2026-11-28-flo-compute-recipe-key.md)
 - [November 28, 2026 · PaN1C27 Kyty indirect-dispatch comparison](2026-11-28-pan1c27-kyty-indirect-dispatch-comparison.md)
 - [Title runs](title-runs.md)
 - [Linux build checks for Foxhound and Belobug AMD](linux-build-checks-for-foxhound-and-belobug-amd.md)
