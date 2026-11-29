@@ -24,3 +24,5 @@ I built AnyKyty `arch/30fps` at `d470bac6ca` as local revision `7f69246264` with
 ## November 29 · AnyKyty arch/30fps Linux rebuild
 
 I built `8b9920f2c55` with the Intel cache-flush relinker changes and RADV memory-report toggle on local branch `test/anykyty-8b9920f2-linux` at `2dd1ecbe8de`. Fedora Linux 45 Toolbox built the Kyty graphics core, runtime libraries, and relinker. REA captured passes for `kyty_shim_rt_oracle`, `relinker_conversion`, `amd64_only_converter`, and `to_intel_linux_stubs` in a sandbox without physical GPU access. The fixtures cover compiler and conversion behavior on this revision. [AnyKyty revision](https://github.com/simnJS/AnyPS5/commit/8b9920f2c5577f60bc7e795baf9426dfd12490cb)
+
+The rebuilt source tree is identical to local revision `88c99079fac7`. The earlier hardware run of that tree reached the loading artwork and ended after a Radeon graphics-ring timeout. [Earlier hardware run](2026-11-28-anykyty-intel-relinker.md#warm-retest-with-restored-shader-layout)
