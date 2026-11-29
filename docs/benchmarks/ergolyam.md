@@ -389,3 +389,14 @@ was 3.01 GHz and peak sampled GPU core clock was 1.55 GHz. The run
 logged no device removal or container OOM kill.
 
 [Intro telemetry with the library fix](../../data/benchmarks/ergolyam/2026-11-29-victory-series-s-pipeline-library-intro.csv)
+
+Two subsequent starts reused the 1,508-key early-use list and library.
+The first logged stack overflows in `victory-pipelines` workers and
+exited with status 3 after frame 32. A second launch with
+`RUST_MIN_STACK=16777216` loaded the library and logged nine loads in
+its first checkpoint, then hit the same worker failure around frame
+32. Both used the same executable, Series S configuration, and
+display/audio setup. The second inherited files saved by the first,
+so the cache contents were not held fixed. The test establishes a
+failure on warm startup and leaves the faulting call chain and its
+relationship to the offline abort unverified.
