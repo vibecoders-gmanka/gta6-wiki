@@ -830,3 +830,77 @@ Across 411 samples, mean system CPU busy was 23.9%, peak GPU busy was
 CPU package and GPU junction reached 56 °C and 48 °C. The median CPU
 mean clock was 2.83 GHz, and the peak GPU clock was 2.60 GHz.
 [Large heap launch telemetry](../../data/benchmarks/ergolyam/2026-11-29-victory-series-s-large-heap-cinematic.csv)
+
+### 2026-11-29 · Measured internal size in the opening cinematic
+
+VIctory `aa54e042c4abc5b2847a11aea1b6fe3c40b1103b` added a debug event
+after each successful host FidelityFX dispatch. The Windows diagnostics
+build, three FidelityFX unit tests and the host upscaler readback test on
+the RX 6600 passed. The title used the prior larger-heap run's cache, the
+same experimental VKD3D-Proton build and Series S profile, and
+`VICTORY_LOG` with `victory_hle::modules::fidelityfx=debug`. The launch
+command was `wine ./victory-typed-handle.exe run '<title executable>'
+--console series-s --execute`, with a 540-second cap and
+`VKD3D_TEST_LARGE_RESOURCE_HEAP=1`.
+
+The first attempt ended with a headless Weston GL segmentation fault
+before presentation. A repeat with a new Wayland socket captured the
+opening cinematic and recorded 60 successful FidelityFX dispatches.
+All 60 reported 1280×720 actual render input and 1920×1080 requested
+upscale output. The PNG captures were 1920×1080. This measures internal
+size for the sampled cinematic. Retail Series S ray tracing remained
+incomplete.
+
+Enter was scheduled at the same startup times. The movement probe
+scheduled `L` at 380–405 s, `J` at 415–440 s, `W` at 450–475 s and `S`
+at 485–510 s relative to input initialization. As before, pulses were
+0.1 s apart to overlap the 0.2 s holds. The last captured frame, 3,888,
+showed a scripted close-up. The launch stopped before the movement
+phases with status 137 at about 397 seconds. The container OOM kill
+counter remained zero and the exit source was unverified.
+
+There were 23 heavy interval reports, with at least 1,000 draws per
+frame, at 1,565.3–10,036.4 ms/frame. No dynamic-descriptor slot
+failures were logged. The final cache checkpoint reported 10 pipelines
+made, 1,911 loaded and zero in-run translations. Both mask-related
+compute refusals still occurred. These intervals do not establish
+controllable-frame performance.
+
+Across 387 samples the retry averaged 24.6% system CPU busy, with 99%
+peak GPU busy, a minimum of 11.05 GiB available RAM and peak VRAM of
+6.82 GiB. Peak CPU package and GPU junction were 56 °C and 47 °C.
+Median CPU mean clock was 2.89 GHz and peak GPU clock was 2.60 GHz.
+[Retry telemetry](../../data/benchmarks/ergolyam/2026-11-29-victory-series-s-measured-internal-size.csv) · [Weston failure telemetry](../../data/benchmarks/ergolyam/2026-11-29-victory-series-s-measured-internal-size-weston-failure.csv)
+
+### 2026-11-29 · SCC on the exit from a waterfall loop
+
+The two compute programs refused in the preceding launches have
+container hashes `90a0692af4320129` and `82a2ad6d07417d36`. Their
+local metadata identifies pedestrian skinning for the BVH path.
+Both programs consume a waterfall step's SCC after an EXEC branch
+and a subsequent EXEC restore. The predecessor tests the same SSA
+EXEC value written by the instruction that set SCC. The restore
+changes EXEC and leaves SCC intact. In the original translation,
+the mask select depended on an unresolved scalar condition.
+[AMD RDNA 2 instruction set architecture](https://www.amd.com/content/dam/amd/en/documents/radeon-tech-docs/instruction-set-architectures/rdna2-shader-instruction-set-architecture.pdf)
+
+VIctory `d37e2cc28ef29035c8b620a548d1371147974a44` preserves the
+branch's proven SCC value at a single-predecessor successor. The
+synthetic regression checks both outcomes with an EXEC restore.
+The Linux shader suite ran 173 active tests successfully, with two
+ignored. The Windows diagnostics build and the asset policy also passed.
+
+```sh
+wine ./victory-typed-handle.exe translate --validate --pipelines --list --jobs 2 \
+  '<local-work>\90a0692af4320129.dxbc' '<local-work>\82a2ad6d07417d36.dxbc'
+```
+
+The two original containers were selected locally by hash and kept
+outside Git. This headless test used Wine Staging 11.21, the experimental
+VKD3D-Proton `71cae091b06571e`, RADV 26.2.7, RX 6600,
+`VKD3D_TEST_LARGE_RESOURCE_HEAP=1`, `VKD3D_SHADER_CACHE_PATH=0` and
+Microsoft's DXIL validator from DXC `v1.9.2609`. Both compute shaders
+translated, validated and created host pipelines. This exercised
+pipeline compilation. In-title execution, visual parity and retail RT
+remain unverified. The test presented no frames.
+[DXC v1.9.2609](https://github.com/microsoft/DirectXShaderCompiler/releases/tag/v1.9.2609)
