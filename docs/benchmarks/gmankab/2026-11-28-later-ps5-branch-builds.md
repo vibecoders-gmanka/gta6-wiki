@@ -40,3 +40,19 @@ I built AnyKyty `arch/30fps` revision `c3380779557` as local revision `69c3a6806
 I replayed the same saved compute shader recipe set with fixed and runtime-sized image tables. The offline tool loaded **2,432 module records** and reproduced **one of four** recorded recipes for the selected shader. Both modes classified that held-out recipe as requiring a wait with no fallback. Each counted **182 waits among 198 realized synthetic variants**, plus one unrealized case. Fixed tables rebuilt a fallback once. Runtime-sized tables avoided that rebuild and served two synthetic cases at **81,925 descriptor writes each**.
 
 The replay exercised the recipe matcher and simulated binding choices on the CPU. It measured neither runtime compile latency nor GPU execution. Both modes still left the same held-out recipe waiting.
+
+### RX 6800 title run with frame profiling
+
+I packaged all 58 runtime libraries from `69c3a6806ba`. REA captured a pass for each of the three relinker fixtures and checked 67 Linux loader mappings with the game package mounted read-only. The converted executable and two bundled modules were byte-identical to the preceding Linux native conversion.
+
+The run used Fedora Linux 45, a Xeon E5-2670 v3, an RX 6800, host RADV 26.2.6, and a copy of the prior pipeline cache and autosave. The memory-report callback was disabled. The profiler recorded CPU-side stages with GPU timestamps disabled. GPU activity came from the emulator process's AMDGPU counters. In the successful launch the runtime built **2,398** shader modules during startup, and the manifest went idle after **151.1 s**. The first guest flip completed at title second **163.16**. One image-matched Continue press advanced the run.
+
+| Window | Title seconds | Guest flips | FPS | P95 gap | Radeon graphics activity | CPU core equivalents |
+|---|---:|---:|---:|---:|---:|---:|
+| Manifest compilation | 40–130 | 0 | 0 | — | 0.18% | 11.83 |
+| Illustrated loading screen | 267–297 | 878 | 29.27 | 33.60 ms | 11.12% | 5.24 |
+| First exterior cinematic | 372–422 | 8 | 0.16 | 10,915.11 ms | 27.69% | 7.51 |
+
+The first exterior flip completed at **372.13 s** after a **15.04 s** gap. Between title seconds 357 and 430, the log recorded **11** synchronous graphics compile waits totaling **5.06 s** and **5** synchronous compute compile waits totaling **3.81 s**. The guest was waiting on a label in all **21** partial profiler samples in the exterior window. The execute thread was sampled during binding preparation, compilation, and idle periods. These samples establish where threads were observed, with the full cause of the label wait still unresolved. The runtime emitted zero descriptor resource-budget warnings.
+
+The corrected run ended at its **430 s** harness limit after 4,926 completed guest flips. It reached the cinematic, with controllable gameplay still unverified. The read-only package view detached. The kernel journal recorded zero AMDGPU faults, timeouts, or resets during the run. The first launch had stopped before its first flip because I supplied an invalid flip-timing argument. [Earlier RX 6800 run](2026-11-28-anykyty-intel-relinker.md#warm-retest-with-restored-shader-layout)
