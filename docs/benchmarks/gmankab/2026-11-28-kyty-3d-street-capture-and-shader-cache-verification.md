@@ -26,6 +26,19 @@ Two separate Lavapipe processes replayed the same four street frames with the me
 
 Each setting had four measured warm passes. Every pass recorded four flips, 20 submissions, 2,104 draws, 3,957 dispatches and 204 readbacks, with zero new pipelines and zero pacing timeouts. Median command-thread CPU time excluding replay memory writes was **952.90 ms** with the memo off and **965.24 ms** with it on. REA counted **40,628 plan skips and zero memo lookups, hits or stores** across the enabled run, including warm-up. The current eligibility checks rule out every materialization in this capture. I kept the memo off for subsequent comparisons.
 
+### Shader resource table forwarding in CPU-only street replay
+
+I used the same street capture, `6e389a49` executable, and byte-identical shader-cache seeds to compare shader resource table forwarding. Both runs used Lavapipe in a sandbox without GPU device nodes. Kyty's CPU replay recorded command buffers and supplied captured guest memory for readbacks. It left command execution out of the measurement.
+
+Each mode completed five measured warm passes with four guest flips, 20 submissions, 2,104 draws, 3,957 dispatches, and zero new pipelines, stalls, or pacing timeouts per pass.
+
+| Forwarding | Readbacks per pass | Median command-thread work | Median readback recording time |
+|---|---:|---:|---:|
+| Off | 204 | 933.78 ms | 8.49 ms |
+| On | 190 | 931.26 ms | 8.35 ms |
+
+REA counted **2,372 recorded forwarded-word copies** across the emitted reports, including warm-up. The path reduced readback calls by **6.9%** in this replay. Command-thread time differed by **2.52 ms**, within the variation between passes. GPU synchronization cost and gameplay performance still need a physical comparison.
+
 ## November 29 PSVI scan and indirect dispatch validation
 
 I built PSVI `02886f6a` with Fedora Linux 45 Toolbox Rust. REA captured conversion of the street recording to a **20.8 MiB** trace in **5.05 seconds**, with 46,488 walked packets and zero incomplete walks or read faults. The trace verified all 1,116 pages and 3,614 deltas. The available replay backend ran intake and scan. The resolve harness requires the separate Kyty shader translator bundle. [PSVI branch](https://git.disroot.org/flo/kyty/commit/02886f6a159b1418c6b4af0fdb46377b4e5a51ee)
