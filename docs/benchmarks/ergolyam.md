@@ -359,3 +359,33 @@ has no rendered scene, RT state or render resolution.
 
 [Earlier prebuild telemetry](../../data/benchmarks/ergolyam/2026-11-29-victory-series-s-prebuild-no-library.csv) ·
 [Fixed prebuild telemetry](../../data/benchmarks/ergolyam/2026-11-29-victory-series-s-prebuild-library-fixed.csv)
+
+The `6c6e1f8` title run used the same 220-second command cap, Series S
+launch, input schedule, diagnostics and render configuration as the
+partial-warm-up run. It began with the fully scanned shader cache and
+the small library written by the interrupted offline build.
+It reached its first heavy submission at frame 3,499 with 6,688 draws.
+The 1,920×1,080 capture at frame 3,502 showed the title card. Frame
+3,499 was black and frame 3,509 was nearly black, with no visible
+scene geometry. The FSR internal size was configured at 1,280×720.
+The incomplete RT path was unchanged.
+
+Before the cap, VIctory saved a 208,376-byte library and an early-use
+list of 1,508 title pipeline keys. It counted 1,084 host pipelines
+created, 60 loads from its library and 1,327 shader-cache hits with
+zero new shader translations. The load counter includes any reuse
+within the process. Root view offset failures and dropped indirect
+operations persisted. The last complete intro interval reported
+2,022.5 ms/frame, with 982.9 ms of preparation and 811.4 ms of copy-back.
+These counters do not cover controllable gameplay. The sample starts
+from a different shader and pipeline cache state than the earlier
+title run.
+
+The command exited at the cap with status 124. The 218 samples showed
+28.6% mean system-wide CPU busy, 69% peak GPU busy, 13.59 GiB minimum
+available RAM and 4.56 GiB peak VRAM. Peak CPU package and GPU junction
+temperatures were 56 °C and 42 °C. Median sampled CPU mean clock
+was 3.01 GHz and peak sampled GPU core clock was 1.55 GHz. The run
+logged no device removal or container OOM kill.
+
+[Intro telemetry with the library fix](../../data/benchmarks/ergolyam/2026-11-29-victory-series-s-pipeline-library-intro.csv)
