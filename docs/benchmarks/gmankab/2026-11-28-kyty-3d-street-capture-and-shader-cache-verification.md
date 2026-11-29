@@ -119,3 +119,24 @@ The resumed scene displayed the cellmate interaction tutorial. The ceiling-light
 | Verified camera control | 2340–2374 | 33 | 0.97 | 1,133.70 ms | 39.86% |
 
 The camera-control window spent **6.98 seconds** in shader-data readback waits. In a nearby **24.1-second** Tracy capture, REA identified **4.64 seconds** of summed self time in `DrawAuto`, **4.37 seconds** in `BufferCache::DownloadWindowBatch`, and **4.07 seconds** in the buffer readback caller. Elapsed zone times can overlap across threads. The title ended at the scheduled **42-minute** limit, with a healthy read-only mount at its last periodic check and no new kernel GPU reset. I retained the grown shader cache and save state privately for the readback comparison.
+
+## November 29 matched Prologue readback comparison
+
+I reused the same `b3902e32` binary with the finished run’s shader cache and copied save state. Kyty loaded **7,311 modules** and **7,036 pipeline records**. The repeat showed the Prologue courtyard at **9 min 45 s** after launch. The corresponding shot in the earlier run appeared at **32 min 52 s**, about **23 minutes later**. The cache and copied save state both changed, and the new controller log records two Continue requests 0.64 seconds apart. The comparison measures time to the scene for each launch.
+
+The first on/off/on comparison crossed different opening shots. Turning `rb_tick_wait` off removed the proactive flushes and raised shader-data wait time per draw or dispatch from **17.27** to **23.02 µs**. The restored interval measured **16.99 µs**. REA found large image differences between the windows, so I repeated the comparison at the Prologue window with a fixed camera and the copy queue disabled.
+
+| Title seconds | Tick wait / mirror | FPS | P95 spacing | Radeon graphics activity | Proactive flushes | Shader-data wait per flip |
+|---|---|---:|---:|---:|---:|---:|
+| 742–764 | On / off | 1.09 | 1,017 ms | 57.69% | 1,853 | 254 ms |
+| 772–794 | Off / off | 0.86 | 1,183 ms | 47.35% | 0 | 407 ms |
+| 862–884 | On / off | 1.05 | 1,017 ms | 56.78% | 1,838 | 282 ms |
+| 916–938 | On / off | 1.05 | 1,017 ms | 56.32% | 1,833 | 278 ms |
+| 946–968 | On / on | 1.09 | 1,017 ms | 56.86% | 1,955 | 228 ms |
+| 976–998 | On / off | 1.00 | 1,050 ms | 55.43% | 1,888 | 314 ms |
+
+The first three windows had zero new pipelines and **9,126–9,393 draws and dispatches per completed flip**. The collector stopped partway through the off phase. I recovered the complete off window from the existing frame and performance logs and restored the setting in the same emulator process. The measured off window had longer shader-data waits and less graphics activity than either on window.
+
+The mirror handled **73,298 reads** in its enabled window. Readback submissions fell to **2,458**, compared with **3,756** and **3,681** in the adjacent mirror-off windows. The throughput difference was one or two completed flips over 22 seconds. Radeon graphics-engine activity still amounted to roughly **498–515 ms per completed flip**, calculated from the process engine counter over each sample. I restored the baseline configuration before trying to move away from the window.
+
+The run later stopped after an AMDGPU graphics-ring timeout at **02:19:14 UTC**, **3.24 seconds** after its last completed flip. The ring recovered and Niri kept its PID. The read-only package last passed its health check about nine seconds before the timeout. REA found the same last completed draw, the same two in-flight draws in order, and a lifetime warning for the same guest buffer in two earlier Prologue stops. One of those runs used deferred buffer destruction. The shared diagnostics identify a repeatable failure point, with the cause still unverified. The test scope ended and I released its disconnected FUSE mount. [Earlier Prologue fault analysis](2026-11-28-frozzy-command-chunk-snapshot.md#repeated-graphics-timeout-and-exec-mask-candidate)
