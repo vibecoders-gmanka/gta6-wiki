@@ -311,3 +311,51 @@ build, prebuild information, copy and rehydrate interfaces. GDKX
 describe a batched path with Xbox-specific build options. The fixture
 covers node intersection. Runtime builder dispatch, writes into title
 memory, rehydration and final RT output still require title validation.
+
+### 2026-11-29 · Pipeline library creation and reuse under Wine
+
+**Run by** [@ergolyam](https://github.com/ergolyam)
+
+On the same Fedora/Wine/RADV stack, a third offline pass on `d6df981`
+used the previous four inputs with `translate --cache --pipelines --jobs 8`
+and a 250-second cap. It reached all 25,985 distinct shader containers
+in 22.9 seconds with 23,967 prior cache hits, 2,004 new translations
+and 14 new refusals. The pipeline pack had 25,471 graphics and 2,693
+compute records. The build could not create an empty application
+pipeline library. At its last progress report it had compiled 1,052
+pipelines and loaded zero from that library.
+
+The generated D3D12 binding supplied a non-null pointer for an empty
+blob. The VKD3D-Proton revision used in the run rejects this combination
+with `E_INVALIDARG`. VIctory `6c6e1f88d6626affab4a46dedc3d530dc1842868`
+passes a null pointer with zero length and logs errors from empty
+library creation. The MSVC diagnostics build, asset policy, and 12
+selected library tests reported success. The new RX 6600 fixture
+created an empty library, serialized it and verified that the same
+blob could be opened again.
+[VKD3D-Proton source](https://github.com/HansKristian-Work/vkd3d-proton/blob/cae8353ed7959c448ac976342052de1ec2b81715/libs/vkd3d/cache.c#L2534) ·
+[D3D12 library contract](https://learn.microsoft.com/en-us/windows/win32/api/d3d12/nf-d3d12-id3d12device1-createpipelinelibrary)
+
+The same prebuild command with `--jobs 4` and a 120-second cap on the
+fixed build found all 25,985 shader containers in the cache in 12.8
+seconds. The first checkpoint wrote a 440-byte application library
+after creating five pipelines. A new title launch of the same build
+opened that file, then saved the startup pipeline it created.
+Both offline processes ended with exit code 3 and `terminate called
+without an active exception` before their time limits, with no
+container OOM kill. The reason for termination is unresolved. This
+establishes library persistence between commands. The offline passes
+used different concurrency and warm-cache states, and no FPS comparison
+is based on them.
+
+| Offline pass | Last telemetry second | Mean CPU busy | Peak GPU busy | Minimum available RAM | Peak VRAM | Peak CPU / GPU junction |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Earlier build, 8 workers | 136 | 62.3% | 8% | 23.32 GiB | 118 MiB | 64 / 38 °C |
+| Fixed build, 4 workers | 20 | 25.7% | 1% | 24.46 GiB | 197 MiB | 51 / 37 °C |
+
+Median sampled CPU clocks were 3.59 and 2.78 GHz respectively, with a
+peak sampled GPU clock of 800 MHz in both passes. Offline PSO creation
+has no rendered scene, RT state or render resolution.
+
+[Earlier prebuild telemetry](../../data/benchmarks/ergolyam/2026-11-29-victory-series-s-prebuild-no-library.csv) ·
+[Fixed prebuild telemetry](../../data/benchmarks/ergolyam/2026-11-29-victory-series-s-prebuild-library-fixed.csv)
