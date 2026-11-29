@@ -89,3 +89,11 @@ I reused the patched runtime and copied the cache it had saved. Startup restored
 The last completed flip was #5,035 at title second **379.92**. During seconds **380–402**, as the renderer began first-scene work, it completed zero flips and averaged **19.63%** Radeon graphics activity and **3.82 CPU core equivalents**. The last pipeline summary counted **11 waits totaling 16.34 s**. Its longest reported wait was **7.35 s**.
 
 At title second **403.92** the kernel reported a graphics ring timeout on the Radeon RX 6800, followed by a compute ring timeout **11 ms** later. Both records named the title's record thread. The kernel reported both ring resets succeeded and Niri stayed running. The title exited with status **65**. I stopped its scope and verified that the read-only package view detached. The run used host RADV 26.2.6 and ended during the transition into the first 3D scene.
+
+### Descriptor-table validation on the RX 6800
+
+I built `arch/30fps` revision `2bf2fd07406` as `1e7d7bca37` with the existing Linux native relinker, memory-report toggle and APR fix. The upstream changes reuse examined texture metadata backing and preserve the image-heap reserve for indirect views. [Settled descriptor metadata](https://github.com/simnJS/AnyPS5/pull/414) · [Image-heap reserve](https://github.com/simnJS/AnyPS5/pull/413) · [Follow-up heap reclamation](https://github.com/simnJS/AnyPS5/commit/2bf2fd074066aaaa7b104496bcef1cff3d8c20ca)
+
+REA recorded seven focused tests passing under Mesa 26.2.7 Lavapipe. On the RX 6800 with Toolbox RADV 26.2.7, all four Vulkan fixtures passed for heap layout limits, incremental runtime image-table bindings, checked heap discovery, and heap exhaustion. The Khronos validation layer was inserted for each hardware fixture. The logs contained zero VUID messages and the kernel reported zero GPU faults, timeouts, or resets during the tests.
+
+The read-only title loader resolved **67 mappings** with the new runtime. REA verified that the isolated RADV 26.2.7 driver had the same SHA-256 hash as the Toolbox driver used for the fixtures and enumerated the same RX 6800. These results cover the runtime package and the focused descriptor operations.
