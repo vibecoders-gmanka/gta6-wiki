@@ -22,6 +22,7 @@ Run by [@gmankab](https://github.com/gmankab) on the machine below. Each result 
 - [November 28, 2026 · Kyty CLZERO and image-heap profile](2026-11-28-kyty-clzero-and-image-heap-profile.md)
 - [November 28, 2026 · Disroot Kyty with the shader loop limit](2026-11-28-disroot-kyty-with-the-shader-loop-limit.md)
 - [November 28, 2026 · Kyty 3D street capture and shader cache verification](2026-11-28-kyty-3d-street-capture-and-shader-cache-verification.md)
+- [November 29, 2026 · Kyty RADV pipeline compiler statistics](2026-11-29-kyty-radv-pipeline-compiler-statistics.md)
 - [November 28, 2026 · Kyty zero-copy import failures on the RX 6800](2026-11-28-kyty-zero-copy-import-failures-on-the-rx-6800.md)
 - [November 28, 2026 · Kyty with 1080p video-out and a failed-import fallback](2026-11-28-kyty-with-1080p-video-out-and-a-failed-import-fallback.md)
 - [November 28, 2026 · Kyty 1080p presentation retest](2026-11-28-kyty-1080p-presentation-retest.md)
