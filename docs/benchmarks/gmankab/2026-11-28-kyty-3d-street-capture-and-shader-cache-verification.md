@@ -157,6 +157,10 @@ Under the new compiler, Kyty retranslated **7,326** modules in **295.6 s**. It r
 
 Continue returned to the **Couldn't Load** screen. In title seconds **90–150**, that screen produced **1,800 completed flips** at **30.00 FPS**, **33.56 ms** p95 spacing, and **1.79%** Radeon graphics activity. The Load Game menu listed the copied **Prologue (1%)** autosave. Selecting the slot and confirming the load entered the illustrated loading screen.
 
+The transition into 3D ended with `VK_ERROR_DEVICE_LOST` at title time **595.19 s**, about **199 s** after confirming the autosave. REA measured **4.59 s** between the last completed flip and the AMDGPU graphics-ring timeout. The final two-second performance report counted **554 draws**, **7,700 dispatches**, and **zero completed flips**. REA found seven in-flight draws with a different signature from the two in-flight draws in the earlier Prologue stop.
+
+The kernel reported a successful graphics-ring reset and Niri kept its PID. The read-only package last passed its health check **6.01 s** before the timeout. The watchdog ended the test, and I detached the disconnected mount. This run ended before the matched Prologue scene, leaving that scene's stability with the compiler candidate unverified.
+
 ### Synthetic Vulkan marker timing
 
 I measured the diagnostic marker pattern used by Kyty `acbf1b0c` on the Radeon RX 6800 with Fedora Linux 45, Linux 7.3.3, and RADV 26.2.6. The fixture recorded 1,024 empty indirect compute dispatches per batch on a graphics-capable queue. It alternated between zero marker writes and a top-of-pipe and bottom-of-pipe marker per dispatch. REA captured four measured batches per setting after two warm-up batches. Shader-cache preparation ran concurrently on the CPU before the title started. [Vulkan marker reference](https://docs.vulkan.org/refpages/latest/refpages/source/vkCmdWriteBufferMarkerAMD.html)
