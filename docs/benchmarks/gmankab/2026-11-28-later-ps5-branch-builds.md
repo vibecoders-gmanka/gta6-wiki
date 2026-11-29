@@ -73,3 +73,11 @@ The runtime used the cache and autosave from the preceding exterior trial, Fedor
 | Late illustrated loading | 234–264 | 301 | 10.03 | 130.79 ms | 8.66% | 13.19 |
 
 The last flip was #5,287 at title second **268.59**. The title exited with status **139** after **272 s**, during illustrated loading. REA matched guest assertion `int 0x41` at title offset `0xab7236` to an earlier run. The renderer logged zero synchronous graphics or compute compile waits before the exit, while background shader work was still unfinished. The kernel journal recorded zero AMDGPU faults, timeouts, or resets, and the read-only package view detached. [Earlier assertion and APR retest](2026-11-28-anykyty-intel-relinker.md#rx-6800-run-with-the-heap-to-table-corrections)
+
+### Single-store APR completion retest
+
+I applied Rafael Mendes's APR fix as `50f184d8d94`. Only `libkernel.prx` changed in the runtime package. REA verified all 15 APR and AMPR tests and the 67 loader mappings. With the same test executable and the baseline library, **6 of 24** repeated completion-store tests detected a completion written again after the consumer cleared it. The patched library passed **24 of 24**. [APR PR](https://github.com/boykopovar/AnyPS5/pull/24924)
+
+I reused the same warm-cache seed, background-startup setting, and single image-matched Continue press as in the baseline. The patched run reached the harness limit at **540 s**, **500.19 s** after Continue. The baseline exited on the guest assertion **219.64 s** after Continue. The patched run recorded zero guest fatal signals and zero AMDGPU faults, timeouts, or resets. It remained in first-scene preparation through the time limit.
+
+The last completed flip was #3,239 at title second **172.65**. During title seconds 200–245 the process delivered **zero flips**, with **6.50%** Radeon graphics activity and **8.99 CPU core equivalents**. The longest reported compute-pipeline wait was **71.24 s** for a prepared shader module without a driver pipeline. In the overlapping 286–356 s sample, graphics activity was **0.38%**, with **8.25 CPU core equivalents**. The final log summary counted **114 waits totaling 323.47 s** and saved **134 new shader modules and 16 graphics pipeline records**. The different loading progress leaves the assertion's cause and the effect on gameplay unresolved.
