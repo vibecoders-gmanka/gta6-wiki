@@ -148,3 +148,14 @@ The kernel logged four PCIe error messages during the AMDGPU state dump. REA cor
 I applied ew-sudo’s two EXEC-mask commits to `b3902e32`, preserving their authorship on local branch `test/flo-107-prologue-exec-normalization` at `acbf1b0c`. I built both shader checkers and the patched emulator in Toolbox with Kache. The baseline and patched checkers each emitted all four archived variants corresponding to the recorded draws. All eight modules passed Vulkan 1.3 SPIR-V validation. The vertex output matched byte for byte, and the three fragment outputs changed as expected for the shader patch. [Kyty shader PR](https://github.com/KytyPS5/KytyPS5/pull/1918)
 
 REA captured four passing host test suites and two synthetic Lavapipe replay passes, each with four flips and zero pacing timeouts. Physical GPU access was disabled for the offline replay. The candidate’s behavior in the Prologue on the RX 6800 remains unverified.
+
+### Synthetic Vulkan marker timing
+
+I measured the diagnostic marker pattern used by Kyty `acbf1b0c` on the Radeon RX 6800 with Fedora Linux 45, Linux 7.3.3, and RADV 26.2.6. The fixture recorded 1,024 empty indirect compute dispatches per batch on a graphics-capable queue. It alternated between zero marker writes and a top-of-pipe and bottom-of-pipe marker per dispatch. REA captured four measured batches per setting after two warm-up batches. Shader-cache preparation ran concurrently on the CPU before the title started. [Vulkan marker reference](https://docs.vulkan.org/refpages/latest/refpages/source/vkCmdWriteBufferMarkerAMD.html)
+
+| Marker writes per batch | Median GPU timestamp interval | Median CPU recording time |
+|---|---:|---:|
+| 0 | 28.00 µs | 47.16 µs |
+| 2,048 | 173.36 µs | 105.27 µs |
+
+The GPU interval increased by **145.36 µs per synthetic batch**. The fixture used an empty shader and a single queue. The cost on a gameplay frame depends on its draws, dispatches, and synchronization.
