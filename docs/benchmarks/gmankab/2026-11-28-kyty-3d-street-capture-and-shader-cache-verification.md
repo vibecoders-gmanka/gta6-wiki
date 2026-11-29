@@ -36,6 +36,19 @@ I cherry-picked Molier’s indirect thread-dimension change as `38779e9a`, prese
 
 The full Kyty runtime built on `test/flo-105-indirect-thread-dim`. With the switch enabled, its executable completed two CPU-only startup passes of a synthetic capture, each with four flips and no pacing timeouts.
 
+### PSVI title sync-point planner
+
+I built Flo's `955cef93` with Fedora Linux 45 Toolbox Rust 1.100.0 and Kache 2.3.1. All **30 selected CPU tests** passed across the planner, shader decoder, IR, translator, and SPIR-V emitter. The planner tests checked buffer hazards within a title epoch, dependency preservation across a drain, and image layout transitions. [PSVI revision](https://git.disroot.org/flo/kyty/commit/955cef93b7cdbc1f5027e88c585ad972c8fe2934)
+
+REA measured the same synthetic **2,048-dispatch** input under both ordering models. Its 128 epochs each contained 15 overlapping writes and one read, with an explicit drain between epochs. I alternated 11 measurements per setting after two warm-up plans and validated both plans with the matching dependency checker.
+
+| Planner ordering | Dispatch groups | Barrier commands | Median CPU plan time |
+|---|---:|---:|---:|
+| Always infer dependencies | 2,048 | 2,048 | 0.478 ms |
+| Use title sync points | 128 | 127 | 0.349 ms |
+
+The test measured CPU planning with GPU device nodes absent. The real-frame planner needs the reference shader translator bundle. The upstream Rust translator reports zero matching stored-module interfaces at this revision. [Compiler status at the tested revision](https://git.disroot.org/flo/kyty/src/commit/955cef93b7cdbc1f5027e88c585ad972c8fe2934/crates/psvi-shc/README.md)
+
 ## November 29 RX 6800 title run
 
 I built Kyty `5303bb4c` with Molier’s fix and the Xeon `CLZERO` compatibility changes. The test used an RX 6800 with RADV 26.2.7, a Xeon E5-2670 v3, and Fedora Linux 45. I enabled `KYTY_GPU_INDIRECT_THREAD_DIM=1` and disabled the copy queue and recorder after an upstream report of queue timeouts. The title ran with a read-only package mount, a copied save, and headless Weston. Shader preparation translated **5,678 modules** and created **5,392 pipelines** in **242.0 seconds**, with zero reported translation or pipeline failures. [Upstream RX 7900 XTX report](https://git.disroot.org/flo/kyty/issues/96#issuecomment-386164)
