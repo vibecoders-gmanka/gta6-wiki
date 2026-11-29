@@ -20,3 +20,7 @@ The warm run stopped after **299 seconds**. REA verified that the reported failu
 ## Updated AnyKyty ray-query fixture
 
 I built AnyKyty `arch/30fps` at `d470bac6ca` as local revision `7f69246264` with the same Intel cache-flush conversion and RADV memory-report workaround. REA captured a successful `kyty_shim_rt_oracle` CTest run. The fixture covers multi-tree and computed-header recognition, per-lane entry conditions, and SPIR-V emission. These checks exercise the compiler on synthetic inputs. Title coverage and the effect on frame times remain unverified for this revision. [AnyKyty revision](https://github.com/simnJS/AnyPS5/commit/d470bac6ca194860f74a466372ec3394dd6448ca) · [BVH recognition changes](https://github.com/simnJS/AnyPS5/pull/350)
+
+## November 29 · AnyKyty arch/30fps Linux rebuild
+
+I built `8b9920f2c55` with the Intel cache-flush relinker changes and RADV memory-report toggle on local branch `test/anykyty-8b9920f2-linux` at `2dd1ecbe8de`. Fedora Linux 45 Toolbox built the Kyty graphics core, runtime libraries, and relinker. REA captured passes for `kyty_shim_rt_oracle`, `relinker_conversion`, `amd64_only_converter`, and `to_intel_linux_stubs` in a sandbox without physical GPU access. The fixtures cover compiler and conversion behavior on this revision. [AnyKyty revision](https://github.com/simnJS/AnyPS5/commit/8b9920f2c5577f60bc7e795baf9426dfd12490cb)
