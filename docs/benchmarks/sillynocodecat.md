@@ -245,3 +245,34 @@ The AMD shader cache had grown to 15 GB across several builds. About 1 GB of it 
 - **Memory** During the warm Series X run: private 25.1 GB, working set 15.9 GB, 7.5 GB of RAM free, 11.1 GB of VRAM for the game, and 1.29 GB of VRAM held by `dwm`. Allocation waits for new memory (`VICTORY_WAIT_RESIDENT`, on by default) added up to 49 s over the cold run, the longest 0.87 s; the switch stays on because turning it off caused device losses on AMD.
 
 [5-second lines of all three runs](../../data/benchmarks/sillynocodecat/2026-11-29-hle-d3d12-amd-boat.csv)
+
+## November 29, 2026 · eikkapine/victory-amd 803a301, boat
+
+**Run by** [@sillynocodecat](https://github.com/sillynocodecat)
+
+**Build and setup** [eikkapine/victory-amd](https://github.com/eikkapine/victory-amd) at `803a301` (2026-11-29), release build (`cargo build --release -p victory`), with one local commit that changes no rendering: the DualSense HID reader from the entries above. Windows 11, RX 7800 XT, Ryzen 5 5600, 32 GB.
+
+- **Switches:** the same settings the author's installer writes into its launchers (`installer\setup.ps1`, about 30 `VICTORY_*` switches), plus his `victory-autotune.ps1`, which picked helper threads 3/2/2 for 12 CPU threads and kept 3 GB in place for 32 GB of RAM. On top: `VICTORY_RESIDENCY=1` and `VICTORY_PIPELINE_BOOK=1`.
+- **Console and output:** Series S, `VICTORY_FPS_CAP=30`, no ray tracing, no FSR: the overlay showed a native 1920×1080 output.
+- **The title's graphics:** set in its own `settings.xml`. "Low" is the author's preset from `installer\victory-graphics.ps1` (draw distance 0.7, grass 0.5, no motion blur, cheap water reflections and shadows). "Min" is ours, below it: draw distance 0.5, grass 0.25, small objects culled 3× sooner, no HD vehicles, no damage models, decorations at a quarter of their resolution.
+- **Gone in this revision:** `VICTORY_PORT_CONSTANTS_ORDER_ALONE`, the switch that fixed the tree drop-out in the November 27–28 entry.
+
+**Caches** 25,709 shaders translated ahead in 224 s; 195 do not translate. The pipeline book from the `2b88c2e` build was copied over with both of its files (`known-pipelines.bin` and `known-shaders.bin`; without the second, `victory warm` makes nothing). 5,232 of its 88,575 pipelines were made ahead, which covers all 4,585 pipelines the book recorded for the opening and the boat: in the runs below, the game compiled one shader.
+
+**Workload** The scripted scenario from the November 27–28 entry: save 02 restored before every run, Enter on the start screens, the opening cinematics unskipped, then 90 s of driving the boat with throttle and camera turns. Game-window shots every 30 s confirmed each phase. FPS is the median of the layer's 5-second lines. The four runs went back to back with the same caches.
+
+| Run | Title graphics | Helper threads | Cinematics FPS median / worst 10% | Boat drive FPS median / worst 10% | Card busy, drive | Free RAM, minimum |
+|---|---|---|---|---|---|---|
+| Baseline | Author's Low | 3/2/2 | 17.6 / 13.5 | 17.2 / 13.4 | 50% | 8.6 GB |
+| Min | Min | 3/2/2 | 17.8 / 13.9 | **18.8 / 14.8** | 54% | 9.7 GB |
+| Min, fewer helper threads | Min | 2/1/1 | 15.4 / 12.0 | 15.8 / 12.8 | 45% | 9.3 GB |
+| Min + FSR 3 frame generation | Min | 3/2/2 | Not valid | Not valid | — | — |
+
+- **Min graphics** gave +9% on the drive and +10% in the worst 10% over the author's Low. The cinematics barely moved, since they set their own detail.
+- **Fewer helper threads** cost 16%. The layer's helper threads are not what keeps the title's own threads short of cores on this 6-core CPU.
+- **Frame generation did not engage.** With `VICTORY_FIDELITYFX_FRAMEGEN=1` alone the overlay showed it off. It seems to need the FSR path (`VICTORY_FSR_4K`), which these runs left off. The run also played a different intro scene and was taken for gameplay after 147 s, so its figures are left out.
+- **Limit: still the CPU.** The card was busy about half the time in every run. In earlier manual play on the author's Low, total CPU use was 75% with the busiest cores at 85–89%.
+- **Memory** Private bytes peaked at 24.0–24.7 GB and committed memory at 52.5 GB, with 8.6 GB or more of RAM always free and few page reads on the drive.
+- **Against the older build** The `2b88c2e` Series S runs in the November 27–28 entry reached 22.2–24.6 FPS in the cinematics, with FSR, a 4K output and other switches. That is not an A/B of these runs.
+
+[All four runs](../../data/benchmarks/sillynocodecat/2026-11-29-eik-amd-803a301-boat.csv)
