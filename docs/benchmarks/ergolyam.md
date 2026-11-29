@@ -525,3 +525,60 @@ GPU junction at 43 °C. Median sampled CPU mean clock was 2.89 GHz
 and the peak sampled GPU core clock was 1.27 GHz.
 
 [Launch telemetry](../../data/benchmarks/ergolyam/2026-11-29-victory-series-s-depth-converter-launch.csv)
+
+### 2026-11-29 · Root constant binding and typed image compiler failure
+
+**Run by** [@ergolyam](https://github.com/ergolyam)
+
+VIctory `1641ef075917533707a822a053de677a861c63b8` corrects a command
+binding bug. Dword 4 selects the synthetic view offset only on a
+root descriptor. The same index in root constants remains a constant.
+Its focused regression test passed under Wine.
+
+The title was launched as `wine victory-root-offset.exe run <title>
+--console series-s --execute` using VKD3D-Proton `71cae091`, the same
+Wine, DXGI and RADV stack, and a 300-second cap. It used the same
+input and capture schedule, a copied shader/driver cache and a
+440-byte pipeline library with zero early keys. FidelityFX reported
+1280×720 for render and 1920×1080 for output. The incomplete RT implementation
+remained the same.
+
+The first heavy submission was frame 3,903 with 5,046 draws. The first
+capture showed the opening title card and frame 3,906 was nearly
+black. The earlier run logged 41 aggregated drop reports for the
+root-view offset check. There were zero such reports in this launch,
+and there was no reported depth conversion compile error. A heavy
+report showed 5,829 ms/frame, 3,948 ms preparing, 235 ms on the GPU
+and 1,532 ms copying back. Pipelines still in creation and indirect
+commands without a host pipeline accounted for logged drops. Exit
+code 3 followed the C++ termination message after about 207 seconds.
+Controllable gameplay and gameplay frame-time percentiles remained
+unverified.
+
+Two diagnostic repeats used the same title executable and the
+1,508-key early-use list. A local VKD3D-Proton build installed a
+C++ termination handler that recorded module-relative return
+addresses. A second diagnostic build also logged the active DXIL
+shader hash and typed-load operand metadata, with shader dumps
+retained privately. Both runs reached startup presentation and
+exited with status 3. REA resolved the driver stack through
+`emit_texture_load_instruction` and `fixup_load_type_typed` to
+`LLVMBC::Type::getIntegerBitWidth`. The latter received a float
+type while the UAV component metadata was U64. The driver logged
+an invalid type cast after starting shader `6f949fa69504e169`.
+[Compiler type fixup](https://github.com/HansKristian-Work/dxil-spirv/blob/b540c8a2484eecc7c2155994c806bbd8a8706f41/dxil_converter.cpp#L6272)
+
+| Launch | Samples | Mean CPU busy | Peak GPU busy | Minimum available RAM | Peak VRAM | Peak CPU / GPU junction |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| No early keys | 202 | 27.3% | 92% | 12.29 GiB | 4.30 GiB | 57 / 44 °C |
+| Early list with stack trace | 12 | 49.7% | 12% | 21.30 GiB | 0.98 GiB | 56 / 40 °C |
+| Early list with shader trace | 18 | 34.9% | 6% | 20.56 GiB | 1.49 GiB | 53 / 39 °C |
+
+Median sampled CPU mean clocks were 2.90, 3.46 and 3.19 GHz
+respectively. Peak sampled GPU clocks were 1.85, 0.70 and 0.80 GHz.
+No container OOM kill was reported. These runs used different
+diagnostics and cache states and do not establish an FPS gain.
+
+[Root binding launch](../../data/benchmarks/ergolyam/2026-11-29-victory-series-s-root-offset-story.csv) ·
+[Stack trace launch](../../data/benchmarks/ergolyam/2026-11-29-victory-series-s-vkd3d-termination-story.csv) ·
+[Shader trace launch](../../data/benchmarks/ergolyam/2026-11-29-victory-series-s-vkd3d-termination-hash-story.csv)
