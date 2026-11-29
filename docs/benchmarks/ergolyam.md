@@ -400,3 +400,37 @@ display/audio setup. The second inherited files saved by the first,
 so the cache contents were not held fixed. The test establishes a
 failure on warm startup and leaves the faulting call chain and its
 relationship to the offline abort unverified.
+
+A follow-up kept the same VIctory `6c6e1f8` executable and GE-Proton
+VKD3D-Proton `cae8353ed` libraries. It set `VICTORY_CACHE_DIR` to a
+separate copy of the image cache, shader cache and 208,568-byte host
+pipeline library, with no early-use list at launch. The run otherwise
+kept the Series S settings, 220-second command cap, input schedule
+and capture settings above. VIctory reported zero early keys and
+loaded the copied library. The host FidelityFX context reported
+1280×720 for render and 1920×1080 for output. The incomplete RT path
+was unchanged.
+
+The process survived startup and reached its first heavy submission
+at frame 3,697 with 807 draws. The capture was black. Worker stack
+overflows recurred around this transition and the command ended with
+status 3 after about 185 seconds. The last library checkpoint counted
+1,141 loads and 125 newly created host pipelines. The 181 telemetry
+samples showed 26.7% mean machine-wide CPU busy, 34% peak GPU busy,
+14.35 GiB minimum available RAM, 4.15 GiB peak VRAM, 54 °C peak CPU
+package and 42 °C peak GPU junction. Median sampled CPU mean clock
+was 2.91 GHz and peak sampled GPU core clock was 1.42 GHz. The
+container reported no OOM kill. Removing the early-use list delayed
+the failure until the intro rendering workload requested more pipelines.
+Game-world FPS and frame-time percentiles were unverified.
+
+Wine SEH diagnostics from a separate warm start placed the same
+exception in three worker threads at `d3d12core.dll+0x28c2fb`. REA
+mapped the site to a register save in the prologue of a function with
+recursive calls and control flow matching the pinned DXIL-SPIRV
+version's common-dominator traversal. The shipped DLL is stripped,
+so the source match is an inference. Upstream VKD3D-Proton subsequently
+removed the legacy structurizer.
+[Follow-up telemetry](../../data/benchmarks/ergolyam/2026-11-29-victory-series-s-library-without-early-list.csv) ·
+[Pinned DXIL-SPIRV implementation](https://github.com/HansKristian-Work/dxil-spirv/blob/34f0ff845eb7f1ca76ca8df5d1593d6913f19e9c/node.cpp#L389) ·
+[Upstream structurizer change](https://github.com/HansKristian-Work/vkd3d-proton/commit/71cae091b06571e51446cf2a937f0b04c237c04d)
