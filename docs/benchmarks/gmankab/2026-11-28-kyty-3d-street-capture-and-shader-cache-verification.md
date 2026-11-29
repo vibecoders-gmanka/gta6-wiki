@@ -212,3 +212,7 @@ REA matched the bunkroom window view to the earlier sample and recorded these 22
 | 26.2.7 | 888–910 | 24 | 1.09 | 982.81 ms | 56.50% | 259 ms |
 
 The samples recorded **219,035** and **217,774** draws and dispatches, respectively. Both completed the same number of frames. After the timing window, a left camera hold shifted the window framing and the game displayed the movement and camera tutorial.
+
+Player movement later turned the character away from the window and brought the cellmate and door into view. The test stopped before the cellmate interaction. At title time **1,269.31 s**, AMDGPU logged a graphics-ring timeout **2.93 s** after the last completed flip. REA matched the last completed draw and the two in-flight draws to the earlier RADV 26.2.6 stop. Both logs also reported a buffer-lifetime warning before device loss. The shared failure point leaves the underlying cause unverified.
+
+AMDGPU reported a successful ring reset and Niri kept its PID. The watchdog stopped the test scope and the read-only package view was detached. The last package health check succeeded **7.12 s** before the timeout.
