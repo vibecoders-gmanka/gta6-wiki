@@ -60,3 +60,16 @@ The profiler recorded the guest command processor in `wait_label` in all **21** 
 REA counted **4,076 scheduler submissions** across those seven frame intervals, including **3,343** recorded in the label stage. The final two intervals took **6.09 s** and **5.78 s**, with zero execute-thread compile wait. Those two intervals recorded **937 label-stage submissions out of 1,124**. The separate RELEASE_MEM counters reported three full drains totaling **0.7 ms** over five reporting periods. The profiler tags a submission with the active stage, so the label-stage count and the RELEASE_MEM drain count measure different events.
 
 The corrected run ended at its **430 s** harness limit after 4,926 completed guest flips. It reached the cinematic, with controllable gameplay still unverified. The read-only package view detached. The kernel journal recorded zero AMDGPU faults, timeouts, or resets during the run. The first launch had stopped before its first flip because I supplied an invalid flip-timing argument. [Earlier RX 6800 run](2026-11-28-anykyty-intel-relinker.md#warm-retest-with-restored-shader-layout)
+
+### RX 6800 retest with background startup compilation
+
+I rebuilt `arch/30fps` revision `0de00e6bb1f` as local revision `fac2ac539ff` with the same Intel cache-flush conversion and RADV memory-report toggle. REA recorded five focused tests and the variant-bench self-test passing. The 58-library package resolved 67 loader mappings with the same Linux native executable and both bundled modules. [AnyKyty revision](https://github.com/simnJS/AnyPS5/commit/0de00e6bb1f71d034f7f02a343bf80e77da8fb1c)
+
+The runtime used the cache and autosave from the preceding exterior trial, Fedora Linux 45, RX 6800, and host RADV 26.2.6. With `KYTY_STARTUP_WAIT_SECONDS=0`, the guest was released **0.13 s** after the startup queue began. The first guest flip presented at title second **13.35**, and one image-matched Continue press advanced the title. The preceding run used a different startup setting, revision, and cache.
+
+| Window | Title seconds | Guest flips | FPS | P95 gap | Radeon graphics activity | CPU core equivalents |
+|---|---:|---:|---:|---:|---:|---:|
+| Illustrated loading screen | 102–132 | 818 | 27.27 | 46.53 ms | 10.39% | 11.92 |
+| Late illustrated loading | 234–264 | 301 | 10.03 | 130.79 ms | 8.66% | 13.19 |
+
+The last flip was #5,287 at title second **268.59**. The title exited with status **139** after **272 s**, during illustrated loading. REA matched guest assertion `int 0x41` at title offset `0xab7236` to an earlier run. The renderer logged zero synchronous graphics or compute compile waits before the exit, while background shader work was still unfinished. The kernel journal recorded zero AMDGPU faults, timeouts, or resets, and the read-only package view detached. [Earlier assertion and APR retest](2026-11-28-anykyty-intel-relinker.md#rx-6800-run-with-the-heap-to-table-corrections)
