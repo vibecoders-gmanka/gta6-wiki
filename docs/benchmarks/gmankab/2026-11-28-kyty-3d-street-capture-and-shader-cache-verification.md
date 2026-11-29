@@ -105,3 +105,17 @@ The last sample recorded **13,012 readback submissions** and **7,691 proactive f
 The read-only mount stayed healthy past the earlier failure point. The run later showed a waterfront shot after the credit text cleared. A second REA-captured input probe held both camera directions and both movement directions for eight seconds each. The camera and character stayed fixed relative to the pier. During title seconds **1444–1484**, the emulator completed **134 flips (3.35 FPS)** at **350.12 ms** p95 spacing and **15.59%** graphics activity. This window created zero pipelines. Shader-data readback waits totaled **2.48 seconds**, and the renderer recorded **7,827 proactive flushes**. The story save watcher remained active and recorded only the initial open and read before the Continue press.
 
 A nearby 14-second profile recorded **6,481** user-mode instruction samples on the render thread. The XXH3 function accounted for **21.09%** of them. On the sampled title main thread, the exception handler and instruction emulator together accounted for **152 of 846** samples. The profile and waterfront metrics show where costs remain after the day credits. They do not establish a player-controlled scene.
+
+## November 29 player-controlled Prologue camera
+
+The same read-only run displayed the Prologue title card about 31 minutes and 37 seconds after startup. In the prison bunkroom, a three-second Start press opened the pause menu. A D-pad press moved the selection from Map to Game, and a second Start press returned to the room. The Game tab displayed Retry Checkpoint and Restart Mission. REA confirmed the menu selection change from the two highlight rows.
+
+The resumed scene displayed the cellmate interaction tutorial. The ceiling-light position stayed within one pixel during the idle comparison, moved **172 pixels left** after a right-stick hold, then moved **202 pixels right** after the opposite hold. REA measured the positions in captures from the same room and verified that the camera responded in both directions. The run reached the in-mission tutorial, with further mission progress and open-world movement still unverified.
+
+| Phase | Title seconds | Completed flips | FPS | P95 spacing | Radeon graphics activity |
+|---|---:|---:|---:|---:|---:|
+| Prologue pause menu | 2140–2180 | 900 | 22.50 | 50.42 ms | 50.83% |
+| Bunkroom after resuming | 2240–2300 | 57 | 0.95 | 1,149.94 ms | 40.62% |
+| Verified camera control | 2340–2374 | 33 | 0.97 | 1,133.70 ms | 39.86% |
+
+The camera-control window spent **6.98 seconds** in shader-data readback waits. In a nearby **24.1-second** Tracy capture, REA identified **4.64 seconds** of summed self time in `DrawAuto`, **4.37 seconds** in `BufferCache::DownloadWindowBatch`, and **4.07 seconds** in the buffer readback caller. Elapsed zone times can overlap across threads. The title ended at the scheduled **42-minute** limit, with a healthy read-only mount at its last periodic check and no new kernel GPU reset. I retained the grown shader cache and save state privately for the readback comparison.
