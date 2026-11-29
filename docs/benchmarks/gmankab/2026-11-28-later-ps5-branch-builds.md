@@ -26,3 +26,9 @@ I built AnyKyty `arch/30fps` at `d470bac6ca` as local revision `7f69246264` with
 I built `8b9920f2c55` with the Intel cache-flush relinker changes and RADV memory-report toggle on local branch `test/anykyty-8b9920f2-linux` at `2dd1ecbe8de`. Fedora Linux 45 Toolbox built the Kyty graphics core, runtime libraries, and relinker. REA captured passes for `kyty_shim_rt_oracle`, `relinker_conversion`, `amd64_only_converter`, and `to_intel_linux_stubs` in a sandbox without physical GPU access. The fixtures cover compiler and conversion behavior on this revision. [AnyKyty revision](https://github.com/simnJS/AnyPS5/commit/8b9920f2c5577f60bc7e795baf9426dfd12490cb)
 
 The rebuilt source tree is identical to local revision `88c99079fac7`. The earlier hardware run of that tree reached the loading artwork and ended after a Radeon graphics-ring timeout. [Earlier hardware run](2026-11-28-anykyty-intel-relinker.md#warm-retest-with-restored-shader-layout)
+
+## November 29 · AnyKyty generic graphics table heaps
+
+I built gurtgg’s graphics table-heap patch on that Linux branch as `bec63422b53`. The change lets eligible sampled image tables use the image heap in generic graphics pipelines. REA captured passes for `kyty_shim_shader_store_encode`, `kyty_shim_variant_key_coverage`, and `kyty_shim_heap_read_emission` in Fedora Linux 45 Toolbox without physical GPU access. The shader-store test covers binding the heap view, preserving an adjacent direct image, and rejecting mismatched layouts.
+
+I archived the 58 patched runtime libraries and the relinker. REA confirmed that the packaged graphics library’s dependencies resolve in Toolbox and that the relinker exposes the Intel Linux conversion option. These checks cover the package and shader fixtures. [AnyKyty PR #425](https://github.com/simnJS/AnyPS5/pull/425)
