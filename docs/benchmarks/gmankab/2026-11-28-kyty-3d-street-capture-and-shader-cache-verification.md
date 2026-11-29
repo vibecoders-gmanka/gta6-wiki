@@ -197,3 +197,18 @@ I measured the diagnostic marker pattern used by Kyty `acbf1b0c` on the Radeon R
 | 2,048 | 173.36 µs | 105.27 µs |
 
 The GPU interval increased by **145.36 µs per synthetic batch**. The fixture used an empty shader and a single queue. The cost on a gameplay frame depends on its draws, dispatches, and synchronization.
+
+## November 29 matched RADV 26.2.7 Prologue run
+
+I ran the same `b3902e32` emulator, copied autosave, and shader-cache seed used for the RADV 26.2.6 readback comparison. The test selected the Fedora Linux 45 Toolbox Mesa 26.2.7 RADV library through a private Vulkan ICD manifest. The host loader, kernel, and dependencies stayed in use. REA verified the driver version, and the loaded library appeared in the emulator's process mappings. The package was mounted read-only.
+
+The emulator loaded **7,311 modules** and **7,036 pipeline records**. RADV rebuilt the driver-native pipelines. During the first 35-second 3D sample, title seconds **520–555**, the emulator used **14.07 CPU core equivalents** and completed **11 flips (0.31 FPS)** at **4.09%** graphics activity. A later **48-second cinematic** sample completed **159 flips (3.31 FPS)** at **40.44%** graphics activity with two newly created pipelines.
+
+REA matched the bunkroom window view to the earlier sample and recorded these 22-second windows before applying movement input. Each created zero new pipelines.
+
+| RADV | Title seconds | Flips | FPS | P95 spacing | Radeon graphics activity | Shader-data wait per flip |
+|---|---:|---:|---:|---:|---:|---:|
+| 26.2.6 | 742–764 | 24 | 1.09 | 1,016.95 ms | 57.69% | 254 ms |
+| 26.2.7 | 888–910 | 24 | 1.09 | 982.81 ms | 56.50% | 259 ms |
+
+The samples recorded **219,035** and **217,774** draws and dispatches, respectively. Both completed the same number of frames. After the timing window, a left camera hold shifted the window framing and the game displayed the movement and camera tutorial.
