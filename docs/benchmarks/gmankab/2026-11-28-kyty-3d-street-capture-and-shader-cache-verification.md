@@ -161,6 +161,19 @@ The transition into 3D ended with `VK_ERROR_DEVICE_LOST` at title time **595.19 
 
 The kernel reported a successful graphics-ring reset and Niri kept its PID. The read-only package last passed its health check **6.01 s** before the timeout. The watchdog ended the test, and I detached the disconnected mount. This run ended before the matched Prologue scene, leaving that scene's stability with the compiler candidate unverified.
 
+### CPU-only validation of both complete shader stores
+
+I used REA to capture an offline check of the `b3902e32` baseline store and the `acbf1b0c` store after the aborted RX 6800 run. Both archives passed record checksums and used the same Vulkan device profile. SPIRV-Tools 2026.2 validated in memory for Vulkan 1.3 with the archive's maintenance8 texture-offset option. The environment exposed no GPU device nodes.
+
+| Stage | Matched modules | Byte-identical | Changed and valid | Candidate-only and valid |
+|---|---:|---:|---:|---:|
+| Compute | 4,509 | 2,080 | 2,429 | 0 |
+| Fragment | 1,949 | 572 | 1,377 | 7 |
+| Mesh | 654 | 570 | 84 | 0 |
+| Vertex | 214 | 199 | 15 | 6 |
+
+All **7,326 baseline** and **7,339 candidate** module records passed, including the 13 modules written after the candidate launched. The check ran **6,500 distinct SPIR-V validations** in **151.61 s**, reusing results for byte-identical modules. Shader behavior and Radeon execution during the 3D transition remain open.
+
 ### Synthetic Vulkan marker timing
 
 I measured the diagnostic marker pattern used by Kyty `acbf1b0c` on the Radeon RX 6800 with Fedora Linux 45, Linux 7.3.3, and RADV 26.2.6. The fixture recorded 1,024 empty indirect compute dispatches per batch on a graphics-capable queue. It alternated between zero marker writes and a top-of-pipe and bottom-of-pipe marker per dispatch. REA captured four measured batches per setting after two warm-up batches. Shader-cache preparation ran concurrently on the CPU before the title started. [Vulkan marker reference](https://docs.vulkan.org/refpages/latest/refpages/source/vkCmdWriteBufferMarkerAMD.html)
