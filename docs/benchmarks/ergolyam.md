@@ -613,3 +613,34 @@ mean clock was 3.43 GHz and peak GPU core clock was 2.55 GHz.
 
 [Compositor failure telemetry](../../data/benchmarks/ergolyam/2026-11-29-victory-series-s-typed-handle-story.csv) ·
 [Startup retry telemetry](../../data/benchmarks/ergolyam/2026-11-29-victory-series-s-typed-handle-retry.csv)
+
+The next launch used the same `7d18981` executable and command,
+with a separate copy of the shader and driver caches and the
+66,488-byte pipeline library from the retry. It started with
+zero early keys. The input and capture schedule, output and
+internal render size, and incomplete RT path were unchanged.
+It reached the first heavy presentation at frame 3,612 with
+2,677 draws. The capture showed the opening title card.
+Frames 3,615 and 3,622 were black.
+
+The previous application build terminated during intro rendering
+with a typed-load compiler error. This launch ran to the
+300-second cap and exited with status 124. It logged no compiler
+termination, device removal or container OOM kill. A late
+intro report showed 5,908.9 ms/frame, including 3,378.3 ms
+preparing, 297.2 ms on the GPU and 1,894.6 ms copying back.
+It logged 87 dropped operations without a host pipeline and
+250 indirect drops per frame, with 44 pipelines still being
+made. Earlier reports also logged exhausted dynamic table slots.
+The final library checkpoint reported 1,047 newly created
+pipelines and 413 loads. No scene geometry or player control
+was confirmed. These samples do not measure gameplay FPS or
+a gameplay frame-time percentile.
+
+Across 295 samples, mean system-wide CPU busy was 34.8% and peak GPU
+busy was 95%. Minimum available RAM was 12.37 GiB and peak VRAM
+was 5.38 GiB. CPU package and GPU junction peaked at 58 °C and
+42 °C. Median sampled CPU mean clock was 3.08 GHz and peak sampled
+GPU core clock was 2.60 GHz.
+
+[Five-minute intro launch telemetry](../../data/benchmarks/ergolyam/2026-11-29-victory-series-s-typed-handle-no-early.csv)
