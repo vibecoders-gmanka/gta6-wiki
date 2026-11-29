@@ -229,3 +229,9 @@ The samples recorded **219,035** and **217,774** draws and dispatches, respectiv
 Player movement later turned the character away from the window and brought the cellmate and door into view. The test stopped before the cellmate interaction. At title time **1,269.31 s**, AMDGPU logged a graphics-ring timeout **2.93 s** after the last completed flip. REA matched the last completed draw and the two in-flight draws to the earlier RADV 26.2.6 stop. Both logs also reported a buffer-lifetime warning before device loss. The shared failure point leaves the underlying cause unverified.
 
 AMDGPU reported a successful ring reset and Niri kept its PID. The watchdog stopped the test scope and the read-only package view was detached. The last package health check succeeded **7.12 s** before the timeout.
+
+### Renderer lifetime tests on software Vulkan
+
+REA confirmed the two RADV logs reported the same guest buffer range at the shared stop. Each warning's possible last reader was three breadcrumbs beyond the last completed draw. The two runs used different host buffer addresses. The warning tracks a possible outstanding reference and leaves the actual GPU access unverified.
+
+I made the renderer utility test modes opt out of the shared harness's fragment barycentrics requirement. On Flo branch `test/flo-lavapipe-resource-tests` at `0a7964fd`, the scheduler, stream ring, dirty buffer collection, and detached readback modes all passed on Lavapipe 26.2.7 with zero Khronos validation errors. The three modes present on current Kyty main also passed with the same setup. REA confirmed the validation layer loaded for all three upstream tests. [Kyty PR](https://github.com/KytyPS5/KytyPS5/pull/2616)
