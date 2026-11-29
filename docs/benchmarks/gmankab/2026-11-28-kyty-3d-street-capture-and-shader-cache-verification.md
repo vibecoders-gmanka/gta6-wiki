@@ -91,3 +91,13 @@ REA measured 30-second windows beginning four seconds after the image-matched Co
 The first frame with at least 500 draws arrived between title seconds **228 and 230**, about **290 seconds** earlier than in the previous warm run. In seconds 236 through 296, REA counted **217 completed flips (3.62/s)** with **416.53 ms** p95 spacing and **18.83%** Radeon graphics activity. The command thread used **53.95 seconds** of CPU time. Six nearby reports recorded **95,568 MiB** skipped and **312 MiB** uploaded, or **99.67%** of the eligible pool traffic skipped.
 
 The newer night-sequence render-thread profile recorded **7,833 user-mode instruction samples**. XXH3 accounted for **32.87%** and the libc memory-move function for **1.80%**. The earlier profile measured **37.35%** and **14.10%** respectively. The profiles cover different moments in the sequence. The retained CPU load gives a baseline for comparing the backing-hash change under matched conditions. Player control and stable 30 FPS in 3D remain unverified.
+
+The same run advanced from the night sequence to daylight credits. REA captured eight-second holds in each camera direction and eight-second holds in each movement direction. The credit card, camera and character position stayed fixed through the probe. Holding Cross brought up Skip. The credits later advanced to another shot, and the save watch still showed only the startup events.
+
+| Title seconds | Completed flips | FPS | P95 spacing | Radeon graphics activity | New pipelines | Shader-data readback waits |
+|---|---:|---:|---:|---:|---:|---:|
+| 540–600 | 87 | 1.45 | 1,150 ms | 35.69% | 79 | 12.89 s |
+| 880–940 | 129 | 2.15 | 667 ms | 62.20% | 2 | 22.09 s |
+| 940–1000 | 134 | 2.23 | 500 ms | 65.61% | 0 | 25.60 s |
+
+The last sample recorded **13,012 readback submissions** and **7,691 proactive flushes**. AMDGPU attributed about **284 ms of graphics-engine activity per completed flip** to Kyty from the process counter. This is aggregate engine time divided by completed flips. It quantifies the rendering work alongside the readback waits, which can overlap. The three samples cover scripted scenes. At the last recorded check the read-only package remained healthy and the kernel journal had no new GPU reset.
