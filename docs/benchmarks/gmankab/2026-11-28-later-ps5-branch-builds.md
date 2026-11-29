@@ -123,3 +123,9 @@ The last completed flip was #5,038 at title second **306.75**. During scene prep
 The title exited with status **139** just under six minutes into the test. REA matched the fault and its caller to two earlier runs. The guest callback deliberately writes a marker to address zero. Its caller repeatedly checks for a changed timestamp before calling it, which is consistent with a title watchdog detecting a lack of progress. The exact thread or dependency it was waiting for remains unverified. The kernel journal recorded no Radeon fault, timeout or reset. No 3D frame or player control was observed. [Earlier occurrence](2026-11-28-anykyty-intel-relinker.md#expanded-shader-preparation-on-the-newer-runtime)
 
 The graphics collector accepted **23 complete recipes** with zero missing dependencies or incomplete records. Merging them with the final title manifest added **two unique graphics records**. Shader and pipeline data stayed local. [Graphics recipe collection documentation](https://github.com/simnJS/AnyPS5/blob/2bf2fd074066aaaa7b104496bcef1cff3d8c20ca/docs/dev/THIRD_PARTY_KYTY.md)
+
+#### Offline runtime image tables
+
+The stock headless preparation helper constructed its pipeline cache with the runtime image-table limit set to zero. I reused the live renderer's descriptor-heap setup so the helper can load runtime-table variants on supported devices.
+
+REA captured two serial trials on RADV 26.2.7 with separate copies of the same merged manifest and cache. Both reached the **24 s** preparation cap. The stock helper restored **1,397 modules** and logged **140** image or stage resource budget warnings. The patched helper restored **2,829 modules** and logged **zero** such warnings. Both loaded the Khronos validation layer and reported zero validation errors. These measurements cover offline pipeline preparation. [AnyPS5 PR #438](https://github.com/simnJS/AnyPS5/pull/438)
