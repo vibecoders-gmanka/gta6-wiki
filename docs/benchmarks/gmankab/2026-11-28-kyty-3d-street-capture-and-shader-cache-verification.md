@@ -147,7 +147,15 @@ The kernel logged four PCIe error messages during the AMDGPU state dump. REA cor
 
 I applied ew-sudo’s two EXEC-mask commits to `b3902e32`, preserving their authorship on local branch `test/flo-107-prologue-exec-normalization` at `acbf1b0c`. I built both shader checkers and the patched emulator in Toolbox with Kache. The baseline and patched checkers each emitted all four archived variants corresponding to the recorded draws. All eight modules passed Vulkan 1.3 SPIR-V validation. The vertex output matched byte for byte, and the three fragment outputs changed as expected for the shader patch. [Kyty shader PR](https://github.com/KytyPS5/KytyPS5/pull/1918)
 
-REA captured four passing host test suites and two synthetic Lavapipe replay passes, each with four flips and zero pacing timeouts. Physical GPU access was disabled for the offline replay. The candidate’s behavior in the Prologue on the RX 6800 remains unverified.
+REA captured four passing host test suites and two synthetic Lavapipe replay passes, each with four flips and zero pacing timeouts. The offline replay used CPU rendering.
+
+### Shader candidate startup on the RX 6800
+
+I launched `acbf1b0c` with Fedora Linux 45, RADV 26.2.6, 1080p output, GPU breadcrumbs, and deferred buffer destruction (`KYTY_BDA_GUARD=2`). The comparison build `b3902e32` used the same package and autosave bytes. The compiler and buffer-destruction setting both changed for this run.
+
+Under the new compiler, Kyty retranslated **7,326** modules in **295.6 s**. It retained **3,421** unchanged modules and regenerated **3,905** modules with different SPIR-V. Precompilation took **341.9 s** and created **7,051** pipelines, with zero translation or pipeline failures. The title then loaded the rebuilt cache in **1.76 s**.
+
+Continue returned to the **Couldn't Load** screen. In title seconds **90–150**, that screen produced **1,800 completed flips** at **30.00 FPS**, **33.56 ms** p95 spacing, and **1.79%** Radeon graphics activity. The Load Game menu listed the copied **Prologue (1%)** autosave. Selecting the slot and confirming the load entered the illustrated loading screen.
 
 ### Synthetic Vulkan marker timing
 
