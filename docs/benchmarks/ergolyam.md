@@ -582,3 +582,34 @@ diagnostics and cache states and do not establish an FPS gain.
 [Root binding launch](../../data/benchmarks/ergolyam/2026-11-29-victory-series-s-root-offset-story.csv) ·
 [Stack trace launch](../../data/benchmarks/ergolyam/2026-11-29-victory-series-s-vkd3d-termination-story.csv) ·
 [Shader trace launch](../../data/benchmarks/ergolyam/2026-11-29-victory-series-s-vkd3d-termination-hash-story.csv)
+
+VIctory `7d18981fdd91a0c860efec899a8c01507c2f5a6a` now keys cached
+DXIL handles by both resource annotation words. A float texture load
+and a 64-bit image atomic could otherwise share a handle carrying
+the integer annotation. The focused mixed-annotation lowering
+test passed under Wine. The separate 64-bit image atomic fixture
+passed on the RX 6600, as did the MSVC diagnostics build and asset
+policy checks.
+
+The first launch of `wine victory-typed-handle.exe run <title>
+--console series-s --execute` stopped when headless Weston faulted,
+before the first presented frame. The retry changed the Wayland
+socket name, reused the 1,508 early keys and copied driver cache,
+and started with an empty VIctory translation cache for this build.
+The RX 6600 run reached frame 256 without the typed-load termination
+seen on the previous build. Its last recorded library checkpoint
+reported 346 newly made pipelines, 8 loads, 1,222 early starts and
+363 shader translations. The preceding checkpoint showed both
+lane-mask shader refusals. FidelityFX still reported 1280×720 render
+and 1920×1080 output with the incomplete RT path.
+
+The command ended with status 137 after about 28 seconds, before its
+300-second cap. The container reported no OOM kill. The cause of the
+early stop remains unresolved. This sample covers startup only.
+The 28 samples showed 46.2% mean machine-wide CPU busy, 61% peak GPU
+busy, 20.39 GiB minimum available RAM and 2.98 GiB peak VRAM.
+Peak CPU package and GPU junction were 56 and 38 °C. Median sampled CPU
+mean clock was 3.43 GHz and peak GPU core clock was 2.55 GHz.
+
+[Compositor failure telemetry](../../data/benchmarks/ergolyam/2026-11-29-victory-series-s-typed-handle-story.csv) ·
+[Startup retry telemetry](../../data/benchmarks/ergolyam/2026-11-29-victory-series-s-typed-handle-retry.csv)
