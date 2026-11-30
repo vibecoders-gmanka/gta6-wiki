@@ -9,3 +9,7 @@ I built Mesa 26.3.1 with the pinned memory-only patch in Fedora Linux 45 Toolbox
 The stock RADV probe skipped with status 77. Patched RADV also skipped with Khronos validation enabled. The layer reported `VUID-VkMemoryMapInfo-pNext-pNext` for the private alias structure. The passing hardware result used the patched driver without that layer.
 
 These are focused memory-sharing tests. They establish the private driver contract on the RX 6800. The number of title buffers using the direct path, rendering correctness in a title, and open-world FPS are still unmeasured.
+
+## Standalone Kyty
+
+Flo Kyty already supports Vulkan-backed guest RAM on stock Linux RADV with `KYTY_VK_GUEST_BACKING=1`. It allocates the backing before the renderer starts and exports DMA-BUF file descriptors for the renderer to import. The earlier RX 6800 run used this path for four 1 GiB chunks and recorded successful renderer buffer promotions. The new AnyKyty test covers same-device allocations through the private RADV alias interface. A comparable gameplay measurement across the two implementations is still pending. [Standalone Kyty benchmark](2026-11-28-vulkan-guest-memory-on-the-rx-6800.md)
