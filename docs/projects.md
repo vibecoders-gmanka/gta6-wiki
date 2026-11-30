@@ -180,6 +180,12 @@ Contributor counts include inherited history. Counts were checked through the Gi
 
 Several GTA VI search hits consisted of README and metadata trees. The Rust project named `kytyps5-emu` exposes a function that checks the four ELF signature bytes. These source trees provided no additional renderer for the Linux test list. [Rust source](https://github.com/kytyplaystation5/kytyps5-emu/blob/ac4df3e5aaa8729fd8b375022f779213b50db6cd/src/elf_check.rs)
 
+### December 1 PS5 fork checks
+
+- Flo's `gta6-bringup` still points to `98dc4e47`. Main carries a command-chunk fix for stale UI shader reads and a guard for memory-walk loops. The separate `psvi` branch at `2efc4b5a` enables GPU-fed indirect thread dimensions by default. Its pinned Kyty submodule exposes the shader translator at ABI 1.6. The author's verification used an offline frame replay. [Bring-up branch](https://git.disroot.org/flo/kyty/commit/98dc4e472642aa67f385ecf8b6b445c9cc8ab7b0) · [Command-chunk fix](https://git.disroot.org/flo/kyty/pulls/121) · [Memory-walk guard](https://git.disroot.org/flo/kyty/pulls/133) · [PSVI revision](https://git.disroot.org/flo/kyty/commit/2efc4b5a77e87b90f82cbb7cc41f6ac47ed01b4e)
+- KytyPS5 BC-250 Beta 11 had 53 stars, one fork, 120 listed contributors including inherited history, and zero open PRs out of two. Its maintainer reports about 30 rendered FPS and 60 displayed FPS with Helix Performance and FSR 3 frame generation on a CachyOS BC-250 with a patched driver. The hardware and driver differ from this wiki's RX 6800 setup. [Beta 11 release](https://github.com/dmorazasanchez/KytyPS5-Native-beta/releases/tag/2026.11.28-beta11)
+- GitHub search surfaced cached entries for `mitschud/AnyKytyBK` and `EnamelSlugAcclaim/GTA6-KytyPS5-GTA-6`. Both repository pages returned 404 when checked, so their current source and performance are unverified. [AnyKytyBK](https://github.com/mitschud/AnyKytyBK) · [GTA-6 fork](https://github.com/EnamelSlugAcclaim/GTA6-KytyPS5-GTA-6)
+
 ## PS5 and Xbox storage comparison
 
 The 201.64 GiB PS5 package and Xbox working directory reside on the same Btrfs volume with `compress=zstd:8`. Btrfs applies compression to extents. `compsize` measured a physical-to-uncompressed extent ratio of about 100.0% for the PS5 package and 99.8% for the Xbox directory.
