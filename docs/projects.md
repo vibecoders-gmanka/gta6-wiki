@@ -162,9 +162,11 @@ Breakwater's open PR documents a test of VIctory-xmem on an RX 7900 XTX and adds
 
 ### November 30 PS5 source checks
 
-- AnyKyty's performance branch moved to `7e4f63c`. It now moves some buffer-readback waits off the execution thread, traces copy payloads, and includes the headless runtime-table and Vulkan wait logging changes. The branch is being checked on the RX 6800. [Branch snapshot](https://github.com/simnJS/AnyPS5/tree/7e4f63cda85bd3f0865aa0363d91e7c52c336773) · [Readback change](https://github.com/simnJS/AnyPS5/commit/f8721d893cf2d2f1b99a4b8faa423913bcc87fba) · [Headless tables](https://github.com/simnJS/AnyPS5/pull/438) · [Wait logging](https://github.com/simnJS/AnyPS5/pull/440)
+- AnyKyty's performance branch moved to `7e4f63c`. It now moves some buffer-readback waits off the execution thread, traces copy payloads, and includes the headless runtime-table and Vulkan wait logging changes. On the RX 6800, the offline-prepared cache cut time to first flip from 138.86 s to 36.23 s. The prepared-cache run ended at a graphics-ring timeout during first-scene preparation. [RX 6800 benchmark](benchmarks/gmankab/2026-11-28-later-ps5-branch-builds.md#warm-cache-retest-with-radv-2627) · [Branch snapshot](https://github.com/simnJS/AnyPS5/tree/7e4f63cda85bd3f0865aa0363d91e7c52c336773) · [Readback change](https://github.com/simnJS/AnyPS5/commit/f8721d893cf2d2f1b99a4b8faa423913bcc87fba) · [Headless tables](https://github.com/simnJS/AnyPS5/pull/438) · [Wait logging](https://github.com/simnJS/AnyPS5/pull/440)
 - Flo Kyty main added a null-backend warm-up that skips shader decode and pipeline creation. The `gta6-bringup` branch carries a null backend for measuring CPU headroom without presenting frames. [Main snapshot](https://git.disroot.org/flo/kyty/commit/a73479a98ea4a20f59c8b1d0230341a00d56e412) · [Bring-up snapshot](https://git.disroot.org/flo/kyty/commit/98dc4e472642aa67f385ecf8b6b445c9cc8ab7b0)
 - Frozzy AnyVI adds per-command binding counters and pipeline binary history and compaction. Its latest commit tests the shader store's driver cache persistence hook. Local title performance on this revision is unmeasured. [AnyVI snapshot](https://git.disroot.org/Frozzy/kyty/commit/b2fc21910af2460c7712670235d27674069bfdba)
+
+- AnyKyty PR #520 moves eligible cache-dirty `RELEASE_MEM` events onto the GPU stream. Its author reports shorter execute-thread waits in heavy 3D on an RTX 5090. Local RX 6800 testing of that change is pending. [AnyPS5 PR #520](https://github.com/simnJS/AnyPS5/pull/520)
 
 ## PS5 and Xbox storage comparison
 
