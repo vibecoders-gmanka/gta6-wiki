@@ -18,7 +18,7 @@ With xmem disabled, the title completed its first flip at **127.09 s** and compl
 
 Local commit `780c6353496` removes a full alias-table copy on every map or unmap. It stages the new entries and any surviving fragments before calling the driver, so failed driver calls retain their existing rollback path. In two alternating CPU trials with a fake driver, creating 8,000 aliases fell from **2.77–3.00 s** to **0.51–0.55 s**. A batch of 8,000 unmaps outside those ranges fell from **4.74–4.75 s** to **0.57–0.63 ms**. Both versions passed the mapping lifecycle checks. These timings measure the adapter's CPU work.
 
-The optimized build passed all three integrated tests again. With xmem enabled, its first flip completed at **134.47 s**, and it recorded **1,044 completed flips** through the same **241.59 s** comparison cutoff. The renderer reported **one buffer served in place** during startup. The enabled and disabled runs compiled shaders during the sample. The difference in flip counts covers startup and does not establish a gameplay performance gain.
+The optimized build passed all three integrated tests and the 256 MiB hardware boundary test again. With xmem enabled, its first flip completed at **134.47 s**, and it recorded **1,044 completed flips** through the same **241.59 s** comparison cutoff. The renderer reported **one buffer served in place** during startup. The enabled and disabled runs compiled shaders during the sample. I ended the optimized run during shader preparation after **2,509 flips** at **394.28 s**, with no guest fatal signal or AMDGPU reset observed. Open-world performance remains unmeasured.
 
 ## Standalone Kyty
 
