@@ -33,6 +33,7 @@ Run by [@gmankab](https://github.com/gmankab) on the machine below. Each result 
 - [November 29, 2026 · Flo Kyty readback dependencies and batching](2026-11-29-flo-readback-dependencies-and-batching.md)
 - [November 29, 2026 · Flo Kyty targeted resource-table forwarding](2026-11-29-flo-targeted-srt-forwarding.md)
 - [November 30, 2026 · Flo Kyty GPU indirect mesh draws in Prologue](2026-11-30-flo-indirect-mesh-prologue.md)
+- [December 1, 2026 · AnyKyty RADV shared memory](2026-12-01-anykyty-radv-xmem.md)
 - [November 28, 2026 · Kyty zero-copy import failures on the RX 6800](2026-11-28-kyty-zero-copy-import-failures-on-the-rx-6800.md)
 - [November 28, 2026 · Kyty with 1080p video-out and a failed-import fallback](2026-11-28-kyty-with-1080p-video-out-and-a-failed-import-fallback.md)
 - [November 28, 2026 · Kyty 1080p presentation retest](2026-11-28-kyty-1080p-presentation-retest.md)
