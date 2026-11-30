@@ -34,6 +34,25 @@ I ran a 45-second startup comparison with the same candidate libraries, private 
 
 The enabled run had **5,718,933,504 bytes** on legacy backing at xmem installation. Its trace matched the **20 MiB** request from the REA analysis, including the requested address and **64 KiB** alignment, before xmem attached. Both runs made **11,648 allocations of 64 KiB**. In the enabled run those requests came after xmem attached, when each such request allocates its own Vulkan memory object. This is a startup cost to measure separately from the legacy buffer import.
 
+## Small xmem allocation pools
+
+Local AnyKyty `0a7c0d330a` groups small requests of the same size class into independent slots in Vulkan allocations of up to **16 MiB**. The kernel tests check alias bounds, clearing of reused slots, and fallback to a dedicated allocation when the pool cannot grow. On the RX 6800, the private RADV fixture bound the second slot at a nonzero offset, checked both directions of data transfer, and verified the neighboring slot stayed intact. The private alias fixture used the memory-patched driver with validation disabled.
+
+REA replayed **11,648** allocations of **64 KiB** on the same RX 6800 and private RADV build. Each request also mapped a second CPU view. In two alternating trials of each implementation, driver allocations fell from **11,648 to 46** and elapsed allocation and mapping time fell from **1.97–2.06 s** to **0.36–0.37 s**. The timer excludes Vulkan device creation and cleanup. This is an allocation workload extracted from startup.
+
+I ran four 45-second startups in baseline, pool, pool, baseline order. Both builds used xmem, the private RADV ICD, the same saved state and cache seed, `KYTY_DIRECT_MEMORY_PAGES=demand`, and `KYTY_STARTUP_WAIT_SECONDS=0`. Memory tracing was disabled. The shader store from the seed had an incompatible stamp in both builds. Both rebuilt shaders, and the sampled windows still showed the compiling-shaders screen.
+
+| Allocator | First flip | Completed flips | Legacy DMA-BUF imports |
+|---|---:|---:|---:|
+| Dedicated Vulkan allocations, run 1 | 15.61 s | 356 | 0 |
+| Pooled allocations, run 1 | 10.15 s | 996 | 219 |
+| Pooled allocations, run 2 | 10.39 s | 999 | 219 |
+| Dedicated Vulkan allocations, run 2 | 14.96 s | 367 | 0 |
+
+All four runs ended at the time limit. The kernel logged no GPU reset, and the read-only mounts detached. The two pooled runs exercised the legacy DMA-BUF import in the title. These measurements cover the shader-compilation screen.
+
+A separate 120-second pooled startup used a copy of the shader and Vulkan pipeline caches written by the second pooled run. Startup restored **1,345 shader modules**, queued **883 pipeline handles** for resolution, and loaded a **15.03 MB** Vulkan pipeline cache. The first flip completed at **8.19 s**, and the run recorded **3,312** completed flips. The last screenshot showed shader preparation at **694 of 1,795 (38%)**. The kernel logged no GPU reset, and the read-only mount detached. This run ended before the Continue prompt appeared.
+
 ## Standalone Kyty
 
 Flo Kyty already supports Vulkan-backed guest RAM on stock Linux RADV with `KYTY_VK_GUEST_BACKING=1`. It allocates the backing before the renderer starts and exports DMA-BUF file descriptors for the renderer to import. The earlier RX 6800 run used this path for four 1 GiB chunks and recorded successful renderer buffer promotions. The new AnyKyty test covers same-device allocations through the private RADV alias interface. A comparable gameplay measurement across the two implementations is still pending. [Standalone Kyty benchmark](2026-11-28-vulkan-guest-memory-on-the-rx-6800.md)
