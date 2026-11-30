@@ -6,9 +6,19 @@ I applied the supplied experimental port to AnyKyty and rebased it from `e8b432e
 
 I built Mesa 26.3.1 with the pinned memory-only patch in Fedora Linux 45 Toolbox and selected its private ICD for the RX 6800 test. The stock system driver stayed in place. I reran the adapter and kernel mapping regressions against the rebased AnyKyty source, and both passed. The hardware smoke test also passed. It used a buffer bound at a nonzero offset. GPU writes were visible through both CPU mappings, CPU writes were visible through a GPU readback, and the surrounding sentinels stayed intact.
 
+The full AnyKyty build at local revision `0423564045c4` produced 413 runtime libraries and passed all three integrated xmem tests. The title's dynamic loader resolved its dependencies against those libraries. A separate hardware test mapped across a production 256 MiB chunk boundary. CPU writes were visible through both views on either side of the boundary, and the provider declined a single buffer binding across the two Vulkan allocations. A buffer inside the second chunk passed GPU-to-CPU and CPU-to-GPU data checks.
+
 The stock RADV probe skipped with status 77. Patched RADV also skipped with Khronos validation enabled. The layer reported `VUID-VkMemoryMapInfo-pNext-pNext` for the private alias structure. The passing hardware result used the patched driver without that layer.
 
-These are focused memory-sharing tests. They establish the private driver contract on the RX 6800. The number of title buffers using the direct path, rendering correctness in a title, and open-world FPS are still unmeasured.
+## Title startup
+
+I ran the same Linux native runtime and private RADV build with `KYTY_RADV_XMEM=1` and `KYTY_RADV_XMEM=0`. Each run used a copy of the same cache seed, a 120-second startup wait, and the same read-only package. The enabled setting installed the shared-memory provider in both attempts. Both exited with status 139 before a single completed VideoOut flip. REA matched the fault to the title's previously observed watchdog write to address zero. The kernel journal showed no AMDGPU fault, ring timeout or reset. [Earlier watchdog analysis](2026-11-28-later-ps5-branch-builds.md)
+
+With xmem disabled, the title completed its first flip at **127.09 s** and completed **3,334 flips** by **241.59 s**, when I ended the startup comparison. The captured window still showed shader preparation. The comparison did not reach open-world gameplay or measure in-place renderer buffer use.
+
+Local commit `780c6353496` removes a full alias-table copy on every map or unmap. It stages the new entries and any surviving fragments before calling the driver, so failed driver calls retain their existing rollback path. In two alternating CPU trials with a fake driver, creating 8,000 aliases fell from **2.77–3.00 s** to **0.51–0.55 s**. A batch of 8,000 unmaps outside those ranges fell from **4.74–4.75 s** to **0.57–0.63 ms**. Both versions passed the mapping lifecycle checks. These timings measure the adapter's CPU work.
+
+The optimized build passed all three integrated tests again. With xmem enabled, its first flip completed at **134.47 s**, and it recorded **1,044 completed flips** through the same **241.59 s** comparison cutoff. The renderer reported **one buffer served in place** during startup. The enabled and disabled runs compiled shaders during the sample. The difference in flip counts covers startup and does not establish a gameplay performance gain.
 
 ## Standalone Kyty
 
