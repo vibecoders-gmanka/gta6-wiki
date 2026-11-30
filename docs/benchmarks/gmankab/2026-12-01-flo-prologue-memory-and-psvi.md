@@ -16,6 +16,8 @@ At **03:29:44 Almaty time**, **3.197 s** after the last flip, AMDGPU reported a 
 
 REA aligned the kernel and title logs. The recorded PCIe completion-abort traffic began after the kernel started dumping GPU state, and all four recorded request addresses fall inside the GPU register BAR. Kyty's in-flight draw was the last completed draw in three earlier ring-timeout runs. The compositor context attribution and draw breadcrumbs establish what was active when the reset occurred. The initiating fault remains unverified. I held the next hardware replay after the desktop reset. [Earlier matched stops](2026-11-30-flo-indirect-mesh-prologue.md#end-of-the-run)
 
+During CPU-only work later that morning, Niri logged a `DP-1` disconnect at **04:00:02** and reconnected it **5.18 seconds** later. The same Niri and Codex processes remained active. The kernel journal had no entries during the interruption, and the crash log showed no new core dump. The reason for the connector change is unknown.
+
 ## PSVI translator and offline command replay
 
 I built PSVI `2efc4b5a` with the PIC shader translator from its pinned Kyty submodule `a73479a9`, using Fedora Linux 45 Toolbox, Clang and Cargo 1.100. The real translator reported ABI 1.6. Its C++ error, resource walk and store writer checks passed, as did both Rust binding tests. The Rust build-script fix follows a configured archive through creation and removal, so a build which began with the stub picks up the translator when it becomes available. I also ran the binding tests with the fix applied to PSVI `f505c8b2`. [Pinned translator](https://git.disroot.org/flo/kyty/commit/a73479a98ea4a20f59c8b1d0230341a00d56e412) · [PSVI build fix](https://git.disroot.org/flo/kyty/pulls/231)
