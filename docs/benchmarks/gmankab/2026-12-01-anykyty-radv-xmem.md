@@ -20,7 +20,13 @@ Local commit `780c6353496` removes a full alias-table copy on every map or unmap
 
 The optimized build passed all three integrated tests and the 256 MiB hardware boundary test again. With xmem enabled, its first flip completed at **134.47 s**, and it recorded **1,044 completed flips** through the same **241.59 s** comparison cutoff. The renderer reported **one buffer served in place** during startup. The enabled and disabled runs compiled shaders during the sample. I ended the optimized run during shader preparation after **2,509 flips** at **394.28 s**, with no guest fatal signal or AMDGPU reset observed. Open-world performance remains unmeasured.
 
-I added a diagnostic that reports live direct-memory bytes by backing type when xmem installs. The CPU fixture reported **16 KiB of legacy backing** at both installations and **48 KiB of driver backing** still live at the second. The captured title logs predate the diagnostic. REA decompiled one bounded function from the relinked PS5 executable and confirmed it requests and maps **20 MiB** of direct memory at **64 KiB** alignment. That static finding establishes an allocation to look for in a runtime trace. Its order relative to xmem activation is still unknown.
+I added a diagnostic that reports live direct-memory bytes by backing type when xmem installs. The CPU fixture reported **16 KiB of legacy backing** at both installations and **48 KiB of driver backing** still live at the second. REA decompiled one bounded function from the relinked PS5 executable and confirmed it requests and maps **20 MiB** of direct memory at **64 KiB** alignment. The runtime capture below identified four larger allocations. It did not establish the order of the 20 MiB request.
+
+## Early direct-memory capture
+
+The Linux native runtime at `afabe77c231` allocated and mapped four physical regions totalling **5.31 GiB** before the RADV xmem provider installed. At installation, all **5,697,961,984 bytes** still used the legacy file backing and zero bytes used driver backing. The capture ended at the 25-second cap with no completed VideoOut flips or AMDGPU faults. The read-only package mount detached. This run measures allocation order during startup.
+
+I also exported a nonzero offset from an existing sealed memory file through `/dev/udmabuf` and imported it with a Vulkan buffer device address. A **64 KiB** GPU write appeared in the corresponding range of both preexisting CPU mappings, with the surrounding sentinels intact. REA captured passing runs on the RX 6800 with stock RADV and the private xmem driver. The Vulkan loader enabled Khronos validation in both runs and neither log contained a VUID.
 
 ## Standalone Kyty
 
