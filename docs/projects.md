@@ -168,6 +168,18 @@ Breakwater's open PR documents a test of VIctory-xmem on an RX 7900 XTX and adds
 
 - AnyKyty PR #520 moves eligible cache-dirty `RELEASE_MEM` events onto the GPU stream. Its author reports shorter execute-thread waits in heavy 3D on an RTX 5090. Local RX 6800 testing of that change is pending. [AnyPS5 PR #520](https://github.com/simnJS/AnyPS5/pull/520)
 
+
+### November 30 GitHub fork search
+
+Contributor counts include inherited history. Counts were checked through the GitHub API.
+
+| Repository | Finding | Stars | Contributors | Open / total PRs |
+|---|---|---:|---:|---:|
+| [Kyty-VIctory](https://github.com/KatttTheFemboi/Kyty-VIctory) | Main matches the existing KytyPS5-GTA revision. A separate Linux branch places GPU stage threads on the largest shared last-level cache. Its reported benchmark uses Subnautica on a dual-CCD Ryzen. This wiki's Xeon E5-2670 v3 has one shared L3 cache spanning all 24 logical CPUs, so the automatic placement would leave its CPU set unchanged. [Placement commit](https://github.com/KatttTheFemboi/Kyty-VIctory/commit/f3a50191967de50ed2a6c4983f9f593993b4fe83) | 0 | 118 | 0 / 0 |
+| [KytyPS5-Miles](https://github.com/virax22/KytyPS5-Miles) | One shader-call change above Kyty main. GTA VI applicability is unverified. [Shader commit](https://github.com/virax22/KytyPS5-Miles/commit/5aa5ac2c2bcd9c29ea9f7f62d62556deeaa7ebbd) | 0 | 122 | 0 / 0 |
+
+Several GTA VI search hits consisted of README and metadata trees. The Rust project named `kytyps5-emu` exposes a function that checks the four ELF signature bytes. These source trees provided no additional renderer for the Linux test list. [Rust source](https://github.com/kytyplaystation5/kytyps5-emu/blob/ac4df3e5aaa8729fd8b375022f779213b50db6cd/src/elf_check.rs)
+
 ## PS5 and Xbox storage comparison
 
 The 201.64 GiB PS5 package and Xbox working directory reside on the same Btrfs volume with `compress=zstd:8`. Btrfs applies compression to extents. `compsize` measured a physical-to-uncompressed extent ratio of about 100.0% for the PS5 package and 99.8% for the Xbox directory.
