@@ -160,6 +160,12 @@ Two Xbox Victory derivatives in the export publish AMD Linux results. These figu
 
 Breakwater's open PR documents a test of VIctory-xmem on an RX 7900 XTX and adds a launcher for that repository. It uses the same renderer source. [Breakwater PR #1](https://git.disroot.org/bonaza/breakwater-victory-7900xtx/pulls/1)
 
+### November 30 PS5 source checks
+
+- AnyKyty's performance branch moved to `7e4f63c`. It now moves some buffer-readback waits off the execution thread, traces copy payloads, and includes the headless runtime-table and Vulkan wait logging changes. The branch is being checked on the RX 6800. [Branch snapshot](https://github.com/simnJS/AnyPS5/tree/7e4f63cda85bd3f0865aa0363d91e7c52c336773) · [Readback change](https://github.com/simnJS/AnyPS5/commit/f8721d893cf2d2f1b99a4b8faa423913bcc87fba) · [Headless tables](https://github.com/simnJS/AnyPS5/pull/438) · [Wait logging](https://github.com/simnJS/AnyPS5/pull/440)
+- Flo Kyty main added a null-backend warm-up that skips shader decode and pipeline creation. The `gta6-bringup` branch carries a null backend for measuring CPU headroom without presenting frames. [Main snapshot](https://git.disroot.org/flo/kyty/commit/a73479a98ea4a20f59c8b1d0230341a00d56e412) · [Bring-up snapshot](https://git.disroot.org/flo/kyty/commit/98dc4e472642aa67f385ecf8b6b445c9cc8ab7b0)
+- Frozzy AnyVI adds per-command binding counters and pipeline binary history and compaction. Its latest commit tests the shader store's driver cache persistence hook. Local title performance on this revision is unmeasured. [AnyVI snapshot](https://git.disroot.org/Frozzy/kyty/commit/b2fc21910af2460c7712670235d27674069bfdba)
+
 ## PS5 and Xbox storage comparison
 
 The 201.64 GiB PS5 package and Xbox working directory reside on the same Btrfs volume with `compress=zstd:8`. Btrfs applies compression to extents. `compsize` measured a physical-to-uncompressed extent ratio of about 100.0% for the PS5 package and 99.8% for the Xbox directory.
