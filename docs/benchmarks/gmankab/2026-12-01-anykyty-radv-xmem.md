@@ -53,6 +53,20 @@ All four runs ended at the time limit. The kernel logged no GPU reset, and the r
 
 A separate 120-second pooled startup used a copy of the shader and Vulkan pipeline caches written by the second pooled run. Startup restored **1,345 shader modules**, queued **883 pipeline handles** for resolution, and loaded a **15.03 MB** Vulkan pipeline cache. The first flip completed at **8.19 s**, and the run recorded **3,312** completed flips. The last screenshot showed shader preparation at **694 of 1,795 (38%)**. The kernel logged no GPU reset, and the read-only mount detached. This run ended before the Continue prompt appeared.
 
+## Loaded cache with manifest warmup disabled
+
+I copied the shader and Vulkan pipeline caches from the 120-second run into a new run directory for each trial, along with the same save and settings. All trials used pooled build `0a7c0d330a`, the private RADV ICD, `KYTY_PIPELINE_MANIFEST=0`, `KYTY_STARTUP_WAIT_SECONDS=0`, and `KYTY_DIRECT_MEMORY_PAGES=demand`. The warmup restored **1,472 shader modules** and created **1,010 pipeline handles** in **4.19–4.69 s**. All passed Continue and displayed the illustrated loading sequence. The screenshots at their cutoffs showed pipelines compiling for the next scene.
+
+| Xmem | Run limit and outcome | First flip | Flips through 115 s | Last flip | Legacy DMA-BUF imports |
+|---|---|---:|---:|---:|---:|
+| On | 180 s limit | 8.68 s | 3,085 | 170.36 s | 278 |
+| Off | 300 s limit | 6.29 s | 3,206 | 119.87 s | 0 |
+| On | 300 s scheduled, stopped by GPU guard | 8.83 s | 3,074 | 118.71 s | 3,195 |
+
+The off run reported eight completed driver-pipeline waits that lasted 3.3–64.0 s. The second on run reported **2,854 imports in its final 13-second logging interval**. At 05:13:42 local time, AMDGPU logged three PCIe completion aborts near a graphics-ring timeout and then reported a successful ring reset. The guard stopped the run. The same Niri process stayed up, and all three read-only mounts detached. An earlier standalone Kyty run on the same RX 6800 also reported PCIe completion aborts and required a full GPU reset. The incidents establish when each run stopped. The cause of the PCIe errors remains unverified. [Earlier standalone Kyty incident](2026-12-01-flo-prologue-memory-and-psvi.md)
+
+REA separately decompiled a bounded section of the PS5 title executable that calls `sceKernelMapDirectMemory2` in a loop. The guest selects each physical backing offset from a table, advances the virtual address in **64 KiB** steps, and checks each result. A contiguous guest range can therefore span separately selected backing offsets. The pool preserves those individual mappings. The startup trials produced no open-world FPS sample.
+
 ## Standalone Kyty
 
 Flo Kyty already supports Vulkan-backed guest RAM on stock Linux RADV with `KYTY_VK_GUEST_BACKING=1`. It allocates the backing before the renderer starts and exports DMA-BUF file descriptors for the renderer to import. The earlier RX 6800 run used this path for four 1 GiB chunks and recorded successful renderer buffer promotions. The new AnyKyty test covers same-device allocations through the private RADV alias interface. A comparable gameplay measurement across the two implementations is still pending. [Standalone Kyty benchmark](2026-11-28-vulkan-guest-memory-on-the-rx-6800.md)
