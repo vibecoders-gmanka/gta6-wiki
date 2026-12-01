@@ -149,4 +149,12 @@ The newer `arch/30fps` revision `4fffbba1` failed to compile under Clang because
 
 On RADV 26.2.7, five of six selected Vulkan fixtures passed. The stale-texture fixture hit CTest's 25-second cap and printed its success marker when run directly. The direct run's wrapper was terminated before it recorded an exit status. The suite's validation log included `VUID-VkBufferCreateInfo-size-06409` and `VUID-vkDestroyDevice-device-05137`.
 
-The integrated branch's offline compiler translated all **23** sampled variants on private RADV **26.3.1** and hit **30 of 30** pipeline lookups from the newer renderer's cache. Khronos validation logged zero VUIDs in that compiler run. The GPU tests in this section were offline or synthetic. This revision still needs a story run before it provides an open-world baseline.
+The integrated branch's offline compiler translated all **23** sampled variants on private RADV **26.3.1** and hit **30 of 30** pipeline lookups from the newer renderer's cache. Khronos validation logged zero VUIDs in that compiler run.
+
+## Story loading on integrated Arch30
+
+I ran Linux native build `32e933da25` on the RX 6800 with private RADV **26.3.1**, the copied story save and manifest warmup enabled. This run used Arch30's standard memory manager with xmem off. It loaded **15.81 MB** of Vulkan pipeline cache and restored **30 shader modules** and **30 pipeline handles** from the matching offline sample. The guest completed its first flip at **119.84 s** and passed Continue after one image-matched input.
+
+The last screenshot still showed illustrated loading and shader compilation. VideoOut completed **2,871 flips** through title second **232.87**. The title exited with status **139** after **236 s** of wall time. REA matched the `int 0x41` assertion at offset `0xab7236` to the November 29 Arch30 run. The kernel logged no AMDGPU fault, ring timeout, or reset. Niri kept running and the read-only package view detached. [Earlier Arch30 assertion](2026-11-28-later-ps5-branch-builds.md#rx-6800-retest-with-background-startup-compilation)
+
+The final host-view report counted **9,507 refused imports** and **zero successful imports**. The first refusal came from the driver's attempt to import guest host pages. The renderer continued through its sparse mirror path. The run saved **47.18 MB** of Vulkan pipeline cache for reuse. It yielded no open-world FPS sample.
