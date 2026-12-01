@@ -210,3 +210,22 @@ I replaced only `PPSA38500.bin` in a reflinked copy of the preceding APR test se
 | Prepared | 28.06 s | 0 | 1.32 s | 9.40 s |
 
 The prepared-cache run exited at the known watchdog callback with status **139** after **279 s**. The kernel logged no AMDGPU fault, ring timeout, or reset. The read-only package view detached, and the final captures showed a black frame with the shader overlay. Readbacks took longer than compiler waits in the matched-duration sample. The test did not reach gameplay.
+
+## Readback trace and the RADV transfer queue
+
+I repeated the prepared-cache launch with `KYTY_READBACK_TRACE=1`. The last flip was **#2,836 at 248.29 s**, and the title exited at the known watchdog after **288 s**. The kernel logged no AMDGPU fault, ring timeout, or reset. The launcher detached the read-only package view. This trace adds logging to the readback paths.
+
+REA found **2,419** main-queue readbacks from guest write faults outside the command processor. **2,417** copied four bytes each. **2,416** of all 2,419 requests came from one protected page, and the fault address was on GPU-dirty bytes in only two requests. Main-queue timeline waits totalled **73.75 s**. These are cumulative timings across requests and may overlap. The **92** command-processor read faults that used the main queue recorded **2.6 ms** waiting for ordered execution and **5.43 s** waiting on the GPU timeline. A separate GPU-thread path read back **21.72 MB** across **159** read faults, of which **21.27 MB** was read-ahead.
+
+REA also resolved two imports called by the watchdog's polling loop. The guest reads the timestamp counter and requests a **1,000,000 µs** sleep with `sceKernelUsleep`. It resets its countdown to **30** when the observed progress value changes. The trace did not identify which subsystem was responsible for advancing that value.
+
+Private RADV **26.3.1** on the RX 6800 reported no dedicated transfer family by default. `RADV_EXPERIMENTAL=transfer_queue` exposed a family with two transfer queues. The mirror fixture passed its dedicated readback check with validation enabled. Its log reported the existing `VUID-VkBufferCreateInfo-size-06409` for the virtual mirror buffer, and the guest host-pointer import subcheck was unavailable on this driver.
+
+I repeated the title launch with that RADV flag. Both runs loaded copies of the same save and **95.06 MB** Vulkan cache and used the same runtime and readback trace. With the transfer queue enabled, the title recorded **1,625** readbacks through the transfer queue and **1,269** through the main queue. Without it, the title recorded **2,674** through the main queue. The transfer-queue run's final flip was **#3,012 at 247.00 s**. It exited at the same watchdog with status **139** after **292 s**. Both final captures showed the black transition. The kernel logged no AMDGPU fault, ring timeout, or reset, and both package views detached.
+
+| Dedicated transfer queue | Unfinished frame sample | Completed flips in sample | Execute-thread GPU waits inside readbacks | Execute-thread compiler waits |
+|---|---:|---:|---:|---:|
+| Off | 28.06 s | 0 | 9.65 s | 0.76 s |
+| On | 28.05 s | 0 | 0.36 s | 7.84 s |
+
+Across the full traces, guest write-fault readbacks outside the command processor took **84.19 s** in aggregate with the transfer queue off and **86.19 s** with it on. The four-byte copies still occurred. REA attributed **2,416** of those copies in the first run and **2,502** in the second to four bytes marked dirty by immediate GPU writes on the protected page. The CPU fault address was on other bytes of that page. The transfer queue changed the path and timing of the copies. The comparison yielded no gameplay FPS sample.
