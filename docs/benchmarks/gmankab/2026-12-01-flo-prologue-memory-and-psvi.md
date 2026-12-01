@@ -14,7 +14,15 @@ The upstream PSVI revision still pins its bundled Kyty checkout at ABI 1.6. Loca
 
 I ran PSVI's live graphics test with an empty store and a limit of **850 operations** from the first frame of an existing four-frame title capture. The CPU replay resolved **525 live program keys** and emitted **558 modules** in **96.6 s**, with zero reported translation or emission failures. Five emitted modules overlapped the rebuilt sample store, three vertex and two pixel. All five matched byte for byte. The replay emitted mesh and compute modules as well, and those had no matching entries in the sample store. This is a cold offline translation measurement.
 
-I supplied `glslc` to `psvi-vk` so the tests could compile their shaders, then ran all seven Vulkan fixtures on llvmpipe with AMDGPU device nodes unavailable to the test process. All seven passed. They exercise compute-written indirect draw arguments, ordered secondary command buffers, buffer mirroring, and command-buffer lifetime. The latest renderer build still needs a title run and an RX 6800 gameplay measurement.
+I supplied `glslc` to `psvi-vk` so the tests could compile their shaders, then ran all seven Vulkan fixtures on llvmpipe with AMDGPU device nodes unavailable to the test process. All seven passed. They exercise compute-written indirect draw arguments, ordered secondary command buffers, buffer mirroring, and command-buffer lifetime.
+
+## Linux native PSVI startup on llvmpipe
+
+I ran the title on Fedora Linux 45 using Kyty's llvmpipe renderer and PSVI interface v5 in observer mode. All three trials used a read-only package and separate copies of the same save and shader store. The sandbox had no access to the RX 6800. The regular launch reached the title's plugin loader, where glibc rejected the original library with `cannot allocate memory in static TLS block`. Preloading the same library let the observer attach and record **20,578 events** in its logged intervals over a **120-second** trial.
+
+I traced the static TLS requirement to Tracy's bundled rpmalloc. Local Kyty commit `868e9095` uses Tracy's C library allocator hooks in the Linux PIC shader bundle. The rebuilt plugin no longer carries the ELF static-TLS flag. With glibc's optional static TLS set to zero, the standalone loader probe failed on the original library and loaded interface v5 from the fixed one.
+
+With the fix, the title loaded PSVI normally and reached Continue while shaders were still compiling. Over **95 seconds** Kyty logged **303 completed flips**, and PSVI reported **20,202 events** across its logged intervals. The run ended at its time limit. This verifies plugin attachment to a live command stream. The trial used Kyty's software renderer, with PSVI rendering disabled. RX 6800 gameplay and PSVI rendering performance remain unmeasured.
 
 ## Linux native Prologue run
 
