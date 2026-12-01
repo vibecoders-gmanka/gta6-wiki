@@ -2,6 +2,14 @@
 
 **Run by** [@gmankab](https://github.com/gmankab)
 
+## Graphics translation with ABI 1.7
+
+I built Linux native Kyty `f4504505` and PSVI `476d1dde` on Fedora Linux 45. The C++ graphics-input test, Rust ABI test, live walk-cache test, and store lookup test all ran successfully. The PSVI shared library links both new graphics input builders. I built the mesh task with Fedora's signed `glslc` 2026.2 in Toolbox and validated the 1,180-byte SPIR-V module for Vulkan 1.3. [Kyty translator revision](https://git.disroot.org/flo/kyty/commit/f45045052bb09198abc137ea6eb217552da42ae9) · [PSVI revision](https://git.disroot.org/flo/kyty/commit/476d1dde6d3ed2f4d677378b48aa4d65b1f31d20)
+
+The original saved shader store contained zero modules readable by this tool. I rebuilt a separate sample store from the locally recorded recipes. It contained **36 graphics modules**, 12 each from vertex, pixel, and mesh stages. Every module passed SPIR-V validation, kept its recorded ID, and matched byte for byte when compiled from the reconstructed input structures and from the recorded inputs. This test checks the new input builders against the recorded data. It used the same translator for both builds of each module.
+
+The upstream PSVI revision still pins its bundled Kyty checkout at ABI 1.6. Local candidate `1a5412e` updates that pin to the tested ABI 1.7 checkout. I verified the submodule checkout and used an identical source revision for the emulator, translator, and PSVI build. These checks ran offline.
+
 ## Linux native Prologue run
 
 I tested local Kyty `506a4313` on Fedora Linux 45, Xeon E5-2670 v3, Radeon RX 6800 16 GiB, and RADV 26.2.7. The build combines the earlier Flo `gta6-bringup` test branch with Flo's command-chunk refresh and shader memory-walk guard. I selected the 262,144-iteration guard, deferred buffer destruction through `KYTY_BDA_GUARD=2`, and 1080p guest output. The first launch's read-only package mount disconnected. The repeat used a reflinked copy of the prior save and the guarded shader store from that launch. It loaded **6,045 modules and 5,787 pipelines**. [Command-chunk refresh](https://git.disroot.org/flo/kyty/pulls/121) · [Shader memory-walk guard](https://git.disroot.org/flo/kyty/pulls/133)
