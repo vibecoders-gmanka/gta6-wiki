@@ -195,3 +195,18 @@ I applied Rafael Mendes's single-store APR fix as `4e1b2d279c`. This addresses a
 For the title retest I changed only `libkernel.prx` and reused the exact save and cache seed from the preceding warm run. The last completed flip was **#2,677 at 197.97 s**. The final **130.22 s** unfinished frame profile recorded no further flips, **89.65 s** in execute-thread compiler waits and **6.89 s** in execute-thread GPU waits inside readbacks. The last screenshots stayed black while compute pipelines compiled. The observation ended at about **330 s**. The harness missed the title's exit status and left a disconnected package mount, which I detached. The log recorded no guest assertion or watchdog callback, and the kernel recorded no AMDGPU fault, ring timeout, or reset. This single retest yielded no 3D gameplay sample.
 
 I also rebuilt the plain Arch30 branch at `4fffbba1` and the standalone backport at `007b94a6`. With the same fixture executable, the plain branch rewrote a cleared completion in **4 of 24** alternating trials and the backport passed **24 of 24**. The backport passed all **15** selected tests and is open for review. [Arch30 backport PR](https://github.com/simnJS/AnyPS5/pull/559)
+
+## Preparing the compute pipelines requested at the transition
+
+I selected compute programs requested without a ready pipeline after the last completed flip in either warm run. The two saved manifests contained **123 recipes for all 27 programs**. Their code inputs matched byte for byte. On the RX 6800 with private RADV **26.3.1**, the offline helper built all 123 variants in **230.2 s** and expanded the Vulkan cache to **95.06 MB**.
+
+A fresh replay of the same recipes loaded that cache and hit **123 of 123** compute pipeline lookups. The replay still translated the modules and made one separate compute-pipeline creation call. It finished in **64.2 s**. Both helper runs loaded Khronos validation and logged zero VUIDs. REA validated the stored driver signatures and payload checksums and verified the cache copied into the title seed.
+
+I replaced only `PPSA38500.bin` in a reflinked copy of the preceding APR test seed. The same runtime loaded **95.06 MB** and passed Continue. Its final completed flip was **#2,860 at 238.42 s**. Across the two title runs, the compile log recorded **50** misses for the selected compute programs with the original cache and **zero** with the prepared cache. Other programs still missed, including the shader shown on the black transition capture.
+
+| Title cache | First unfinished frame sample after 28 s | Completed flips in sample | Execute-thread compiler waits | Execute-thread GPU waits inside readbacks |
+|---|---:|---:|---:|---:|
+| Original | 28.05 s | 0 | 5.89 s | 6.40 s |
+| Prepared | 28.06 s | 0 | 1.32 s | 9.40 s |
+
+The prepared-cache run exited at the known watchdog callback with status **139** after **279 s**. The kernel logged no AMDGPU fault, ring timeout, or reset. The read-only package view detached, and the final captures showed a black frame with the shader overlay. Readbacks took longer than compiler waits in the matched-duration sample. The test did not reach gameplay.
