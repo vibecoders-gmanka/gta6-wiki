@@ -2,7 +2,7 @@
 
 ## Choose the tester’s benchmark location
 
-1. Add measurements to the tester’s benchmark page or report directory. For @gmankab, add each new report under `docs/benchmarks/gmankab/` and link it from `README.md` in that directory. Use `docs/benchmarks/<github-handle>.md` for testers with a single benchmark page. The location follows the person who ran the test, even if someone else writes the entry or commits it.
+1. Add measurements to the tester’s benchmark page or report directory. For @gmankab and @ergolyam, add each new report under `docs/benchmarks/<github-handle>/` and link it from that directory’s `README.md`. Use `docs/benchmarks/<github-handle>.md` for testers with a single benchmark page. The location follows the person who ran the test, even if someone else writes the entry or commits it.
 2. Keep that tester’s CSVs and other shareable evidence in `data/benchmarks/<github-handle>/`. Link evidence from the entry it supports. Give a new file a descriptive run name, such as `2026-11-28-kyty-night-scene.csv`.
 3. For a new tester, add their page, their evidence directory, and a row linking both from the benchmark index. Include their GitHub handle, OS, CPU, GPU, and RAM. Add exact driver and OS versions to the entry when they matter. [Benchmark index](docs/benchmarks.md)
 

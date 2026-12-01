@@ -1,0 +1,219 @@
+# November 29, 2026 · VIctory Series S startup on RX 6600
+
+**Run by** [@ergolyam](https://github.com/ergolyam)
+
+**Build and setup** VIctory [63bcca4](https://github.com/Marvisak/VIctory/commit/63bcca43c6a00a758510398fa43096ce7e4f7df0)
+with Xbox title build 1.0.2.1, Fedora 45 rootless Podman, Linux
+7.3.4-300.fc45.x86_64, and Mesa RADV 26.2.7. The Windows MSVC target
+was built with Rust 1.98.1, clang-cl and lld-link 23.1.6, and the xwin
+0.10.0 Windows SDK sysroot. Build commands were
+`cargo build --locked --release -p victory --target x86_64-pc-windows-msvc -j 4`
+and the same command with `--features diagnostics`.
+
+**Display and runtime** Weston 15.0.1 ran as a headless 1920×1080
+Wayland compositor with its GL renderer on the RX 6600. The RADV-only
+Vulkan loader completed a 60-frame `vkcube --wsi wayland --c 60 --width 1920 --height 1080`
+smoke test. Xvfb lacked DRI3. The title ran under Wine Staging 11.21
+with GE-Proton11-14's VKD3D-Proton (`cae8353ed7959c4`) and DXVK DXGI DLLs
+beside the executable. The isolated prefix and caches were writable by the
+launch UID, which had read-only access to the original title files.
+
+```sh
+weston --no-config -B headless --fake-seat --width=1920 --height=1080 \
+  --renderer=gl --socket=victory-wayland
+# With this socket, the test prefix and the RADV ICD selected:
+wine reg add 'HKCU\Software\Wine\Drivers' /v Graphics /d wayland /f
+WINEDLLOVERRIDES='d3d12,d3d12core,dxgi=n' \
+  VKD3D_FILTER_DEVICE_NAME='AMD Radeon RX 6600' \
+  wine ./victory.exe run '<title executable>' --console series-s --execute
+```
+
+**Initial startup** The normal release build used a new title cache,
+the console upscaler, and no scripted input or shader/pipeline prebuild.
+DXVK and VKD3D-Proton selected the RX 6600. The first two frame counters
+had no draws. Frame 4 had executed three draws, and by frame 256 the
+latest interval reported 1,582 of 1,582 draws executed. One startup
+interval reported 30.0 FPS and 33.3 ms mean frame time. The title raised
+an unhandled breakpoint (`0x80000003`, RVA `0x4dcbc9d`) and exited with
+status 3. Internal resolution was unmeasured. The D3D12 swapchain was
+3840×2160 on the 1920×1080 compositor.
+
+**Follow-up setup** The diagnostics build reused the existing prefix and
+caches without offline prebuild. It used AMD's signed PC upscaler
+from FidelityFX SDK 2.4.0, `VICTORY_WINDOW_MAX=1920x1080`,
+`VICTORY_CRASH_BREAKPOINTS=1`, and
+`VICTORY_KEYS=14:Enter,16:Enter,18:Enter,20:Enter,22:Enter,24:Enter,27:Enter,30:Enter,35:Enter,45:Enter,60:Enter`.
+The upstream Series S path still lacks retail ray tracing. The host
+FidelityFX 3.1.6 context requested 1280×720 render and 1920×1080 upscaler
+output. This establishes the configured context size. Actual in-world
+dynamic resolution has yet to be sampled. The D3D12 swapchain remained
+3840×2160.
+
+**Follow-up result** The run reached frame 2,048 and continued rendering
+until the 120-second timeout. Frames 1,024 to 2,048 spanned 34.13 seconds,
+or about 30 FPS at 20 draws and one dispatch per frame. The game world
+was unverified. Per-frame timings were unavailable, so p95 was not
+calculated. One-second sampling recorded 2.98 GiB peak VRAM, 21.5 GiB
+minimum available host RAM, 35% peak GPU busy, 41 °C peak GPU junction,
+and 49 °C peak CPU package temperature. CPU utilization and clocks were
+not recorded by the sampler. The container exposed no kernel log.
+[Telemetry](../../../data/benchmarks/ergolyam/2026-11-29-victory-series-s-startup.csv)
+
+**Visual check with warm startup caches** A repeat enabled local frame
+capture and scheduled Enter every three seconds from 8 through 128
+seconds after input started. The captures showed the startup video,
+brightness setup and legal notices. The notices required D-pad
+navigation to the Next row. The frame-256 cache totals were 13 shader
+hits and zero misses, versus zero hits and 13 misses in the diagnostics
+run above. Input and capture settings differed, so these runs do not
+isolate a cold-versus-warm wall-clock change.
+
+**Descriptor limit** VKD3D-Proton refused a shader-visible view heap that
+needed 1,245,184 title slots before the runtime's extra slots. VIctory
+fell back to a 1,000,000-slot heap, leaving just 934,464 slots available to
+the title. The runtime logged title writes above that range. The visual
+or functional effect of individual omitted slots was not measured.
+The system exposed 256 MiB of CPU-visible VRAM out of 8 GiB. The local
+VKD3D-Proton source gates its larger descriptor heaps on GPU upload-heap
+support, making the one-million-slot path relevant on this host.
+
+**Research context** REA identified the original executable as PE32+ AMD64
+with 587 imports from 68 DLL groups, including the Xbox graphics runtime
+and graphics helper DLLs. The read-only GDKX 10.0.26100.9661 metadata and
+archive index locate the DirectStorage overview and Xbox BVH Builder
+documentation for subsequent streaming and RT work.
+[Wine compatibility investigation](https://github.com/Marvisak/VIctory/issues/844) · [FidelityFX SDK v2.4.0](https://github.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK/releases/tag/v2.4.0)
+
+## Startup breakpoint follow-up
+
+On the same 63bcca4 runtime, two further frame-capture attempts and one
+run without capture reproduced the release breakpoint at RVA
+`0x4dcbc9d`, before story loading. The latest confirmed captured scene
+among those repeats was the first-run subtitle setup at frame 1,000.
+The upper stack frames matched the initial run, with one repeat taking
+a different caller path below the first three frames.
+
+GE-Proton11-14's Wine 11.0 reproduced the same breakpoint in a separate
+prefix. The test installed the GE bundle's three built-in VKD3D
+dependencies in the prefix, while using the same VKD3D-Proton D3D12 and
+DXVK DXGI overrides beside VIctory. This run reached frame 256 and used
+the FidelityFX 4.1.2 provider for the same configured 1280×720 input
+and 1920×1080 output. The failure therefore reproduced across Wine
+runtimes and PC upscaler providers. Its cause remains unverified.
+
+The detached [Proton compatibility candidate 993dff8](https://github.com/Marvisak/VIctory/pull/994) also ran on Wine Staging 11.21 with the same native D3D12 and DXGI DLLs. It used its own title data and shader cache, the Series S profile, the console upscaler, and scripted Enter and D-pad inputs. The first run presented 2,048 logged frames and was stopped manually during the menu at about 154 seconds. A second run with a warm cache and frame capture raised the same guest breakpoint after frame 256. The sampled GPU junction stayed at or below 42 °C, and peak sampled VRAM in the longer run was 2.67 GiB. Neither run verified story loading or produced an in-world frame-time series.
+
+Read-only GDB inspection through REA located the conditional branch to the
+guest breakpoint. The guest append routine compares the requested byte
+count with the remaining capacity before copying. In the recorded fault,
+the request was 1,728 bytes and the remaining capacity was 80 bytes.
+The caller chain initializes a 32 KiB stack-backed buffer before processing
+the startup transition. Its ownership and the reason the serialized data
+exceeds the available space still need runtime verification. The breakpoint
+was preserved. REA evidence for the branch is
+`ev_ce4c58d272b16b0bbdbe8c7d595604c93fa74ea3e3f0d3b64f6fc8525d16a50c`.
+
+A follow-up distinguished the two buffers. The 32 KiB buffer stages a
+packet on the stack. At the end of the scope, the guest selects a destination
+through an indexed table, aligns its write cursor, and appends the packet.
+The bounds check subtracts the destination cursor from the destination
+capacity. All six recorded breakpoint contexts had a cursor of 98,224
+bytes, 80 bytes remaining, and a 1,728-byte packet. This puts the
+destination capacity at 96 KiB. Enlarging the stack buffer would therefore
+leave the failing destination check in place. The table's consumer and
+the condition that should drain or rotate the destination remain unknown.
+REA evidence for the arithmetic is
+`ev_a3bef51dd3d14fc7f5369c20525087a06a5f6b356dca9c42a30aba455c7442a2`.
+
+## Matched startup with a container-local audio sink
+
+The FXceless control reports associated the same stream failure with the
+absence of a working Wine playback endpoint. We repeated the no-input
+Series S startup on the RX 6600 at VIctory `63bcca4` using its diagnostics
+build, Wine Staging 11.21, the same warm prefix and cache, PC FidelityFX,
+and no frame capture. Weston used the same 1920×1080 virtual output. The
+configured FSR input remained 1280×720. These startup runs used the
+existing baseline RT behavior and did not exercise in-world RT.
+
+The intervention started PipeWire, pipewire-pulse and WirePlumber as
+the Wine UID in an isolated D-Bus session. It loaded a stereo 48 kHz
+`module-null-sink` named `victory_null` with `pactl` and started the same
+launch with `PULSE_SERVER=unix:$XDG_RUNTIME_DIR/pulse/native` and
+`PULSE_SINK=victory_null`. The launcher removed the session bus address
+and PID from the title environment. A preliminary run that inherited
+the D-Bus session ended in a Weston segmentation fault after 3 seconds
+and was excluded from the matched comparison.
+
+| Audio endpoint | Outcome | Sampled peak VRAM | Peak GPU junction / CPU package |
+| --- | --- | --- | --- |
+| No Pulse socket | Guest breakpoint at about 23 s, last logged frame 256 | 2.98 GiB | 37 °C / 54 °C |
+| Container-local null sink | 48 kHz Wine playback stream, logged frame 1,024, stopped at the 70 s launch cap | 2.98 GiB | 39 °C / 50 °C |
+
+The audio run logged 512 startup frames in 17.07 seconds between the
+frame 512 and 1,024 counters. These are aggregate startup intervals.
+The comparison reproduced the audio dependency on a second GPU and
+runtime configuration. It leaves the guest stream's internal consumer
+unidentified.
+
+[Independent FXceless control](../gmankab/fxceless-startup-controls.md) ·
+[Control telemetry](../../../data/benchmarks/ergolyam/2026-11-29-victory-series-s-audio-control.csv) ·
+[Audio telemetry](../../../data/benchmarks/ergolyam/2026-11-29-victory-series-s-audio-null-sink.csv)
+
+A follow-up reused the same audio route with scripted setup input and local
+frame capture. It reached the first-run Rockstar legal terms screen by
+frame 2,200. Frame 3,800 still showed the disabled confirmation control
+with both boxes unchecked. I stopped the isolated Wine process at about
+102 seconds. There was no logged guest breakpoint in this run.
+
+## First Series S 3D submissions after setup
+
+The `63bcca4` diagnostics build reused the container-local 48 kHz audio
+route and warm startup cache. After first-run confirmation in the
+isolated profile, it entered the loading transition and reached frame
+6,033, the first frame where the runtime counted at least 500 draws
+(727). Captures around this point remained black. The test therefore
+confirms submission of the first 3D workload and leaves visibility
+and player control unverified. The run used a 300-second limit and the
+baseline's incomplete RT path. FidelityFX again reported a 1280×720
+configured render size and a 1920×1080 upscaler target.
+
+Wine's HLSL compiler rejected a raw UAV load in the indirect argument
+clamp. One early 3D report averaged 2,050.6 ms per frame. It attributed
+875.3 ms to copies and 90.8 ms to GPU time and reported 2,727 dropped
+indirect operations. This was an aggregate interval while pipelines
+were still being compiled, with 1,100 reported missing and 849 being
+made. The one-second telemetry ended before the 3D interval, so its
+temperature and memory samples cover startup and loading only.
+
+## Wine indirect clamp retest
+
+**Run by** [@ergolyam](https://github.com/ergolyam)
+
+VIctory `d6df981` built the argument clamp with structured word buffers
+and an explicit root signature, preserving the source buffer and the
+ordered work budget. The Windows MSVC diagnostics build and all six
+`indirect::tests::` GPU tests passed under Wine Staging 11.21, with VKD3D-Proton
+selecting the RX 6600 on RADV 26.2.7.
+
+The run command was `wine victory-indirect.exe run <title> --console series-s --execute`
+with a 300-second command cap, the working local audio route, the
+approved first-run profile, warm startup caches, windowed headless
+Weston, 1080p output and the same 720p configured FSR input. Diagnostics
+captured the first 3D frame and offsets of 3 and 10. This build used the
+baseline's incomplete RT path.
+
+The first 3D submission was logged at frame 3,653 with 7,269 draws.
+Its capture showed the opening title card. Both later captures were
+black. The previous argument-clamp compile error was absent. Host
+pipeline creation and missing root views continued to cause drops. An
+early 3D interval reported 3,170.6 ms/frame, including 1,616.7 ms for
+copies and 179.0 ms GPU time. Other intervals varied substantially
+while pipelines were still compiling. These figures do not measure
+controllable gameplay or a speed-up. The process exited with status
+137 after about 252 seconds, before the command cap. The container
+reported no OOM kills.
+
+Across 246 telemetry samples, VRAM peaked at 4.44 GiB, available host
+RAM stayed above 13.1 GiB, and sampled GPU busy peaked at 78%. GPU
+junction reached 42 °C and CPU package reached 56 °C.
+[Telemetry](../../../data/benchmarks/ergolyam/2026-11-29-victory-series-s-indirect-clamp.csv)
