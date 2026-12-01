@@ -254,3 +254,16 @@ The candidate published **294** of those values with no additional GPU timeline 
 A focused fixture then checked a completed label at the start of the page and a pending label at its end. Both used the known value and skipped staging. A subsequent GPU overwrite invalidated the remembered value and used the normal four-byte readback. The fixture read the expected value in all three cases and confirmed the neighboring CPU word stayed intact.
 
 I let the enabled run continue to the **315 s** cap. Its last completed flip was **#2,568 at 188.59 s**. The final **126.18 s** unfinished frame profile recorded **92.95 s** in compiler waits. The last captured scene was the black transition with shader compilation still displayed. The kernel logged no AMDGPU fault, ring timeout, or reset, and the read-only package view detached. The run saved a **98.20 MB** Vulkan cache and yielded no open-world sample.
+
+## Retest with the cache saved by the label run
+
+I replaced only the aggregate Vulkan cache in a copy of the preceding save and cache seed. The same Linux native runtime loaded **98.20 MB**, kept DMA-BUF import and stream-label publication enabled, and advanced past Continue. Its final completed flip was **#2,648 at 178.12 s**. The title exited after about **235 s** with status **139** at the same guest watchdog callback. There was no AMDGPU fault, ring timeout, or reset, and the read-only package view detached.
+
+| Vulkan cache | First unfinished frame sample after 28 s | Execute-thread GPU waits inside readbacks | Execute-thread compiler waits |
+|---|---:|---:|---:|
+| 95.06 MB | 28.05 s | 8.20 s | 0.79 s |
+| 98.20 MB | 28.06 s | 11.68 s | 1.82 s |
+
+The longer run with the 95.06 MB cache recorded **111** compute pipeline misses through its cap. The warmer run recorded **80** by its earlier exit. Those totals cover different intervals. Both matched samples had zero completed flips. The warmer run's final profile covered **52.10 s** without a completed frame and recorded **18.50 s** in compiler waits.
+
+REA resolved the watchdog's progress counter and confirmed timestamp writes from two separate routines in the title. One also updates thread-local graphics state. The other iterates a work list and refreshes the same counter between work stages. The last writer at runtime and the reason it stopped remain unverified.
