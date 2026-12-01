@@ -6,7 +6,7 @@ Run by [@ergolyam](https://github.com/ergolyam) on the machine below. Each repor
 
 | Component | Configuration |
 |---|---|
-| Operating system | Linux |
+| Operating system | Fedora Linux 45 (rootless Podman) |
 | CPU | Intel Xeon E5-2643 v3 |
 | GPU | AMD Radeon RX 6600, 8 GiB VRAM |
 | Memory | 32 GiB DDR4 |
