@@ -67,6 +67,10 @@ The off run reported eight completed driver-pipeline waits that lasted 3.3–64.
 
 REA separately decompiled a bounded section of the PS5 title executable that calls `sceKernelMapDirectMemory2` in a loop. The guest selects each physical backing offset from a table, advances the virtual address in **64 KiB** steps, and checks each result. A contiguous guest range can therefore span separately selected backing offsets. The pool preserves those individual mappings. The startup trials produced no open-world FPS sample.
 
+## Offline bindings for shader warmup
+
+REA ran AnyKyty's ELF binding scanner against the local Linux native title executable and the code store used for the manifest-disabled trials. It found **577 validated bindings**, with 515 from tables and 62 from shader creation calls. Adding the bindings to the executable scan increased complete compute-program inputs from **88 to 621**, with **624 recipes** across those programs. In the sampled loading logs, the recovered program hashes matched none of the shaders named by the long waits. This expands the input inventory for offline preparation. The files with guest offsets and shader identities stayed local. [Binding scanner](https://github.com/simnJS/AnyPS5/blob/818895cd7e4694a7afd4938e6d4e2e660549516c/tools/kyty_elf_shader_bindings.py)
+
 ## Standalone Kyty
 
 Flo Kyty already supports Vulkan-backed guest RAM on stock Linux RADV with `KYTY_VK_GUEST_BACKING=1`. It allocates the backing before the renderer starts and exports DMA-BUF file descriptors for the renderer to import. The earlier RX 6800 run used this path for four 1 GiB chunks and recorded successful renderer buffer promotions. The new AnyKyty test covers same-device allocations through the private RADV alias interface. A comparable gameplay measurement across the two implementations is still pending. [Standalone Kyty benchmark](2026-11-28-vulkan-guest-memory-on-the-rx-6800.md)
