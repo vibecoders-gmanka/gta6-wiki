@@ -237,3 +237,20 @@ I repeated the Linux native launch with DMA-BUF import enabled, the default RADV
 The **100 s** trace recorded **1,545** four-byte readbacks from CPU writes to bytes outside the dirty range. Every sample in that group came from the same x86-64 instruction and one of three offsets on one protected page. Every copy read the same four-byte range, marked dirty by `WriteStreamLabel`. REA decoded the faulting instruction as a regular eight-byte store. All three eight-byte destinations are disjoint from the GPU label. The requests accumulated **15.63 s** of elapsed time, including **13.39 s** of GPU timeline waits. Concurrent requests can overlap.
 
 The title advanced past Continue and completed **1,965 flips** before the time limit. The kernel logged no AMDGPU fault, ring timeout, or reset, and the read-only package view detached. This run verified the source of the readbacks during loading. The writer trace covers both potential callers of `WriteStreamLabel`, and the tested change adds diagnostic fields only.
+
+## Publishing known GPU labels without a staging copy
+
+The next Linux native build added an experimental `KYTY_STREAM_LABEL_READBACK=1` path. When an aligned 32-bit stream label is the only GPU-dirty word on the faulted page, the renderer can publish its known value after the GPU writes it. The patch retains the current ordering and readback path for unknown writes, mixed dirty ranges, and overlapping work. REA decoded the guest sequence as 18 eight-byte stores spaced 32 bytes apart. All 18 destination spans stay outside the label in the traced cases.
+
+Both launches used the same runtime, RX 6800, private RADV **26.3.1**, DMA-BUF guest memory import, save, and **95.06 MB** Vulkan cache. The staging-copy switch was the only change. I sampled each trace at **120 s** of title runtime. `WriteGpuLabel`, used for GPU-ordered `RELEASE_MEM`, accounted for **1,713 of 1,724** samples in the baseline. The rest were `WriteWaitLabel`.
+
+| Stream-label publication | Four-byte label faults | GPU staging copies for those faults | Cumulative GPU timeline wait | Median elapsed time per fault | Loading flips in 120 s |
+|---|---:|---:|---:|---:|---:|
+| Off | 1,724 | 1,724 | 21.98 s | 5.32 ms | 2,107 |
+| On | 1,724 | 0 | 18.56 s | 3.80 ms | 2,160 |
+
+The candidate published **294** of those values with no additional GPU timeline wait. Most of the other requests still waited one scheduler tick beyond the recorded writer. The GPU wait and fault timings can overlap across threads. The flip counts measure loading. All four existing Vulkan fixtures passed on both revisions with the same `VUID-VkBufferCreateInfo-size-06409` report for the virtual mirror buffer.
+
+A focused fixture then checked a completed label at the start of the page and a pending label at its end. Both used the known value and skipped staging. A subsequent GPU overwrite invalidated the remembered value and used the normal four-byte readback. The fixture read the expected value in all three cases and confirmed the neighboring CPU word stayed intact.
+
+I let the enabled run continue to the **315 s** cap. Its last completed flip was **#2,568 at 188.59 s**. The final **126.18 s** unfinished frame profile recorded **92.95 s** in compiler waits. The last captured scene was the black transition with shader compilation still displayed. The kernel logged no AMDGPU fault, ring timeout, or reset, and the read-only package view detached. The run saved a **98.20 MB** Vulkan cache and yielded no open-world sample.
