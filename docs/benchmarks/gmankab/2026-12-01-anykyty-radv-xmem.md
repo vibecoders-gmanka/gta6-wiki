@@ -170,3 +170,12 @@ REA checked the two title crash records and the instructions leading to the repe
 Local commits `6bd9c92d6e` and `0d31a9a71d` let the Arch30 renderer import populated ranges from Linux guest backing with `KYTY_HOST_IMPORT_DMA_BUF=1`. This uses the shared files that already back the guest. The standard sparse mirror still serves ranges that fail the import. The CPU fixture verified nonzero file offsets for both guest and direct backing. All four selected memory and settings tests passed on Fedora Linux 45.
 
 The focused Vulkan fixture mapped a **4 GiB** sparse guest range. With DMA-BUF enabled, the RX 6800 imported **five** populated ranges on both stock RADV **26.2.7** and private RADV **26.3.1**. Bounded and unknown-range shader reads could see data written after mapping. Unwritten ranges stayed out of both the imported view and the mirror. With the option off, stock RADV imported zero ranges and the fixture skipped. All three invocations loaded Khronos validation and reported the same existing `VUID-VkBufferCreateInfo-size-06409` from the virtual mirror buffer. The broader mirror fixture also hit its 60-second timeout with the option disabled. These runs verified sparse memory behavior with the game closed.
+
+I then ran the same **413-library** Linux native runtime on the RX 6800 with private RADV **26.3.1**. Both launches loaded copies of the same save and **47.18 MB** Vulkan cache. Manifest compilation was enabled and the startup wait was zero. Both passed Continue after one image-matched input and displayed the illustrated loading sequence.
+
+| Arch30 DMA-BUF | Outcome | First completed flip | Last completed flip | Guest-view imports in last report | Refused |
+|---|---|---:|---:|---:|---:|
+| Off | Guest assertion at 94 s | 18.87 s | #2,045 at 91.20 s | 0 | 6,856 |
+| On | Reached the 150 s test limit | 17.88 s | #2,416 at 149.89 s | 7,693 | 0 |
+
+The off run hit `int 0x41` at `0xaafe90`. The earlier Arch30 run hit it at `0xab7236`. The enabled run's last report showed **3,145.9 MiB** of guest-view imports and zero recorded shader accesses through those imports. Neither run logged an AMDGPU fault, ring timeout, or reset. Both read-only package views detached. The last visible stage for both was illustrated loading, so this comparison yielded no open-world FPS sample.
