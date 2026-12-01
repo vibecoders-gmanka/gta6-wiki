@@ -424,3 +424,16 @@ One label stayed pending across **four samples over 3.00 s**. In the first sampl
 I repeated the traced runtime twice with `KYTY_GPU_PIPELINE=3`. This keeps command processing and recording enabled and bypasses the separate Resolve stage. Both launches used the same save, **142.91 MB** cache and RX 6800. Both passed Continue and hit the same guest `int 0x41` assertion earlier in loading. The last completed flip was **#1,179 at 64.06 s** and **#688 at 46.75 s** respectively. The harness lost both guest exit statuses. I stopped the remaining test scopes and detached the disconnected package views. The AMDGPU journal recorded no fault, ring timeout, or reset in any of the three launches.
 
 REA matched the repeated assertion to a guest helper returning a null object pointer. Its code includes both an allocation failure path and a later cleanup path that returns null. The traces establish the failed return check. The runtime reason for the null result remains unverified. I retained the default three-stage configuration for subsequent testing. Open-world FPS and player control remain unmeasured for this configuration.
+
+## Generic graphics image tables at the first 3D transition
+
+I added PR #585 to the three-stage diagnostic build. It reserves more slots when an exact graphics recipe uses a heap-backed indirect image root and lets a generic graphics shader bind an inactive image table through a single null entry. The same three focused fixtures passed on the RX 6800 for both builds with Khronos validation active. Both logged four instances of the existing `VUID-VkGraphicsPipelineCreateInfo-topology-08773`. Runtime checksums showed one changed file, `libSceAgcDriver.prx`, out of 413. [Generic image-table PR](https://github.com/simnJS/AnyPS5/pull/585)
+
+Both Linux native launches used the same copied save, the same **137.36 MB** Vulkan pipeline cache, private RADV **26.3.1**, and DMA-BUF guest memory imports. The patch changes a source file included in the shader-store stamp. The baseline restored **2,949** shader modules and the patched build restored **zero**. Both received a single image-matched Continue press.
+
+| Build | Last completed flip | End of run | Command-processor readbacks in the unfinished frame | Command-processor label waits | Execute compiler waits |
+|---|---:|---|---:|---:|---:|
+| Baseline | #2,565 at 190.30 s | Guest watchdog at 225 s | 12.55 s | 13.16 s | 0.00 s |
+| PR #585 | #2,464 at 147.94 s | Harness time limit at 315 s | 0.04 s | 24.21 s | 6.21 s |
+
+REA read the profile at about **28 seconds** into each unfinished frame. The stages can overlap. By the final patched sample, Execute had accumulated **106.52 s** of compiler waits. The detailed log attributed **60 graphics waits** and **27 compute waits** to missing generic recipes. The individual wait lines have a logging threshold. Both final captures showed the black transition with the shader overlay. Both package views detached, and the kernel logged no AMDGPU fault, ring timeout, or reset. This measures starting both builds from the same files. The shader-store rebuild leaves the patch’s warm-cache impact and open-world performance unverified.
