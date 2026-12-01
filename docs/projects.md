@@ -242,6 +242,8 @@ Several GTA VI search hits consisted of README and metadata trees. The Rust proj
 
 - AnyKyty PR #641 bounds sparse-mirror growth when device memory is under pressure and host spill is unavailable. PR #642 proposes earlier host spill for heap textures and depth buffers. The author's workload used a GTX 1660 SUPER with 6 GB of VRAM. RX 6800 title figures are still pending. [Sparse-mirror cap](https://github.com/simnJS/AnyPS5/pull/641) · [Texture and depth spill](https://github.com/simnJS/AnyPS5/pull/642)
 
+- Kyty PR #338 shares a single DMA-BUF import across PSVI buffers. AnyKyty PR #644 imports populated Linux guest backing on `arch/30fps`. The RX 6800 passed both focused hardware fixtures. The open-world impact remains unmeasured. [Kyty PR](https://git.disroot.org/flo/kyty/pulls/338) · [AnyKyty PR](https://github.com/simnJS/AnyPS5/pull/644)
+
 ## PS5 and Xbox storage comparison
 
 The 201.64 GiB PS5 package and Xbox working directory reside on the same Btrfs volume with `compress=zstd:8`. Btrfs applies compression to extents. `compsize` measured a physical-to-uncompressed extent ratio of about 100.0% for the PS5 package and 99.8% for the Xbox directory.
