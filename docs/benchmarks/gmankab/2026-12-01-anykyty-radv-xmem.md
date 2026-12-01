@@ -158,3 +158,9 @@ I ran Linux native build `32e933da25` on the RX 6800 with private RADV **26.3.1*
 The last screenshot still showed illustrated loading and shader compilation. VideoOut completed **2,871 flips** through title second **232.87**. The title exited with status **139** after **236 s** of wall time. REA matched the `int 0x41` assertion at offset `0xab7236` to the November 29 Arch30 run. The kernel logged no AMDGPU fault, ring timeout, or reset. Niri kept running and the read-only package view detached. [Earlier Arch30 assertion](2026-11-28-later-ps5-branch-builds.md#rx-6800-retest-with-background-startup-compilation)
 
 The final host-view report counted **9,507 refused imports** and **zero successful imports**. The first refusal came from the driver's attempt to import guest host pages. The renderer continued through its sparse mirror path. The run saved **47.18 MB** of Vulkan pipeline cache for reuse. It yielded no open-world FPS sample.
+
+## File-backed import check
+
+I tested the renderer's Vulkan buffer usage on the RX 6800 with stock RADV **26.2.7** and the private RADV **26.3.1** driver. Both imported anonymous host allocations at **16 KiB, 64 KiB and 2 MiB**. Both returned `VK_ERROR_INVALID_EXTERNAL_HANDLE` when I passed a host pointer to the same-sized range in a sealed shared-memory file. Exporting that range from a nonzero file offset through `/dev/udmabuf` let both drivers import and bind it with a nonzero Vulkan device address in all six trials. Khronos validation logged zero VUIDs. This test stopped at buffer binding.
+
+REA checked the two title crash records and the instructions leading to the repeated assertion. The guest loaded a nonzero value from an object and compared it with two address ranges. Neither range contained the value in either run. The two runs supplied different values, and the producer of those values remains unverified.
