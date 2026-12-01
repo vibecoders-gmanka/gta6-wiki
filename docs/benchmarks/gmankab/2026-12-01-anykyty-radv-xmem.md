@@ -267,3 +267,16 @@ I replaced only the aggregate Vulkan cache in a copy of the preceding save and c
 The longer run with the 95.06 MB cache recorded **111** compute pipeline misses through its cap. The warmer run recorded **80** by its earlier exit. Those totals cover different intervals. Both matched samples had zero completed flips. The warmer run's final profile covered **52.10 s** without a completed frame and recorded **18.50 s** in compiler waits.
 
 REA resolved the watchdog's progress counter and confirmed timestamp writes from two separate routines in the title. One also updates thread-local graphics state. The other iterates a work list and refreshes the same counter between work stages. The last writer at runtime and the reason it stopped remain unverified.
+
+## Combined cache and transfer queue retest
+
+I copied the shader and pipeline caches from both label runs into a new copy of the original save seed. REA validated the file names, matching RADV device signature, and payload checksums of **418** individual driver pipeline binaries. The Linux native title loaded a **98.62 MB** aggregate Vulkan cache. This run also enabled the dedicated transfer queue. Both launches used the same runtime with DMA-BUF guest memory import and stream-label publication enabled.
+
+| Configuration | First unfinished frame sample after 28 s | Execute-thread GPU waits inside readbacks | Execute-thread compiler waits | Command-processor label waits |
+|---|---:|---:|---:|---:|
+| Aggregate cache and default queue | 28.06 s | 11.68 s | 1.82 s | 7.87 s |
+| Combined cache and dedicated transfer queue | 28.05 s | 0.71 s | 0.42 s | 18.18 s |
+
+The combined run issued **222** readbacks through the transfer queue and handled **2,173** faults through stream-label publication. The matched sample recorded **113** GPU label-comparison submissions. The last completed flip was **#2,551 at 169.62 s**. The guest hit the same watchdog callback after about **206 s**, with no AMDGPU fault, ring timeout, or reset. Both matched samples had zero completed flips. The individual effect of each configuration change and the exact label preventing further progress remain unverified.
+
+I also ported the label change to `arch/30fps` without the DMA-BUF import code. Four existing Vulkan fixtures passed on both versions, and the added page-boundary test confirmed exact publication and fallback on overlap. Both builds used the Clang texture-cache annotation and reported the same virtual-buffer-size VUID. [Label publication PR](https://github.com/simnJS/AnyPS5/pull/567) · [Clang annotation](https://github.com/simnJS/AnyPS5/pull/554)
