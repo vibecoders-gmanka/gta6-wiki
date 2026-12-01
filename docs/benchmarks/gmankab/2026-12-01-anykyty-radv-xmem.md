@@ -318,3 +318,15 @@ I repeated the run from the same seed with a **240 s** startup wait and a longer
 Both sampled windows had zero flips. The delayed run again showed seven distinct compute queues below their target in samples where execution had caught up. It also recorded a pending `RELEASE_MEM` write from the graphics queue overlapping one of the counters during the stalled frame. The trace lacked the value and publication timing for that specific write. The repeated stall after startup workers went idle rules out an active startup compiler queue as a necessary condition in this configuration. Open-world performance remains unmeasured.
 
 REA decompiled bounded slices of the Linux native title containing graphics, compute, and APR submission call sites. Matching the ELF relocations identified the imports. The compute wrapper derives the submitted queue from a caller-selected index, using IDs spaced eight apart. This gives a candidate source for the recurring queue pattern. The runtime evidence does not yet identify which call submitted a particular wait or which code produced its counter.
+
+## Following graphics-queue label writes
+
+The next Linux native launch used the original **130.25 MB** seed and kept startup compilation in the background. Only the graphics library changed. The new trace records the wait packet, graphics queue depth and sampled writes to labels that another queue is waiting for. Five label and readback fixtures passed with Khronos validation active. The fixtures reported the existing virtual-buffer-size VUID.
+
+The last completed flip was **#2,764 at 217.92 s**. In the first unfinished profile after 28 seconds, the command processor recorded **11.47 s** of label waits and **14.75 s** of readbacks. Execute recorded **1.82 s** of compiler waits. The title hit the watchdog after **256 s** with no AMDGPU fault, ring timeout, or reset.
+
+All **19** idle snapshots after the last flip showed three queued graphics submissions. REA counted **seven** sampled `RELEASE_MEM` producers from the graphics queue writing to addresses awaited by compute queues. At six of those addresses the idle samples contained both a wait for the written value and a wait for the next increment. The snapshots did not identify the packet stopping the head of the graphics queue.
+
+Cross-referencing two more imports confirmed that the guest compute wrapper patches an end-of-pipe label's address and data before submitting the command buffer. The runtime trace observed separate label writes from the graphics queue. Their relation to specific guest submissions remains unresolved.
+
+The queued recipe collector recovered **one** complete graphics recipe with both shader inputs. Its pixel program also appeared in a **445 ms** graphics wait. The RX 6800 offline helper created four pipelines from that recipe, finished successfully and saved a **130.53 MB** Vulkan cache. This is an offline result.
