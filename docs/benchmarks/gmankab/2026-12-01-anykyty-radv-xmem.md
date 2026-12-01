@@ -280,3 +280,24 @@ I copied the shader and pipeline caches from both label runs into a new copy of 
 The combined run issued **222** readbacks through the transfer queue and handled **2,173** faults through stream-label publication. The matched sample recorded **113** GPU label-comparison submissions. The last completed flip was **#2,551 at 169.62 s**. The guest hit the same watchdog callback after about **206 s**, with no AMDGPU fault, ring timeout, or reset. Both matched samples had zero completed flips. The individual effect of each configuration change and the exact label preventing further progress remain unverified.
 
 I also ported the label change to `arch/30fps` without the DMA-BUF import code. Four existing Vulkan fixtures passed on both versions, and the added page-boundary test confirmed exact publication and fallback on overlap. Both builds used the Clang texture-cache annotation and reported the same virtual-buffer-size VUID. [Label publication PR](https://github.com/simnJS/AnyPS5/pull/567) · [Clang annotation](https://github.com/simnJS/AnyPS5/pull/554)
+
+## Tracing the blocked compute queues
+
+I added a local diagnostic for the queue condition, tracked writers, probe outcomes and submitted and completed scheduler ticks. The first run used the same save, caches and transfer-queue settings as the combined retest. Only `libSceAgcDriver.prx` changed in the runtime.
+
+Its last completed flip was **#2,739 at 185.09 s**. In the final **128.19 s** unfinished frame, the execution thread recorded **108.67 s** waiting on compilation. REA found five persistent compute queues waiting on 32-bit counters. In common samples, the probes were still pending and roughly 80–128 recorded operations awaited execution even though all submitted Vulkan work had completed. The title reached its **315 s** cap without an AMDGPU reset.
+
+I ran the same traced build with a new copy of the seed containing the **105.50 MB** aggregate Vulkan cache from that run, the saved shader store, **463** individual driver binaries and **12** linked compute entries. The save and settings matched byte for byte. Its last completed flip was **#2,662 at 234.23 s**, and the guest watchdog fired after about **271 s**. The kernel logged no AMDGPU fault, ring timeout, or reset.
+
+| Cache seed | Unfinished frame sample | Execute-thread compiler waits | Command-processor label waits |
+|---|---:|---:|---:|
+| Original combined cache | 28.04 s | 8.76 s | 14.23 s |
+| Caches saved from the traced run | 28.04 s | 2.29 s | 10.96 s |
+
+In the warmer run, REA found seven queues comparing counters below their target even when execution had caught up to the emitted operations. Three counters read zero and four were one increment short in those samples. A matching pending write appeared later for one counter. The trace establishes that the command processor can still block when there is no execution backlog. It leaves the dependency that delays the writes unresolved. Both sampled windows had zero flips.
+
+The engine attributed **90** graphics waits to prepared stages whose Vulkan pipeline was still unavailable. All 90 pixel program hashes appeared in the existing manifest. Matching the logged vertex and pixel pairs selected **801** candidate recipes covering 89 programs. That match identifies a set of recorded recipes for offline testing. The exact runtime pipeline variant can also depend on its attachment and binding state.
+
+I ran the Linux native offline compiler against **18** candidate recipes for the two longest graphics waits. It created **8** graphics pipelines, rejected three shader specializations and saved a **106.04 MB** Vulkan cache. Adding the shader store from the title expanded the second run to **2,829** pipeline handles. RADV created pipelines for both targeted vertex and pixel pairs. The run hit its compilation budget with the same three rejected specializations and saved a **130.25 MB** Vulkan cache.
+
+I verified the larger cache's payload checksum and RADV device signature, then prepared another copy of the transition seed with only its aggregate Vulkan cache replaced. The new cache has yet to run in-game. Neither traced launch produced an open-world FPS sample.
