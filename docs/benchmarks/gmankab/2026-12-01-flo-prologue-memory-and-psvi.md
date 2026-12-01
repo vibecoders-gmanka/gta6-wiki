@@ -73,3 +73,26 @@ The first launch used the host’s existing executable search path. Through the 
 I made that validator available to the second launch without installing anything on the host. PSVI took **GPU-rendered captures of Continue and the illustrated loading screen** after one confirmed Continue input. In its first 120 seconds of reports it lowered **29,053 operations**, recorded **3,155 Vulkan submissions**, and wrote **11 complete screenshots**. The Weston game window remained black and recorded zero PSVI window presentations. This launch did not enable the optional `KYTY_PSVI_WINDOW` handoff.
 
 Both launches reached their **125-second** limit. The kernel logged no AMDGPU fault, ring timeout, or reset, and both read-only package views detached. The renderer’s 3D gameplay and open-world frame rate remain unverified. [PSVI revision](https://git.disroot.org/flo/kyty/commit/d63ea91fe7d50867d0a5107f2eaba6e244222053) · [Validator documentation PR](https://git.disroot.org/flo/kyty/pulls/255)
+
+### Wayland presentation and the first 3D submissions
+
+I enabled `KYTY_PSVI_WINDOW=1` for the same Linux native build and used a copy of the save with the PSVI shader and Vulkan caches from the successful validator run. PSVI attached a **1280×720** Wayland swapchain on the RX 6800. The first run presented **3,046 images** without a reported drop or error through its final 255-second report. The loading sequence averaged **1.82 presented FPS** from seconds 130 to 250. It reached a Rockstar logo before the 260-second limit.
+
+The longer run used the same copied inputs and advanced Continue once after an image match. It passed the logo and presented **1,350 frames in 45 seconds (30.0 FPS)** of illustrated story loading. The first report with substantial 3D work ended at **370 s**. The last verified capture from the display buffer at **365.8 s** still showed illustrated artwork. An internal render-target capture at **379.7 s** was a solid color. The reports after 370 s counted **248 guest flips and zero window presentations** through the end of the 660-second trial.
+
+Kyty logged **3,332** shader recipe translations in the startup burst, despite the PSVI plugin driving the renderer. Compilation took **117.9 s** in the short run and **109.7 s** in the long run. One six-second CPU sample during the short run's burst used about **13 cores**. A five-second sample after it ended used **1.14 cores**. The slow part of the loading sequence persisted after compilation.
+
+A separate eight-second CPU-clock profile at about **334–343 s** attributed **2,666 of 2,938 samples** to the guest image. I matched sample addresses to executable ranges and unwind entries from the local PS5 binary. REA analyzed two bounded routines. One hot site was inside a loop scanning entries, and another routine looked up a packed index and conditionally appended it to a bounded list. The routines’ names and roles in illustrated story loading remain unresolved.
+
+### Deferred resolve during the 3D transition
+
+I repeated the 660-second run with `PSVI_RENDER_GPU_DEPENDENT=defer`. Both arms used the same PSVI and Kyty builds, Wayland handoff, seed, RX 6800 and stock RADV **26.2.6**. Both advanced Continue once, about 29 seconds after launch. The optional PSVI image heap and live call-program compilation were disabled in both arms.
+
+| Resolve mode | First report with substantial 3D work | Subsequent guest flips through the last report | Subsequent window presentations | Subsequent operations refused / released |
+|---|---:|---:|---:|---:|
+| Default | 370.0 s | 248 | 0 | 803,712 / 856,278 |
+| Deferred | 366.0 s | 412 | 0 | 1,186,513 / 1,279,242 |
+
+REA aggregated the log intervals after each arm's first 3D report. In the deferred arm, the renderer attempted **822,769** deferred operations and recovered **5,861**. It refused **721,789** because a page-table writer had not rendered, about **88%** of deferred refusals. The diagnostic groups downstream refusals under a missing writer when the renderer cannot bound its writes. These counters do not identify why the first writer failed. The deferred run captured internal targets after presentations stopped, with no complete 3D frame on screen.
+
+Both runs ended at the 660-second harness limit. The kernel logged no AMDGPU fault, ring timeout, or reset, and both read-only package views detached. The guest-flip totals reflect different workloads and give no gameplay FPS comparison. [Deferred resolve implementation](https://git.disroot.org/flo/kyty/src/commit/d63ea91fe7d50867d0a5107f2eaba6e244222053/crates/psvi-ffi/src/defer_deps.rs) · [Linked-program write bounds](https://git.disroot.org/flo/kyty/commit/f7d0092e)
