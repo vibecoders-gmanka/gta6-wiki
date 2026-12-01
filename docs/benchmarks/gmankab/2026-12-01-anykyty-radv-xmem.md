@@ -377,3 +377,16 @@ I then ran the original runtime with the **137.36 MB** Vulkan cache. The seed ch
 The last unfinished profile with the prepared cache reached **138.17 s**. It accumulated **76.99 s** of Execute compiler waits and **132.32 s** of command-processor label waits. Those stages overlap. The `REWIND` trace again reached a pending label operation after every submitted Vulkan tick had completed. REA separately decompiled one guest call site that emits `RELEASE_MEM`, emits a `REWIND` packet initialized to zero, saves the packet pointer, and emits a jump in the same command buffer. The runtime samples do not establish which guest call site produced the final blocked packet.
 
 All three runs used Arch30 guest-memory DMA-BUF imports on the same RX 6800 and private RADV **26.3.1** driver. All package views detached. The comparison covers loading and yields no open-world FPS sample for either memory mode.
+
+## Combined cache changes and submission-time translation
+
+I ran the PR #570 runtime with the **137.36 MB** prepared cache, then added PR #576 on top. The save, cache checksums, and other runtime libraries matched between the two launches. Three focused CTest fixtures passed on both builds with Khronos validation active. Both logs contained the same validation errors for virtual buffer size and pipeline topology. [Submission-time specialization PR](https://github.com/simnJS/AnyPS5/pull/576)
+
+| Runtime with the prepared cache | Last completed flip | Title exit | Command-processor readbacks | Command-processor label waits | Execute compiler waits |
+|---|---:|---|---:|---:|---:|
+| PR #570 | #2,391 at 189.19 s | Watchdog after 226 s | 18.67 s | 7.63 s | 0.97 s |
+| PR #570 and PR #576 | #2,432 at 161.64 s | Watchdog after 200 s | 13.97 s | 13.19 s | 3.73 s |
+
+Wait times come from the first unfinished profile after **28 s** following each run's last flip. Both reached the black transition. The logged graphics stalls fell from **eight** to **five**, and the final compiler waits increased from **1.42 s** to **3.73 s**. The workloads varied between runs. Neither result establishes a speed gain or playable 3D. Neither run logged an AMDGPU fault, ring timeout, or reset, and both package views detached.
+
+The final submission scanner report with PR #576 counted **2,388 submissions** and ended **2,387** scans on `REWIND`. The translation worker requested **one compute specialization**, which it dropped before completion, and requested no graphics translations. The scan stops at an unready packet, so improving specialization coverage alone leaves most of these submissions unscanned. I also recovered **115 more graphics recipes** from the earlier prepared-cache trace and verified all **116** shader code inputs were available locally.
