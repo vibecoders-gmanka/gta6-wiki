@@ -94,3 +94,20 @@ Flo Kyty already supports Vulkan-backed guest RAM on stock Linux RADV with `KYTY
 ## Frame pacing
 
 REA checked three call sites in the PS5 title for `sceVideoOutSetFlipRate`. Each converts a requested interval of two into rate one. AnyKyty schedules that rate two vertical blanks apart, which sets a ceiling of around **30 FPS at 60 Hz** when the title selects it. These call sites do not establish which interval the title uses in open world. [AnyKyty VideoOut pacing](https://github.com/simnJS/AnyPS5/blob/818895cd7e4694a7afd4938e6d4e2e660549516c/core/libs/prx/libSceVideoOut/src/VideoOutDriver.cpp#L734-L738)
+
+## Preparing the compute pipelines offline
+
+REA checked the loading logs for the three compute programs that each took at least three seconds to compile in both the xmem-off run and the first pooled-only run. It also found the same formatted-buffer selector error in a run that ended at its time limit and in the run that lost its Vulkan device. The logs do not establish the command that caused the ring timeout.
+
+I picked **23 variants across seven compute programs** from the manifest using waits logged in the xmem-off and pooled-only runs. On Fedora Linux 45 with the RX 6800 and RADV **26.2.7**, I tested AnyKyty PR #540 on the local `arch/30fps` Linux helper build. Each cold test used the same copied recipes and an empty Vulkan pipeline cache. The test disabled the separate Mesa disk shader cache and enabled Khronos validation **1.4.350**. The game stayed closed. [AnyKyty PR #540](https://github.com/simnJS/AnyPS5/pull/540)
+
+| Linux native helper | Vulkan cache lookups | Compute pipelines built from the manifest | Vulkan cache | Wall time |
+|---|---:|---:|---:|---:|
+| Before PR #540, rebuild mode | 0 | 30 | 15.76 MB saved | 98.7 s |
+| With PR #540, rebuild mode | 0 | 30 | 15.76 MB saved | 87.4 s |
+| With PR #540, normal mode, using the cache it saved | 30/30 | 0 | 15.76 MB loaded | 20.1 s |
+| Before PR #540, normal mode, using the cache from PR #540 | 30/30 | 0 | 15.76 MB loaded | 19.2 s |
+
+Across all four helper runs, all 23 modules translated and Khronos validation logged zero VUIDs. Each warm run still translated the modules and made one separate compute-pipeline creation call. The timing covers one trial per configuration. It measures offline preparation and cache reuse on this driver.
+
+Both focused CTest fixtures passed on the RX 6800. The asynchronous fixture logged `VUID-VkGraphicsPipelineCreateInfo-topology-08773`. On llvmpipe the binary-cache fixture passed and the asynchronous fixture failed its cache lookup assertions. The title-derived sample also needed wave32 or wave64 subgroup semantics, which the software driver could not provide. The xmem title trials used a different branch and the private RADV **26.3.1** build. Their open-world FPS and use of a cache prepared by PR #540 remain unverified.
