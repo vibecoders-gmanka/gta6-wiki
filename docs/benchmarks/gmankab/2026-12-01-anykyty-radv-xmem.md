@@ -437,3 +437,16 @@ Both Linux native launches used the same copied save, the same **137.36 MB** Vul
 | PR #585 | #2,464 at 147.94 s | Harness time limit at 315 s | 0.04 s | 24.21 s | 6.21 s |
 
 REA read the profile at about **28 seconds** into each unfinished frame. The stages can overlap. By the final patched sample, Execute had accumulated **106.52 s** of compiler waits. The detailed log attributed **60 graphics waits** and **27 compute waits** to missing generic recipes. The individual wait lines have a logging threshold. Both final captures showed the black transition with the shader overlay. Both package views detached, and the kernel logged no AMDGPU fault, ring timeout, or reset. This measures starting both builds from the same files. The shader-store rebuild leaves the patch’s warm-cache impact and open-world performance unverified.
+
+## Warm-cache comparison with DMA-BUF on and off
+
+I ran the PR #585 runtime again on Fedora Linux 45 with the RX 6800 and private RADV **26.3.1**. Both launches used the same runtime and reflinked copies of the same save and cache. I verified the seed checksums after both runs. Each loaded the **152.60 MB** Vulkan cache, restored **3,283 shader modules and 2,741 pipeline handles**, and advanced Continue once after an image match. The option that changed was `KYTY_HOST_IMPORT_DMA_BUF`.
+
+| DMA-BUF | Last completed flip | Command-processor readbacks | Command-processor label waits | Execute compiler waits |
+|---|---|---:|---:|---:|
+| Off | #3,953 at 204.58 s | 10.90 s | 16.68 s | 23.32 s |
+| On | #3,886 at 199.19 s | 0.02 s | 27.10 s | 16.56 s |
+
+Wait times come from the first profile at about **28 s** into each unfinished frame. These stages can overlap. The imports-on run's last memory report recorded **7,422 imports**, **3,023.6 MiB** mapped, zero refusals, and zero recorded shader accesses through the imports. The imports-off run logged zero imports and **14,488** refusals from the host-pointer fallback.
+
+REA counted **113** logged graphics pipeline stalls with imports on, all reported as missing pipelines. A label remained pending across **105 samples over 104 s** while Execute worked through prior indirect draws. With imports off, the log recorded **18 graphics and seven compute stalls**. The longest sample span for one pending label covered **53 s** of earlier indirect dispatches. Both launch windows ended black with the shader compilation overlay at the **315 s** test limit. Both package views detached and the kernel logged no AMDGPU fault, ring timeout, or reset. The runs processed different 3D commands and yielded no open-world FPS sample.
