@@ -130,3 +130,11 @@ After the heavy 3D report at **390.2 s**, the renderer completed **298 guest fli
 REA captured an eight-second CPU sample during loading at title second **331**. The PS5 executable accounted for **1,102 of 1,351** samples. Four hot instructions in one bounded routine accounted for **109** samples. Decompilation and disassembly found atomic retries and a scan over records with a fixed stride. The sample does not establish the routine's role in loading or connect it to the later shader refusal.
 
 The run wrote a **273.63 MB** shader store, a walk cache, a pipeline cache, and a registration key file. I verified a warm seed using those `_PipelineCache` files with the original save and host shader cache. Open-world movement and a matched xmem comparison remain unmeasured.
+
+### Warm repeat
+
+I repeated the Linux native run on the same RX 6800 with the same binaries, RADV 26.2.7, save, and host shader cache. Only the title's `_PipelineCache` came from the completed run. PSVI loaded **2,525 modules** and **3,371 programs with plans**. The registration log showed **54** queued shader keys and later reported all 54 prewarmed. The run matched Continue once at **36.5 s** and presented **1,350 illustrated frames in 45 seconds**.
+
+The report ending at **441.2 s** was the last with window presentations. The first page-table refusal was in frame **8,848**. The draw with an unresolved mesh module was refused because an earlier producer had not rendered. Three preceding compute pipeline waits logged timeouts. By the second, the renderer had exhausted the **10 s** frame budget. The third waited less than **0.1 ms**. Those lines reported **657–701** entries at the same or higher queue priority. The trace did not record the exact resource edge from one of those dispatches to the draw.
+
+After the 441.2-second report, PSVI logged **16 guest flips and zero window presentations**. It rendered **463 of 90,148** deferred operations. The two most common deferred refusals were **58,516** for an earlier page-table writer and **30,908** for an earlier producer. The final Wayland screenshot was entirely black. The launch ended at the **660-second** limit, the read-only package view detached, and the kernel journal showed no AMDGPU fault, ring timeout, or reset. Open-world gameplay remains unverified.
