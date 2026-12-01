@@ -132,3 +132,21 @@ I replaced only the Vulkan cache in a copy of the previous run's seed. The two l
 | On | 14.59 s | 661 | 565 |
 
 Both showed Continue without entering story loading. The launches ended at their time limit and the kernel logged no GPU reset. The read-only package views detached. These runs verify that both settings can start from the same prepared cache. Open-world performance remains unmeasured.
+
+## Story loading with xmem disabled
+
+I ran the same Linux native runtime, copied save and **128.10 MB** cache on the RX 6800 with private RADV **26.3.1**. The launch disabled xmem and manifest loading. One image-matched Continue press advanced to the illustrated loading sequence. REA counted **844 flips in 30 seconds** between title seconds 50 and 80, or **28.13 FPS** in that loading screen.
+
+The last completed flip was **#4,817 at title second 178.11**. The last two screenshots showed loading art followed by black. After another **14.55 s**, AMDGPU reported a graphics-ring timeout and then reported a successful ring reset. RADV marked the title's context as responsible for the recovery. The title logged `ErrorDeviceLost` during queue submission and exited with status 65 after **194 s** of wall time. Niri kept running and the read-only package view detached.
+
+The earlier pooled xmem run and this xmem-off run both logged reserved destination selectors while specializing the same compute program. Both hit a graphics-ring timeout. RADV described the title's context as innocent in the earlier pooled run. These observations establish that the timeout can occur with xmem disabled. The exact GPU command that stalled remains unverified.
+
+I checked the separate offline shader errors with GDB. The failed image read selected a direct image source with a newer runtime image-bank marker. The older xmem compiler expected an indirect descriptor record for that source. All eight failed manifest rows used that marker. This story run had manifest loading disabled. [Newer image-bank handling](https://github.com/simnJS/AnyPS5/commit/85ef7bdd3c15a8e820ec5552e36afd785cd91851)
+
+## Integrated Arch30 build
+
+The newer `arch/30fps` revision `4fffbba1` failed to compile under Clang because the texture-retirement visitor required a lock the generic LRU iterator could not see. The caller already holds the lock for the entire walk. I changed the annotation on that visitor and compared the two versions of the texture-cache translation unit with `llvm-diff` after stripping debug information. LLVM reported no difference. The patched Fedora Linux 45 build produced **413** runtime libraries. The Linux native loader found the expected kernel and graphics libraries. [Linux build fix](https://github.com/simnJS/AnyPS5/pull/554)
+
+On RADV 26.2.7, five of six selected Vulkan fixtures passed. The stale-texture fixture hit CTest's 25-second cap and printed its success marker when run directly. The direct run's wrapper was terminated before it recorded an exit status. The suite's validation log included `VUID-VkBufferCreateInfo-size-06409` and `VUID-vkDestroyDevice-device-05137`.
+
+The integrated branch's offline compiler translated all **23** sampled variants on private RADV **26.3.1** and hit **30 of 30** pipeline lookups from the newer renderer's cache. Khronos validation logged zero VUIDs in that compiler run. The GPU tests in this section were offline or synthetic. This revision still needs a story run before it provides an open-world baseline.
