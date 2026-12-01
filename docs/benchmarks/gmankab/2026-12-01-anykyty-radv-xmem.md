@@ -67,6 +67,12 @@ The off run reported eight completed driver-pipeline waits that lasted 3.3–64.
 
 REA separately decompiled a bounded section of the PS5 title executable that calls `sceKernelMapDirectMemory2` in a loop. The guest selects each physical backing offset from a table, advances the virtual address in **64 KiB** steps, and checks each result. A contiguous guest range can therefore span separately selected backing offsets. The pool preserves those individual mappings. The startup trials produced no open-world FPS sample.
 
+## Pooled backing with legacy imports disabled
+
+Local commit `36466e91d2` adds `KYTY_RADV_XMEM_LEGACY_DMA_BUF=0` to disable imports from the old sealed backing. With `KYTY_RADV_XMEM=1`, new allocations still use the Vulkan-backed pool. The settings, allocator, and kernel memory tests passed on Fedora Linux 45. I replaced only the AGC driver library in the pooled runtime and copied the same save and cache seed as in the manifest-disabled trials.
+
+The RX 6800 run completed its **240-second** window without a logged GPU reset. It passed Continue, recorded a first flip at **8.84 s**, and completed **3,244** flips through **120.31 s**. The renderer served **3,035** buffers in place, peaked at **808** live in-place buffers, and reported **zero** legacy imports. In-place counts include buffers created during loading and any renewed bindings. All three shader identities named in its long waits also appeared in the xmem-off run. The final image showed **88 of 89** pipelines compiled in the current batch. The run did not reach open-world gameplay. The earlier ring timeout remains unexplained.
+
 ## Offline bindings for shader warmup
 
 REA ran AnyKyty's ELF binding scanner against the local Linux native title executable and the code store used for the manifest-disabled trials. It found **577 validated bindings**, with 515 from tables and 62 from shader creation calls. Adding the bindings to the executable scan increased complete compute-program inputs from **88 to 621**, with **624 recipes** across those programs. In the sampled loading logs, the recovered program hashes matched none of the shaders named by the long waits. This expands the input inventory for offline preparation. The files with guest offsets and shader identities stayed local. [Binding scanner](https://github.com/simnJS/AnyPS5/blob/818895cd7e4694a7afd4938e6d4e2e660549516c/tools/kyty_elf_shader_bindings.py)
