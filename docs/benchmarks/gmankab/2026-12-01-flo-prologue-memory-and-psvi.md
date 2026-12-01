@@ -63,3 +63,13 @@ I extended PSVI `ec685751`'s Vulkan host-import probe to test a Linux anonymous 
 The earlier Arch30 test imported the same kind of file-backed Linux guest memory by exporting a DMA-BUF, and verified the shader could read bytes written after mapping. [RX 6800 DMA-BUF results](2026-12-01-anykyty-radv-xmem.md#dma-buf-imports-in-arch30)
 
 Flo merged the Linux probe into the PSVI branch at `157c43fe`. [Merged probe](https://git.disroot.org/flo/kyty/commit/157c43fed10438e0511c3b85980e2dfdc0e51115)
+
+## Live PSVI rendering on the RX 6800
+
+I built PSVI `d63ea91f` with the local Kyty ABI 1.7 bundle and allocator fix `868e9095`. Fedora Linux 45 Toolbox built the renderer offline. The Linux native plugin loaded interface v5 in the standalone probe with glibc’s optional static TLS set to zero. Both title launches used the RX 6800, stock RADV **26.2.6**, the same copied inputs, and `PSVI_RENDER_HEAP=0`. The renderer started with zero indexed shader modules in both runs.
+
+The first launch used the host’s existing executable search path. Through the 120-second report, PSVI refused **190,733 operations** and made **zero Vulkan submissions**. The six SPIR-V files written during that run all passed Vulkan 1.3 validation when checked with Toolbox’s SPIRV-Tools **2026.2**.
+
+I made that validator available to the second launch without installing anything on the host. PSVI took **GPU-rendered captures of Continue and the illustrated loading screen** after one confirmed Continue input. In its first 120 seconds of reports it lowered **29,053 operations**, recorded **3,155 Vulkan submissions**, and wrote **11 complete screenshots**. The Weston game window remained black and recorded zero PSVI window presentations. This launch did not enable the optional `KYTY_PSVI_WINDOW` handoff.
+
+Both launches reached their **125-second** limit. The kernel logged no AMDGPU fault, ring timeout, or reset, and both read-only package views detached. The renderer’s 3D gameplay and open-world frame rate remain unverified. [PSVI revision](https://git.disroot.org/flo/kyty/commit/d63ea91fe7d50867d0a5107f2eaba6e244222053) · [Validator documentation PR](https://git.disroot.org/flo/kyty/pulls/255)
