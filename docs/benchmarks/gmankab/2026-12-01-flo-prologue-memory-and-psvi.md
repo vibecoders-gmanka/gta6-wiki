@@ -10,6 +10,12 @@ The original saved shader store contained zero modules readable by this tool. I 
 
 The upstream PSVI revision still pins its bundled Kyty checkout at ABI 1.6. Local candidate `1a5412e` updates that pin to the tested ABI 1.7 checkout. I verified the submodule checkout and used an identical source revision for the emulator, translator, and PSVI build. These checks ran offline.
 
+## Captured-frame translation and software Vulkan
+
+I ran PSVI's live graphics test with an empty store and a limit of **850 operations** from the first frame of an existing four-frame title capture. The CPU replay resolved **525 live program keys** and emitted **558 modules** in **96.6 s**, with zero reported translation or emission failures. Five emitted modules overlapped the rebuilt sample store, three vertex and two pixel. All five matched byte for byte. The replay emitted mesh and compute modules as well, and those had no matching entries in the sample store. This is a cold offline translation measurement.
+
+I supplied `glslc` to `psvi-vk` so the tests could compile their shaders, then ran all seven Vulkan fixtures on llvmpipe with AMDGPU device nodes unavailable to the test process. All seven passed. They exercise compute-written indirect draw arguments, ordered secondary command buffers, buffer mirroring, and command-buffer lifetime. The latest renderer build still needs a title run and an RX 6800 gameplay measurement.
+
 ## Linux native Prologue run
 
 I tested local Kyty `506a4313` on Fedora Linux 45, Xeon E5-2670 v3, Radeon RX 6800 16 GiB, and RADV 26.2.7. The build combines the earlier Flo `gta6-bringup` test branch with Flo's command-chunk refresh and shader memory-walk guard. I selected the 262,144-iteration guard, deferred buffer destruction through `KYTY_BDA_GUARD=2`, and 1080p guest output. The first launch's read-only package mount disconnected. The repeat used a reflinked copy of the prior save and the guarded shader store from that launch. It loaded **6,045 modules and 5,787 pipelines**. [Command-chunk refresh](https://git.disroot.org/flo/kyty/pulls/121) · [Shader memory-walk guard](https://git.disroot.org/flo/kyty/pulls/133)
