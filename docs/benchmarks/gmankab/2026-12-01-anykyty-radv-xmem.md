@@ -456,3 +456,14 @@ REA counted **113** logged graphics pipeline stalls with imports on, all reporte
 I rebased the two Linux shared-backing commits onto AnyKyty `6e43a499`. The resulting Linux native candidate `440a4d33` passed `kyty_shim_guest_host_dma_buf_sparse` on the RX 6800 with stock RADV **26.2.7**. GPU reads matched the pages written before and after mapping a **4 GiB** sparse range. Unwritten pages stayed outside the imported view. The test also verified that unmapping removed the outstanding holes. REA confirmed that the guest and direct-memory files were visible through aliases at their nonzero offsets. All three selected CPU tests passed with core dumps disabled. [DMA-BUF PR](https://github.com/simnJS/AnyPS5/pull/644)
 
 With DMA-BUF off, the wider mirror test ended with `PageManager fatal: destroyed with live page state` at both the upstream and patched revisions. The wide test and the passing focused test reported the existing Vulkan `VUID-VkBufferCreateInfo-size-06409` for the large sparse mirror. The kernel recorded no GPU fault, ring timeout, or reset. This run covered fixtures with the game closed.
+
+### Matched title startup on host RADV
+
+I ran the PR #644 revision with all 413 libraries and host RADV **26.2.6** on the RX 6800. Both launches used the same Linux native executable, a read-only package view, and reflinked copies of the same save and cache. The launch option that changed was `KYTY_HOST_IMPORT_DMA_BUF`.
+
+| DMA-BUF | Outcome | Completed frame profiles | Latest guest-view import report |
+|---|---|---:|---:|
+| Off | SIGSEGV at 18 s during a RADV host-pointer allocation | 0 | No completed imports reported |
+| On | Passed Continue and hit the 230 s limit on the illustrated loading screen | 4,374 | 6,301 imports covering 2,899.8 MiB, zero refusals |
+
+The off trace points to `vkAllocateMemory` from `GuestHostView::ImportPiece`. The fault was in `libvulkan_radeon.so` at address `0x20`. The reason the driver dereferenced that address remains unverified. With imports on, the first completed profile was at **18.59 s** and the last at **229.67 s**. The final capture still showed shader compilation. Both package views detached, the shared seed and runtime checksums matched afterward, and the host logged no GPU fault, ring timeout, or reset. This comparison measures startup progress. Open-world FPS remains unmeasured. [Exact candidate](https://github.com/gmankab/simnjs-anyps5/commit/440a4d333b90a814ec3fa1dc9dc14e5f32c9c236)
