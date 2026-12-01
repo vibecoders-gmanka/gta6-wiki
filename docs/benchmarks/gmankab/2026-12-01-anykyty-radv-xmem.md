@@ -77,6 +77,12 @@ I repeated the pooled-only test for **300 seconds** with the larger cache saved 
 
 A third pooled-only run used those saved caches. It restored **2,120 shader modules** and created **1,534 pipeline handles**. It passed Continue, recorded **3,978** flips through **149.87 s**, and served **2,871** buffers in place with zero legacy imports. The last screenshots showed the illustrated loading sequence fading to black. At **170 seconds** of wall time, `vkQueueSubmit` returned `ErrorDeviceLost` and the title exited with status 65. The AMDGPU journal recorded two PCIe completion aborts and a successful graphics-ring reset. Niri kept running and the read-only mount detached. This run establishes that the timeout can occur with legacy imports disabled. The cause remains unverified.
 
+## GPU reset timeline
+
+REA compared the kernel journal for the standalone Kyty incident and both AnyKyty incidents against the RX 6800's PCI resource map. The runs logged **four**, **three**, and **two** PCIe completion aborts respectively. Seven were logged during the AMDGPU IP-state dump and two immediately afterward. All nine transaction headers referenced the GPU's register aperture (BAR 5), and the logs shared two addresses across all three runs. Standalone Kyty needed a full GPU reset after its ring reset failed. Both AnyKyty incidents recovered the graphics ring.
+
+The Linux 7.3 timeout handler calls the coredump code after the scheduler detects a timed-out job and before it prints the ring-timeout message. The log order places the recorded PCIe errors in that diagnostic path. The original cause of the timed-out jobs remains unverified. [AMDGPU timeout handler](https://github.com/torvalds/linux/blob/v7.3/drivers/gpu/drm/amd/amdgpu/amdgpu_job.c)
+
 ## Offline bindings for shader warmup
 
 REA ran AnyKyty's ELF binding scanner against the local Linux native title executable and the code store used for the manifest-disabled trials. It found **577 validated bindings**, with 515 from tables and 62 from shader creation calls. Adding the bindings to the executable scan increased complete compute-program inputs from **88 to 621**, with **624 recipes** across those programs. In the sampled loading logs, the recovered program hashes matched none of the shaders named by the long waits. This expands the input inventory for offline preparation. The files with guest offsets and shader identities stayed local. [Binding scanner](https://github.com/simnJS/AnyPS5/blob/818895cd7e4694a7afd4938e6d4e2e660549516c/tools/kyty_elf_shader_bindings.py)
