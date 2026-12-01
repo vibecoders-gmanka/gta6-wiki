@@ -111,3 +111,24 @@ I picked **23 variants across seven compute programs** from the manifest using w
 Across all four helper runs, all 23 modules translated and Khronos validation logged zero VUIDs. Each warm run still translated the modules and made one separate compute-pipeline creation call. The timing covers one trial per configuration. It measures offline preparation and cache reuse on this driver.
 
 Both focused CTest fixtures passed on the RX 6800. The asynchronous fixture logged `VUID-VkGraphicsPipelineCreateInfo-topology-08773`. On llvmpipe the binary-cache fixture passed and the asynchronous fixture failed its cache lookup assertions. The title-derived sample also needed wave32 or wave64 subgroup semantics, which the software driver could not provide. The xmem title trials used a different branch and the private RADV **26.3.1** build. Their open-world FPS and use of a cache prepared by PR #540 remain unverified.
+
+## Cache compatibility on the private RADV driver
+
+I ran the PR #540 helper on the same private RADV **26.3.1** build used by the xmem runtime. It compiled the 23 variants and saved a **15.81 MB** Vulkan cache. A fresh copy of the input loaded that cache and hit **30 of 30** pipeline lookups. REA validated the cache payload checksums and confirmed that the stock RADV 26.2.7 and private 26.3.1 caches have different driver signatures.
+
+The xmem branch's own helper needed ThinLTO and a link against its matching `libkernel.prx` to resolve the direct-memory provider query. Local commit `f1116a7df6` adds the missing library to the standalone build script. This helper accepted the new branch's **15.81 MB** file on the same driver. All **20** lookups missed. It compiled 15 of the 23 variants and rejected the remaining eight because it could not trace the source of their indirect image keys.
+
+I then used a copy of the xmem runtime's original shader store and **126.84 MB** Vulkan cache. The matching helper hit **1,181 of 1,189** compute lookups, created the other eight pipelines, and saved a **128.10 MB** cache. It still rejected the same eight shader variants and returned status 124 after saving. Khronos validation logged zero VUIDs in the compiler trials. These results establish cache reuse for the older renderer's existing shader variants.
+
+REA also decompiled one bounded PS5 memory cleanup routine and verified its calls against the Linux native executable's import stubs. The routine can process nine populated entries. It calls `sceKernelMunmap` and checks the result before calling `sceKernelReleaseDirectMemory` for each one. The runtime logs do not establish when the title enters that routine.
+
+## Paired start with the prepared cache
+
+I replaced only the Vulkan cache in a copy of the previous run's seed. The two launches used the same Linux native runtime, save, and private RADV **26.3.1** driver. Both loaded **128.10 MB** of Vulkan cache and restored **2,129 shader modules** and **1,555 pipelines**. The xmem-on run confirmed that pooled backing was enabled and legacy DMA-BUF imports were disabled.
+
+| Xmem | First completed flip | Completed flips in 38 s | Flips from 15 to 35 s |
+|---|---:|---:|---:|
+| Off | 12.97 s | 720 | 574 |
+| On | 14.59 s | 661 | 565 |
+
+Both showed Continue without entering story loading. The launches ended at their time limit and the kernel logged no GPU reset. The read-only package views detached. These runs verify that both settings can start from the same prepared cache. Open-world performance remains unmeasured.
