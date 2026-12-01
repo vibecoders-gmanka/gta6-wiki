@@ -330,3 +330,20 @@ All **19** idle snapshots after the last flip showed three queued graphics submi
 Cross-referencing two more imports confirmed that the guest compute wrapper patches an end-of-pipe label's address and data before submitting the command buffer. The runtime trace observed separate label writes from the graphics queue. Their relation to specific guest submissions remains unresolved.
 
 The queued recipe collector recovered **one** complete graphics recipe with both shader inputs. Its pixel program also appeared in a **445 ms** graphics wait. The RX 6800 offline helper created four pipelines from that recipe, finished successfully and saved a **130.53 MB** Vulkan cache. This is an offline result.
+
+## Graphics queue head and overlapping readbacks
+
+I ran the Linux native graphics-head diagnostic with the original **130.25 MB** seed, the same saved state, private RADV **26.3.1** and the transfer queue. The last flip was **#3,035 at 232.51 s**. The guest watchdog fired after **268 s**. The kernel logged no AMDGPU fault, ring timeout, or reset.
+
+All **17** graphics-head samples after the last flip showed the `REWIND` opcode. The packet address changed in the first seven samples. In the last ten samples the same packet remained at the head with three submissions queued. At those ten sample times, the trace logged no graphics-queue wait on the packet's control word. The command processor checks prior label ordering before dispatching `REWIND` and only records a control-word wait inside the packet handler. This points to the label-ordering check. The required sequence, dependency tick and priority callback remain unverified.
+
+REA confirmed the title's call to mark a graphics `REWIND` packet ready, including the argument that sets its ready bit. The static result identifies one publisher path. It leaves the runtime value of the last packet's control word unresolved.
+
+I tested the overlapping-readback change from AnyPS5 PR #568. The runtime checksum comparison changed only `libSceAgcDriver.prx`. Both runs loaded the same **130.25 MB** Vulkan cache and restored **3,847** shader modules and **2,829** pipeline handles. The readback-publication, cross-queue CPU-kick and stream-label readback fixtures passed on both builds with Khronos validation active. Both fixture logs contained the same virtual-buffer-size VUID counts. [AnyPS5 PR #568](https://github.com/simnJS/AnyPS5/pull/568)
+
+| Build | Last flip | Unfinished frame sample | Command-processor readback | Command-processor label wait | Execute-thread compiler wait |
+|---|---:|---:|---:|---:|---:|
+| Baseline | #3,035 at 232.51 s | 28.05 s | 13.72 s | 11.07 s | 0.00 s |
+| Overlapping readbacks | #2,715 at 170.11 s | 28.39 s | 3.83 s | 23.92 s | 7.54 s |
+
+The patched run logged **three** in-flight readback joins and **two** copy-slot joins. The five joined requests were guest read faults on other threads and submitted zero additional copy bytes. The last **144.55 s** unfinished profile recorded **104.76 s** of Execute compiler waits. Two `REWIND` packet addresses accounted for **124 of 143** graphics-head samples after the last flip. The launch reached its **315 s** cap without a guest fatal signal or an AMDGPU fault, ring timeout, or reset. Neither run yielded an open-world sample. The launches performed different amounts of shader work, so the pair does not establish a performance effect from the change.
