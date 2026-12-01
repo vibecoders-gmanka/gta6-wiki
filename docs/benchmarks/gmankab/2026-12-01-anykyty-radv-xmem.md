@@ -90,3 +90,7 @@ REA ran AnyKyty's ELF binding scanner against the local Linux native title execu
 ## Standalone Kyty
 
 Flo Kyty already supports Vulkan-backed guest RAM on stock Linux RADV with `KYTY_VK_GUEST_BACKING=1`. It allocates the backing before the renderer starts and exports DMA-BUF file descriptors for the renderer to import. The earlier RX 6800 run used this path for four 1 GiB chunks and recorded successful renderer buffer promotions. The new AnyKyty test covers same-device allocations through the private RADV alias interface. A comparable gameplay measurement across the two implementations is still pending. [Standalone Kyty benchmark](2026-11-28-vulkan-guest-memory-on-the-rx-6800.md)
+
+## Frame pacing
+
+REA checked three call sites in the PS5 title for `sceVideoOutSetFlipRate`. Each converts a requested interval of two into rate one. AnyKyty schedules that rate two vertical blanks apart, which sets a ceiling of around **30 FPS at 60 Hz** when the title selects it. These call sites do not establish which interval the title uses in open world. [AnyKyty VideoOut pacing](https://github.com/simnJS/AnyPS5/blob/818895cd7e4694a7afd4938e6d4e2e660549516c/core/libs/prx/libSceVideoOut/src/VideoOutDriver.cpp#L734-L738)
