@@ -179,3 +179,19 @@ I then ran the same **413-library** Linux native runtime on the RX 6800 with pri
 | On | Reached the 150 s test limit | 17.88 s | #2,416 at 149.89 s | 7,693 | 0 |
 
 The off run hit `int 0x41` at `0xaafe90`. The earlier Arch30 run hit it at `0xab7236`. The enabled run's last report showed **3,145.9 MiB** of guest-view imports and zero recorded shader accesses through those imports. Neither run logged an AMDGPU fault, ring timeout, or reset. Both read-only package views detached. The last visible stage for both was illustrated loading, so this comparison yielded no open-world FPS sample.
+
+## Warm-cache transition with DMA-BUF
+
+I copied the shader and Vulkan caches saved by the enabled run and kept its Linux native runtime, save, private RADV **26.3.1** driver, and DMA-BUF setting. The longer test restored **2,791 shader modules** and **2,427 pipeline handles**. It passed Continue and reached the black transition after the illustrated sequence. Its last completed flip was **#2,760 at 222.41 s**. The renderer reported **11,286 guest-view imports** and zero refusals or recorded shader accesses through those imports.
+
+The final unfinished frame profile covered **36.06 s** with no completed flips. It attributed **9.85 s** to GPU waits inside execute-thread readbacks and **6.29 s** to execute-thread compiler waits. The title exited with status **139** after **264 s**. REA matched the terminal instruction to the earlier watchdog callback that writes a marker to address zero. The kernel recorded no AMDGPU fault, ring timeout, or reset. The last screenshot was black with shader preparation still visible. [Earlier watchdog capture](2026-11-28-later-ps5-branch-builds.md#second-warm-run-with-graphics-recipe-capture)
+
+REA also decompiled the separate guest assertion at `0xaafe90` from the preceding disabled run. Both it and the earlier assertion at `0xab7236` check the same range-table layout. They read their input from different fields. The producer of those values remains unverified.
+
+## APR completion retest
+
+I applied Rafael Mendes's single-store APR fix as `4e1b2d279c`. This addresses a guest completion that can be observed, cleared, and then written again before the consumer reuses it. With the same test executable, the original library rewrote the completion in **3 of 24** alternating trials. The patched library passed **24 of 24**. All **15** selected APR and AMPR tests passed after the change. The dependency that triggered the title watchdog remains unverified. [Upstream APR fix](https://github.com/boykopovar/AnyPS5/pull/24924)
+
+For the title retest I changed only `libkernel.prx` and reused the exact save and cache seed from the preceding warm run. The last completed flip was **#2,677 at 197.97 s**. The final **130.22 s** unfinished frame profile recorded no further flips, **89.65 s** in execute-thread compiler waits and **6.89 s** in execute-thread GPU waits inside readbacks. The last screenshots stayed black while compute pipelines compiled. The observation ended at about **330 s**. The harness missed the title's exit status and left a disconnected package mount, which I detached. The log recorded no guest assertion or watchdog callback, and the kernel recorded no AMDGPU fault, ring timeout, or reset. This single retest yielded no 3D gameplay sample.
+
+I also rebuilt the plain Arch30 branch at `4fffbba1` and the standalone backport at `007b94a6`. With the same fixture executable, the plain branch rewrote a cleared completion in **4 of 24** alternating trials and the backport passed **24 of 24**. The backport passed all **15** selected tests and is open for review. [Arch30 backport PR](https://github.com/simnJS/AnyPS5/pull/559)
