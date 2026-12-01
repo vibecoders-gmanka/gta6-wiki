@@ -251,6 +251,9 @@ Several GTA VI search hits consisted of README and metadata trees. The Rust proj
 - The Bazzite report on Reddit describes gameplay on an AMD BC-250 with KytyPS5 Native Beta 11 at about 30 rendered FPS and about 60 displayed FPS with frame generation. The author leaves long-term stability open. The X search surfaced BC-250 reports and reposts without a new verified fork link. These are reports from other machines. [Bazzite report](https://www.reddit.com/r/BC250Gaming/comments/1y9ihfl/gta_vi_on_amd_bc250_with_bazzite_kytyps5_beta_11/) · [BC-250 report on X](https://x.com/ItStillBoots/status/2127214690531226083)
 - GitHub returned HTTP 451 for both `Marvisak/VIctory` and `gmankab/victory`. The published notice says GitHub applied the takedown to the parent repository and its fork network. [GitHub notice](https://github.com/github/dmca/blob/master/2026/12/2026-12-01-take-two-6.md)
 
+- The supplementary GitHub search returned 35 `VIctory-xmem` results. `lobomfz/VIctory-xmem` was accessible at `f7f03601` with 904 stars, 29 listed contributors, and 41 open PRs. Its merged PR #60 updates the HUD plane for FSR output. [VIctory-xmem PR](https://github.com/lobomfz/VIctory-xmem/pull/60)
+- The original `ubiquitarianism/leonida` address resolved to `ProjectLeonida/mandy`. Its current head `2705632c` includes per-heap texture write tracking. `xcl-dev/xcl` reached `1c8b5514` with a shader read-only-data fix in its HLSL and Direct DXIL paths. These updates have source review coverage. [Mandy PR](https://github.com/ProjectLeonida/mandy/pull/2852) · [XCL PR](https://github.com/xcl-dev/xcl/pull/3607)
+
 ## PS5 and Xbox storage comparison
 
 The 201.64 GiB PS5 package and Xbox working directory reside on the same Btrfs volume with `compress=zstd:8`. Btrfs applies compression to extents. `compsize` measured a physical-to-uncompressed extent ratio of about 100.0% for the PS5 package and 99.8% for the Xbox directory.
