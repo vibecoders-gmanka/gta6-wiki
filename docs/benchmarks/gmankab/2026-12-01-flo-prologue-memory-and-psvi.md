@@ -138,3 +138,17 @@ I repeated the Linux native run on the same RX 6800 with the same binaries, RADV
 The report ending at **441.2 s** was the last with window presentations. The first page-table refusal was in frame **8,848**. The draw with an unresolved mesh module was refused because an earlier producer had not rendered. Three preceding compute pipeline waits logged timeouts. By the second, the renderer had exhausted the **10 s** frame budget. The third waited less than **0.1 ms**. Those lines reported **657–701** entries at the same or higher queue priority. The trace did not record the exact resource edge from one of those dispatches to the draw.
 
 After the 441.2-second report, PSVI logged **16 guest flips and zero window presentations**. It rendered **463 of 90,148** deferred operations. The two most common deferred refusals were **58,516** for an earlier page-table writer and **30,908** for an earlier producer. The final Wayland screenshot was entirely black. The launch ended at the **660-second** limit, the read-only package view detached, and the kernel journal showed no AMDGPU fault, ring timeout, or reset. Open-world gameplay remains unverified.
+
+### Prioritizing the pipeline the renderer waits on
+
+I tested the priority change in local PSVI `ce6c0984` on the same RX 6800, RADV 26.2.7, save, and warm `_PipelineCache`. Both runs loaded **2,525 modules**. The new priority is used only when the renderer is about to wait within its existing deadline. The service test held its worker on one request, queued two frame pipelines, then showed that the later request moved ahead when the caller waited for it. It compiled once and kept its original result handle.
+
+| Compute module | Baseline first wait | Patched first wait |
+|---|---:|---:|
+| `e6af2828d4b52280` | Timed out at 5,000.1 ms | Ready after 102.9 ms |
+| `bf1ae401bdd0babe` | Timed out at 4,891.8 ms | Ready after 25.8 ms |
+| `5a009ad8587eb380` | Frame budget exhausted | Ready after 96.6 ms |
+
+The patched run still had **651–658** frame entries queued in those three reports. It logged zero pipeline wait timeouts, compared with 17 logged by the baseline. Both runs presented zero window frames after their first heavy 3D report. The patched run's first page-table refusal again cited a producer that had yet to render. Frame counts and workloads differed between runs. This comparison measures the three matching pipeline waits and does not establish a gameplay FPS gain. The patched run reached its time limit and the kernel logged no AMDGPU fault, ring timeout, or reset. The submitted revision also passed **22** compile service and **89** FFI library tests. [Pipeline priority PR](https://git.disroot.org/flo/kyty/pulls/268)
+
+REA also verified that all eight compute modules named in the baseline's timeout lines are present in its saved shader store. Four were missing from its selected pipeline list. I verified a separate cache seed that requests those eight first. The priority test used the original seed.
