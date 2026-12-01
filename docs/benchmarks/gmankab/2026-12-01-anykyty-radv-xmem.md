@@ -347,3 +347,13 @@ I tested the overlapping-readback change from AnyPS5 PR #568. The runtime checks
 | Overlapping readbacks | #2,715 at 170.11 s | 28.39 s | 3.83 s | 23.92 s | 7.54 s |
 
 The patched run logged **three** in-flight readback joins and **two** copy-slot joins. The five joined requests were guest read faults on other threads and submitted zero additional copy bytes. The last **144.55 s** unfinished profile recorded **104.76 s** of Execute compiler waits. Two `REWIND` packet addresses accounted for **124 of 143** graphics-head samples after the last flip. The launch reached its **315 s** cap without a guest fatal signal or an AMDGPU fault, ring timeout, or reset. Neither run yielded an open-world sample. The launches performed different amounts of shader work, so the pair does not establish a performance effect from the change.
+
+## What held the graphics queue during the transition
+
+I added a diagnostic to the baseline runtime that distinguishes an outstanding label record, a Vulkan timeline wait and a pending priority callback before the command processor executes a `REWIND` packet. The cross-queue CPU-kick and guest CPU-read fixtures passed with Khronos validation active. I ran the diagnostic using the same save and **130.25 MB** Vulkan cache.
+
+The last completed flip was **#3,300 at 247.24 s**. REA counted **50** sampled `REWIND` waits for an outstanding label record and **eight** for the timeline after that flip. It also found **27** graphics-head samples on `SET_CONTEXT_REG_INDIRECT`. In each of those samples, the command processor was waiting for a register read whose sequence had yet to retire. The gap was **1–106 operations**, with a median of **18**. The graphics command stream continued to advance between waits.
+
+The last **66.10 s** unfinished profile recorded **29.93 s** of command-processor readbacks and **38.49 s** of Execute compiler waits. These stages can overlap. The launch reached the **315 s** cap with a black transition screen and no AMDGPU fault, ring timeout, or reset. It yielded no open-world sample.
+
+The queued recipe collector recovered **19** complete graphics recipes and **33** shader inputs. The Linux native offline helper used those inputs to create **72** graphics pipelines on the RX 6800 and saved a **137.36 MB** Vulkan cache. I checked the payload checksum and device signature and replaced only the aggregate Vulkan cache in a copy of the transition seed. The new cache has yet to run in-game.
