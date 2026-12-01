@@ -1000,3 +1000,49 @@ kill grace period. Logged GPU device removals and cgroup OOM kills
 were both zero. The container could read clock and temperature
 sensors. Kernel logs and thermal throttle counters were unavailable.
 [Run telemetry](../../data/benchmarks/ergolyam/2026-12-01-xmem-series-x-telemetry.csv) · [Opening frame intervals](../../data/benchmarks/ergolyam/2026-12-01-xmem-series-x-opening-frames.csv)
+
+### Series X player control in the prologue room
+
+A warm follow-up on the same xmem revision retained the 1920×1080
+Series X configuration with RT off. It used the same Wine Staging
+and patched GPU stack. This follow-up used on-demand screenshots and
+disabled GPU timestamp instrumentation and Wine Pulse tracing. The runtime restored all
+94,207 native PSOs listed at launch. A local XInput test fixture exposed
+one controller in slot 0. The fork received keyboard-driven left and
+right stick states through its ordinary XInput path. The fork
+revision, renderer settings and game files matched the preceding run.
+
+In an earlier attempt, the prologue pause menu reacted to input and
+Retry Checkpoint was available. The scene behind it showed sky and a
+few props at a fixed camera angle, with most geometry absent. After retrying,
+two captures taken 153 seconds apart showed the same missing geometry.
+Texture slot uploads increased from 349,310 to 366,826 while the queue
+held 17,326 and 17,329 waiting slots at the two sample points, respectively.
+
+The successful attempt skipped the opening credits with their on-screen
+skip prompt. The prologue room rendered at sunset and displayed the
+movement and camera tutorial. Holding the right stick panned from the
+window toward the bunks. Holding the left stick backward moved the
+character away from the window and into the room. Three sampled 3D
+frames show 1280×720 viewports on passes with depth targets. The
+swapchain was 1920×1080. The successful attempt combined an input
+device change with a fresh process, so the cause of the earlier
+rendering failure remains open. The local screenshots show the initial
+position, the camera turn and the movement. The built-in capture writes
+960×540 PNGs.
+
+From 21:42:27.050 UTC to 21:43:27.050 UTC, the controllable room yielded
+832 intervals over 59.978 seconds at **13.87 FPS**. The median interval
+was 71.61 ms, p95 was **113.27 ms**, and the longest interval was
+294.16 ms. The interval series includes the input and on-demand frame
+captures. Present intervals use the same timestamp method as the
+earlier opening measurement.
+
+System CPU busy averaged 49.3% and GPU busy averaged 93.5%, peaking
+at 99%. The median sampled mean CPU clock was 3.49 GHz and the highest
+GPU core clock was 2.60 GHz. CPU package and GPU junction peaked at
+68 °C and 61 °C. VRAM peaked at 6.53 GiB and available system RAM
+stayed above 10.56 GiB in the sample. The harness stopped the run
+after sampling. Logged device removals and cgroup OOM kills were both
+zero. This test exercised the controllable indoor prologue.
+[Run telemetry](../../data/benchmarks/ergolyam/2026-12-01-xmem-series-x-control-telemetry.csv) · [Control frame intervals](../../data/benchmarks/ergolyam/2026-12-01-xmem-series-x-control-frames.csv)
