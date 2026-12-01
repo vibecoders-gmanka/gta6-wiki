@@ -356,4 +356,24 @@ The last completed flip was **#3,300 at 247.24 s**. REA counted **50** sampled `
 
 The last **66.10 s** unfinished profile recorded **29.93 s** of command-processor readbacks and **38.49 s** of Execute compiler waits. These stages can overlap. The launch reached the **315 s** cap with a black transition screen and no AMDGPU fault, ring timeout, or reset. It yielded no open-world sample.
 
-The queued recipe collector recovered **19** complete graphics recipes and **33** shader inputs. The Linux native offline helper used those inputs to create **72** graphics pipelines on the RX 6800 and saved a **137.36 MB** Vulkan cache. I checked the payload checksum and device signature and replaced only the aggregate Vulkan cache in a copy of the transition seed. The new cache has yet to run in-game.
+The queued recipe collector recovered **19** complete graphics recipes and **33** shader inputs. The Linux native offline helper used those inputs to create **72** graphics pipelines on the RX 6800 and saved a **137.36 MB** Vulkan cache. I checked the payload checksum and device signature and replaced only the aggregate Vulkan cache in a copy of the transition seed.
+
+## Graphics cache scheduling and offline pipeline preparation
+
+I tested the scheduling change in AnyPS5 PR #570 with the original **130.25 MB** cache. Only `libSceAgcDriver.prx` differed from the baseline runtime. Both builds passed the two focused manifest startup and asynchronous pipeline wait tests with Khronos validation active. The asynchronous fixture reported the same `VUID-VkGraphicsPipelineCreateInfo-topology-08773` counts in both builds. The title restored **3,847 shader modules** and **2,829 pipeline handles** in both runs. [Graphics cache scheduling PR](https://github.com/simnJS/AnyPS5/pull/570)
+
+The scheduling run reached Continue and completed its last flip at **174.71 s**. It exited at the guest watchdog with status **139** after **210 s** of wall time. It logged zero runtime graphics pipeline stalls. In the first unfinished profile after **28 s**, it recorded **0.00 s** of Execute compiler waits, down from **13.38 s** in the baseline. Command-processor readbacks still took **12.22 s** and label waits took **15.04 s**. These profiles cover the unfinished frame after each run's own last flip. The two runs reached the transition at different times and performed different amounts of background work.
+
+The final five `REWIND` samples waited for the same label operation. In four samples the Vulkan timeline had completed every submitted tick while the Execute thread was still working through earlier operations. The last graphics-head trace showed Execute **79 operations** short of the target. The last capture showed a black screen with the shader overlay, and the kernel logged no AMDGPU fault, ring timeout, or reset.
+
+I then ran the original runtime with the **137.36 MB** Vulkan cache. The seed checksums showed that the aggregate cache was the only changed file. This run restored the same module and handle counts, passed Continue, and reached its last flip at **174.98 s**. It reached the **315 s** cap at the black transition with no AMDGPU fault, ring timeout, or reset. It logged **115** graphics pipeline stalls. All 115 named a mismatch between the expected and live shader image counts.
+
+| Run | First unfinished frame sample after 28 s | Command-processor readbacks | Command-processor label waits | Execute compiler waits |
+|---|---:|---:|---:|---:|
+| Original runtime and cache | 28.06 s | 20.17 s | 7.07 s | 13.38 s |
+| PR #570 with original cache | 28.05 s | 12.22 s | 15.04 s | 0.00 s |
+| Original runtime with prepared cache | 28.04 s | 0.02 s | 23.30 s | 5.89 s |
+
+The last unfinished profile with the prepared cache reached **138.17 s**. It accumulated **76.99 s** of Execute compiler waits and **132.32 s** of command-processor label waits. Those stages overlap. The `REWIND` trace again reached a pending label operation after every submitted Vulkan tick had completed. REA separately decompiled one guest call site that emits `RELEASE_MEM`, emits a `REWIND` packet initialized to zero, saves the packet pointer, and emits a jump in the same command buffer. The runtime samples do not establish which guest call site produced the final blocked packet.
+
+All three runs used Arch30 guest-memory DMA-BUF imports on the same RX 6800 and private RADV **26.3.1** driver. All package views detached. The comparison covers loading and yields no open-world FPS sample for either memory mode.
