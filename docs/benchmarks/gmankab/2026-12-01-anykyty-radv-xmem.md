@@ -229,3 +229,11 @@ I repeated the title launch with that RADV flag. Both runs loaded copies of the 
 | On | 28.05 s | 0 | 0.36 s | 7.84 s |
 
 Across the full traces, guest write-fault readbacks outside the command processor took **84.19 s** in aggregate with the transfer queue off and **86.19 s** with it on. The four-byte copies still occurred. REA attributed **2,416** of those copies in the first run and **2,502** in the second to four bytes marked dirty by immediate GPU writes on the protected page. The CPU fault address was on other bytes of that page. The transfer queue changed the path and timing of the copies. The comparison yielded no gameplay FPS sample.
+
+## Writer behind the four-byte copies
+
+I repeated the Linux native launch with DMA-BUF import enabled, the default RADV queue configuration, and the same save and **95.06 MB** Vulkan cache. Only `libSceAgcDriver.prx` differed from the previous runtime. The diagnostic records the guest write instruction, the dirty address, and the renderer function that marked the range dirty.
+
+The **100 s** trace recorded **1,545** four-byte readbacks from CPU writes to bytes outside the dirty range. Every sample in that group came from the same x86-64 instruction and one of three offsets on one protected page. Every copy read the same four-byte range, marked dirty by `WriteStreamLabel`. REA decoded the faulting instruction as a regular eight-byte store. All three eight-byte destinations are disjoint from the GPU label. The requests accumulated **15.63 s** of elapsed time, including **13.39 s** of GPU timeline waits. Concurrent requests can overlap.
+
+The title advanced past Continue and completed **1,965 flips** before the time limit. The kernel logged no AMDGPU fault, ring timeout, or reset, and the read-only package view detached. This run verified the source of the readbacks during loading. The writer trace covers both potential callers of `WriteStreamLabel`, and the tested change adds diagnostic fields only.
