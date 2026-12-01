@@ -300,4 +300,21 @@ The engine attributed **90** graphics waits to prepared stages whose Vulkan pipe
 
 I ran the Linux native offline compiler against **18** candidate recipes for the two longest graphics waits. It created **8** graphics pipelines, rejected three shader specializations and saved a **106.04 MB** Vulkan cache. Adding the shader store from the title expanded the second run to **2,829** pipeline handles. RADV created pipelines for both targeted vertex and pixel pairs. The run hit its compilation budget with the same three rejected specializations and saved a **130.25 MB** Vulkan cache.
 
-I verified the larger cache's payload checksum and RADV device signature, then prepared another copy of the transition seed with only its aggregate Vulkan cache replaced. The new cache has yet to run in-game. Neither traced launch produced an open-world FPS sample.
+I verified the larger cache's payload checksum and RADV device signature, then prepared another copy of the transition seed with only its aggregate Vulkan cache replaced. Neither traced launch produced an open-world FPS sample.
+
+## Retesting the offline Vulkan cache in the title
+
+I ran the same Linux native build, save, settings and transfer queue with the **130.25 MB** aggregate Vulkan cache. The existing queued recipe capture was enabled. The last completed flip was **#2,799 at 198.05 s**. The first unfinished profile after 28 seconds recorded **0.00 s** of execute-thread compiler waits, **16.36 s** of command-processor label waits and **10.98 s** in that thread's readback stage. The profile counted **65** GPU comparison submissions. The last 30.06-second profile still recorded zero execute-thread compiler wait while background compilation was active.
+
+In the sampled stall, seven distinct compute queues appeared with the executor caught up to emitted operations. Sampled host counters were zero or one increment below the expected value. The capture produced zero queued graphics recipes and logged no runtime pipeline stall at the configured reporting threshold. It does not show which individual cache entries served the title. The guest hit the watchdog after **233 s**, and the kernel logged no AMDGPU fault, ring timeout, or reset.
+
+I repeated the run from the same seed with a **240 s** startup wait and a longer harness cap. The title proceeded when its startup wait expired, with **6,853 of 9,531** manifest jobs finished. The startup worker reported idle at **322.13 s**, after completing **7,216** jobs and reporting a partial result. The first flip completed at **265.93 s**. The last was **#3,353 at 460.60 s**. Both launches showed the illustrated loading sequence and then a black transition. Both ended at the guest watchdog, with no AMDGPU fault, ring timeout, or reset.
+
+| Startup wait | After the last flip | Execute-thread compiler waits | Command-processor label waits | Command-processor readback |
+|---|---:|---:|---:|---:|
+| 0 s | 28.06 s | 0.00 s | 16.36 s | 10.98 s |
+| 240 s | 28.06 s | 0.00 s | 17.11 s | 9.60 s |
+
+Both sampled windows had zero flips. The delayed run again showed seven distinct compute queues below their target in samples where execution had caught up. It also recorded a pending `RELEASE_MEM` write from the graphics queue overlapping one of the counters during the stalled frame. The trace lacked the value and publication timing for that specific write. The repeated stall after startup workers went idle rules out an active startup compiler queue as a necessary condition in this configuration. Open-world performance remains unmeasured.
+
+REA decompiled bounded slices of the Linux native title containing graphics, compute, and APR submission call sites. Matching the ELF relocations identified the imports. The compute wrapper derives the submitted queue from a caller-selected index, using IDs spaced eight apart. This gives a candidate source for the recurring queue pattern. The runtime evidence does not yet identify which call submitted a particular wait or which code produced its counter.
