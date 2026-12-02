@@ -117,3 +117,9 @@ I ran PSVI `f34c2c47` with the wait fix and the same warm seed, executable and l
 REA matched a dispatch recurring in the refused display-writer chains to guest code hash `27eed256d4d993c7`, which also appeared in the earlier replay under a different compiled module ID. The two other dispatch roots matched shader hashes `d18adac417c5bda2` and `e8d5b1631ed917e6` in the four-frame capture.
 
 The offline descriptor-variant run analyzed all selected reads in **46 s**. The `e8d5b1631ed917e6` variant reduced reads in GPU-written ranges from **177 to 102**. Its walk and module were independent of the late values in all **three** affected captured frames. The `d18adac417c5bda2` variant kept all **seven** reads and still depended on late values in **ten** captured dispatches. These results measure captured shader walks. The game run above used the standard shaders. Both the standard and alternate `e8d5b1631ed917e6` modules passed SPIR-V validation for Vulkan 1.3 before the matched variant run.
+
+### Live descriptor variant
+
+I repeated the run with the same binaries, seed, save and settings, enabling only the `e8d5b1631ed917e6` variant. PSVI counted **291** stage selections of the variant by the final report at **300.1 s**. The window counter stayed at **9,549** after **165.4 s**, through **291** additional guest flips. The renderer lowered **73,522** of **596,238** released operations after the last presentation report. Open-world frame rate remains unmeasured.
+
+A submission ran for **723 ms** against the configured **700 ms** threshold, and the launch guard stopped the run. REA mapped the loop-capped compute dispatch to guest shader `cfc1bfc6538b0b05`. The display-writer traces also repeatedly showed a refused draw with guest shader hashes `f9de442fc66ab571` and `6f5930b89c5526a2` waiting for GPU-written data. The host logged zero GPU resets or storage errors, and the read-only package view detached.
