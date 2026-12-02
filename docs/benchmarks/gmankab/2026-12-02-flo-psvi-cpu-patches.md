@@ -96,3 +96,16 @@ The emulator exited with status **65** before its 900-second cap. The crash repo
 The first eight traced 3D flips reported one skipped writer and seven refused writers. Three of the refused display draws trace back to a GPU-dependent dispatch with module `6767dfe4a33157f9`. Three more trace back to a GPU-dependent draw with modules `ef40cbda86f61b43` and `1a1a0c72ce9140ad`. REA matched those modules to guest shader hashes in the saved store. The display writer still uses the pixel and vertex modules in the previous test.
 
 I used the four-frame capture to test descriptor variants for those roots and for the dispatch named by the other refusal chain. The latter dispatch dropped from **60 to 56** reads in GPU-written ranges. The draw's pixel stage went from **182 to 111** and its vertex stage from **3 to 2**. The analyzer capped pixel-stage sensitivity checks at 128 reads. It produced no matching analyzed stage for the recurring dispatch `6767dfe4a33157f9`. The resulting variant table had zero eligible entries.
+
+## Warm shader store waits with inline translation
+
+I compared the exact compiled module and serialized plan shared by the archive and warm stores. The rejected dispatch selected the same specialization and module ID in both. On the affected pass, PSVI was still loading the warm store's module facts. Its wait setting discarded the configured budget when the background translator was off, even though the independent two-thread facts loader was active. On `f5dadbf4`, changing only the facts loader to inline lowered all **58** operations from the warm store. The C walker control refused all **58** at the resolver's safe lane.
+
+I tested a fix on PSVI `f34c2c47` that preserves the configured wait budget with inline translation. The RX 6800 ran synchronous compilation in deterministic validate mode, with two first-sight loading threads and fresh copies of each store.
+
+| Shader store | Stock PSVI | PSVI with wait fix |
+| --- | ---: | ---: |
+| 3,331-module warm store | 17 / 58 lowered in the final pass | 58 / 58 in all three passes |
+| 1,242-module archive | 58 / 58 in all three passes | 58 / 58 in all three passes |
+
+The stock warm run refused one dispatch with pending module facts and then refused 40 dependent operations in the final pass. All four runs exited normally with zero Khronos validation errors and zero host GPU faults. **248** library tests passed, including the new regression test and the decision snapshots. **Three** were ignored. The workspace check and test compilation passed. [Wait fix](https://git.disroot.org/flo/kyty/pulls/395) · [PSVI validation rewalk change](https://git.disroot.org/flo/kyty/pulls/394)
