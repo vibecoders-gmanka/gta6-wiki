@@ -135,3 +135,22 @@ I built a local test revision, `7b3b1e46`, that lets PSVI split submissions whil
 On Fedora Linux 45 with kernel `7.3.3`, I mapped a **64 KiB** DMA-BUF through `/dev/udmabuf`, let PSVI read the range, wrote into it from the CPU and collected the write list. Unmodified PSVI `f5c64334` reported **zero bytes**. Linux skips `VM_PFNMAP` in both the dirty-page scan and the scan for unregistered ranges. [Linux kernel page scanner](https://linux.googlesource.com/linux/kernel/git/torvalds/linux/+/e34881c84c255bc300f24d9fe685324be20da3d1/fs/proc/task_mmu.c#2593)
 
 The local test revision `0a3c11c2` explicitly checks registration coverage with Vulkan guest backing enabled. It reported the **64 KiB** skipped range. After replacing the mapping with anonymous memory at the same address, the next CPU store reported only its **4 KiB** page, and the following collect returned empty. **169** CPU tests passed and two were ignored. The test uses no GPU submissions. The fallback remains local because rereading every skipped page could replace valid GPU data with the guest's older contents. Shared guest backing in the PSVI renderer needs a source that distinguishes actual CPU writes from missing scan coverage.
+
+### Protection faults on DMA-BUF-backed memory
+
+I added DMA-BUF backing to the existing coherence benchmark. The registry fixture tracked **1 MiB** through `mprotect`. Asynchronous userfaultfd refused the mapping. A store that wrote the same value still reported exactly one **4 KiB** page, and the following collect reported no pages. All **28** coherence tests passed on Fedora Linux 45 with kernel `7.3.3`. [Kyty benchmark PR](https://git.disroot.org/flo/kyty/pulls/401)
+
+I measured three 3-second trials per combination at 30 Hz, using four writer threads and **141.42 MiB** actually registered across 512 ranges. Each trial logged **50,414** tracked stores and zero misses. Each table cell is the median of the three per-run medians.
+
+| Tracker | Backing | Collect CPU time | CPU store latency |
+| --- | --- | ---: | ---: |
+| userfaultfd | memfd | 1.273 ms | 1.592 µs |
+| `mprotect` | memfd | 1.991 ms | 22.024 µs |
+| `mprotect` | DMA-BUF | 1.023 ms | 11.919 µs |
+| Content hash | DMA-BUF | 30.972 ms | 0.134 µs |
+
+In a separate probe, a kernel read into a write-protected DMA-BUF guest mapping returned `EFAULT`. Reading into a writable alias of the same DMA-BUF succeeded and the guest view saw the byte. Kyty's file reader already retries protected destinations through a bounce buffer, and its APR reader already stages before copying into guest memory. The benchmark exercises CPU writes to `/dev/udmabuf`. Live PSVI write tracking and Vulkan synchronization still need integration.
+
+### Build with GPU-dependent refusal diagnostics
+
+I built PSVI `272bfdf9` plus the first-sight wait fix as local revision `e31b52b8`. The Linux native plugin loaded at interface v6 with eager symbol binding and glibc optional static TLS set to zero. **172** CPU tests passed, including the decision snapshots and the new GPU-dependent refusal fixture. Two tests were ignored. The diagnostic distinguishes missing checks, refused writers and placement failures. Its live counts and open-world frame rate remain unmeasured. [Diagnostics change](https://git.disroot.org/flo/kyty/pulls/399) · [First-sight wait fix](https://git.disroot.org/flo/kyty/pulls/395)
