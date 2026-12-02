@@ -52,6 +52,12 @@ The retained-capture comparison counts **40% more** presentations with DMA-BUF i
 
 Nine complete two-second renderer reports inside each sample counted **2,831 → 271** buffer readbacks and **2.69 s → 0.56 s** in the readback handler. Summed GPU timeline wait time went from **0.21 s to 15.36 s**. The DMA-BUF arm recorded **15,153** waits for GPU reads before CPU writes, including **13,404** encounters with a still-open submission. These counters can cover overlapping work across threads. The measurement covers the fixed-camera Prologue tutorial. Controllable open-world FPS remains unmeasured. [Merged Kyty DMA-BUF change](https://git.disroot.org/flo/kyty/pulls/406)
 
+### Per-buffer fallback trial
+
+I repeated the same setup and retained-capture measurement with `KYTY_ZERO_COPY_WAIT_RATIO=4` and `KYTY_ZERO_COPY_WAIT_MIN=8`. Kyty returned eight busy ranges to VRAM under its existing policy. The log also recorded **64** successful DMA-BUF imports and zero import refusals. The capture counted **19** presentations over **24 s**, or **0.79 FPS**, with **1,234 ms** P95 spacing. The title exited normally and the host guards stayed clear.
+
+In nine complete two-second reports from this sample, the policy reduced zero-copy read waits from **15,153 to 89** and increased buffer readbacks from **271 to 1,251** compared with unrestricted DMA-BUF. The readback handler took **2.23 s** and summed renderer timeline waits took **1.62 s**. Unrestricted DMA-BUF gave the highest presentation rate in these three runs. The fallback setting was local to this test.
+
 ## Controller ABI check
 
 REA matched two calls in the local title to `scePadReadState`. One caller runs its input callback only after the read succeeds and the returned controller is marked connected. A compilation check against AnyKyty's public `PadData` declaration confirmed that `connected` is at byte offset `0x4c`. Future player-control samples can check for a successful, connected read before using image changes to verify movement. [Public pad struct](https://github.com/simnJS/AnyPS5/blob/31dfb8e962f9cdfc00e31a788f43ec932f128671/core/libs/SceTypes.hpp#L1178-L1210)
