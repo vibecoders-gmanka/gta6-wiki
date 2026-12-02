@@ -349,6 +349,10 @@ The **03:47 local** read-only Fluxer pass covered **38 channels**, **1,575 messa
 
 Flo's PSVI branch advanced to `dc557e09`. Its latest merges fix indirect split submissions and gate the new RADV loop-abort path on a startup capability probe. These are source observations. [Indirect split fixes](https://git.disroot.org/flo/kyty/pulls/423) · [RADV loop abort](https://git.disroot.org/flo/kyty/pulls/424) · [PSVI revision](https://git.disroot.org/flo/kyty/commit/dc557e09579a97751921b0e06efd0758b5419fb8)
 
+The **04:30 local** read-only Fluxer pass covered **38 channels**, **1,575 messages**, and **seven repository links**. GitHub surfaced `kleinergoo7/KytyPS5-standalone`. Its public branch adds read-only package streaming, base/update overlays, and a decoded-block cache. The repository listed zero stars, zero forks, 121 contributors including inherited history, and zero pull requests. The open-source commit includes a synthetic overlay test. This was a source review. [Package streaming revision](https://github.com/kleinergoo7/KytyPS5-standalone/commit/2e55f14bcd8b4b542f84c4862799de25a5315c00) · [Synthetic overlay test](https://github.com/kleinergoo7/KytyPS5-standalone/blob/2e55f14bcd8b4b542f84c4862799de25a5315c00/tests/PkgOverlaySyntheticTests.cpp)
+
+Flo's PSVI base remained at `dc557e09`. The open strided buffer cap PR passed the recorder regression and a CPU boundary check on that base. The world-rendering tracker now links the follow-up test for the in-segment retry context from the merged PR #402. [Buffer-cap results](https://git.disroot.org/flo/kyty/pulls/426#issuecomment-388683) · [World-rendering tracker](https://git.disroot.org/flo/kyty/issues/400#issuecomment-388686)
+
 ## PS5 and Xbox storage comparison
 
 The 201.64 GiB PS5 package and Xbox working directory reside on the same Btrfs volume with `compress=zstd:8`. Btrfs applies compression to extents. `compsize` measured a physical-to-uncompressed extent ratio of about 100.0% for the PS5 package and 99.8% for the Xbox directory.
