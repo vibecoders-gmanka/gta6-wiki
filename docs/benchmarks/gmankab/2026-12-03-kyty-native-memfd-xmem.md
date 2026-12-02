@@ -27,6 +27,10 @@ The requested-on arm accepted Continue at about **155 s** after I restarted its 
 
 Kyty's normal window setup selected the external-memory fd and DMA-BUF extensions only for Vulkan guest backing. The memfd importer uses ordinary backing and requires both extensions. The compute fixture enabled those extensions directly, which explains why it passed before the title exposed the missing setup. [Kyty pull request](https://git.disroot.org/flo/kyty/pulls/406)
 
+## Vulkan device setup fix
+
+I tested the fix through Kyty's normal Wayland window setup using a synthetic title ID and an empty shader store. The old build with memfd requested and both settings on the patched build completed on host RADV **26.2.6** with Khronos validation active and zero validation errors. Only the patched, enabled arm reported both required Vulkan device extensions enabled. Both buffer-transfer fixture arms also passed again under RADV **26.2.7**. The published commit has the same source tree as the tested binary. [Kyty device setup fix](https://git.disroot.org/gmanka/kyty/commit/a22a9e44d86708716f554787851474f050cef9a4)
+
 ## Controller ABI check
 
 REA matched two calls in the local title to `scePadReadState`. One caller runs its input callback only after the read succeeds and the returned controller is marked connected. A compilation check against AnyKyty's public `PadData` declaration confirmed that `connected` is at byte offset `0x4c`. Future player-control samples can check for a successful, connected read before using image changes to verify movement. [Public pad struct](https://github.com/simnJS/AnyPS5/blob/31dfb8e962f9cdfc00e31a788f43ec932f128671/core/libs/SceTypes.hpp#L1178-L1210)
