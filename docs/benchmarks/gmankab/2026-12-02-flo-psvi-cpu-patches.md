@@ -84,3 +84,11 @@ I built stock PSVI `f5dadbf4` with the same Kyty executable and tested the verif
 | 3,331-module warm store | 1 / 58 lowered | 1 / 58 lowered |
 
 Both revisions reported the same missing compute module before 56 dependent operations were refused with the warm store. Loading the pixel variant table on `f5dadbf4` left that result unchanged. Each replay exited normally with zero Vulkan validation errors and zero host GPU faults. REA also verified that the Linux native plugin loaded with eager binding and exported interface version 6. [Latest tested renderer](https://git.disroot.org/flo/kyty/commit/f5dadbf4dd20016507b7859a3403ebbe41ea19c0)
+
+The two `.recipes` files had identical checksums. The warm store already holds two module records under the exact program key that the replay logs for the missing dispatch. The archive holds no module under that key and still completes the dispatch. The first refusal concerns which module the renderer can supply for the captured state.
+
+### First 3D flips on PSVI f5dadbf4
+
+The guarded Linux native run used the same warm seed, executable and validate-mode settings as the earlier live run, with xmem disabled and the variant table unset. It restored all **3,331** modules. After the last presentation report at **188.2 s**, the guest issued **225** more flips through the **275.1 s** report. The window counter stayed at **10,885**. The guards recorded no storage or GPU faults in that sample.
+
+The first eight traced 3D flips reported one skipped writer and seven refused writers. Three of the refused display draws trace back to a GPU-dependent dispatch with module `6767dfe4a33157f9`. Three more trace back to a GPU-dependent draw with modules `ef40cbda86f61b43` and `1a1a0c72ce9140ad`. REA matched those modules to guest shader hashes in the saved store. The display writer still uses the pixel and vertex modules in the previous test.
