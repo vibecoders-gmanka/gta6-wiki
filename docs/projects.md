@@ -319,6 +319,8 @@ The **22:33 local** read-only Fluxer scan covered **38 channels**, **1,502 messa
 
 The **23:02 local** read-only Fluxer scan covered **38 channels**, **1,508 messages**, and **14 repository links**. Flo Kyty was the only PS5 runtime linked in this pass. Its merged PSVI PR #399 adds the first reason each GPU-dependent operation was refused. The Linux native diagnostics build passed **172** CPU tests with two ignored. AnyKyty PR #711 for the shader validator remained open. [PSVI refusal diagnostics](https://git.disroot.org/flo/kyty/pulls/399) · [AnyKyty validator PR](https://github.com/simnJS/AnyPS5/pull/711)
 
+The **23:17 local** read-only Fluxer scan covered **38 channels**, **1,515 messages**, and **15 repository links**. It referenced the Xbox forks VIctory-xmem and Valhalla-xmem. Valhalla-xmem's newest change documents picture faults, and the repository listed 68 stars and 11 forks. The GitHub, Reddit and X checks yielded no new verified PS5 result on the RX 6800. Flo merged the first-sight wait fix, and AnyKyty's DMA-BUF and shader validator PRs remained open. [Valhalla-xmem revision](https://github.com/Skrills68/Valhalla-xmem/commit/5e62dc6307911ed441fba9808c620d3d282d656a) · [PSVI merge](https://git.disroot.org/flo/kyty/pulls/395) · [AnyKyty DMA-BUF PR](https://github.com/simnJS/AnyPS5/pull/644) · [AnyKyty validator PR](https://github.com/simnJS/AnyPS5/pull/711)
+
 ## PS5 and Xbox storage comparison
 
 The 201.64 GiB PS5 package and Xbox working directory reside on the same Btrfs volume with `compress=zstd:8`. Btrfs applies compression to extents. `compsize` measured a physical-to-uncompressed extent ratio of about 100.0% for the PS5 package and 99.8% for the Xbox directory.
