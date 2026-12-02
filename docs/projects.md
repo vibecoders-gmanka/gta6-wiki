@@ -317,6 +317,8 @@ The next read-only Fluxer scan covered **38 channels**, **1,542 messages**, and 
 
 The **22:33 local** read-only Fluxer scan covered **38 channels**, **1,502 messages**, and **19 repository links**. Molier's `bringup` branch still pointed to `b4957bc7` with three stars, one fork, 129 listed contributors including inherited history, and one open pull request out of two. PR #4 changes descriptor-pool growth, table-mark uploads and catch-up replays. I checked the proposed change list. The Reddit and X searches yielded community performance reports for the BC-250 and no new RX 6800 result. [Molier branch](https://github.com/Molier/KytyPS5/tree/b4957bc741631dcad798236482f14530444d0088) · [Renderer PR](https://github.com/Molier/KytyPS5/pull/4) · [BC-250 report and replies](https://www.reddit.com/r/BC250Gaming/comments/1y9ihfl/gta_vi_on_amd_bc250_with_bazzite_kytyps5_beta_11/)
 
+The **23:02 local** read-only Fluxer scan covered **38 channels**, **1,508 messages**, and **14 repository links**. Flo Kyty was the only PS5 runtime linked in this pass. Its merged PSVI PR #399 adds the first reason each GPU-dependent operation was refused. The Linux native diagnostics build passed **172** CPU tests with two ignored. AnyKyty PR #711 for the shader validator remained open. [PSVI refusal diagnostics](https://git.disroot.org/flo/kyty/pulls/399) · [AnyKyty validator PR](https://github.com/simnJS/AnyPS5/pull/711)
+
 ## PS5 and Xbox storage comparison
 
 The 201.64 GiB PS5 package and Xbox working directory reside on the same Btrfs volume with `compress=zstd:8`. Btrfs applies compression to extents. `compsize` measured a physical-to-uncompressed extent ratio of about 100.0% for the PS5 package and 99.8% for the Xbox directory.
