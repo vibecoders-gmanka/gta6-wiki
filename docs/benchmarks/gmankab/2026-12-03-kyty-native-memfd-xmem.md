@@ -1,0 +1,32 @@
+# December 3, 2026 · Kyty Linux native DMA-BUF
+
+**Run by** [@gmankab](https://github.com/gmankab) on Fedora Linux 45 with a Radeon RX 6800, Xeon E5-2670 v3, 48 GiB of DDR4, and kernel 7.3.3.
+
+## Vulkan fixture
+
+The Linux native build at `c30554d4` ran the same guest buffer fixture with and without memfd imports. The published `a6ea278d` has an identical source tree and records the test in the commit message. Both fixture arms used Toolbox RADV **26.2.7** with Khronos validation active. Both passed the CPU-to-GPU and GPU-to-guest checks, including a CPU write after a guest remap. The control reported VRAM backing. The memfd arm logged two successful DMA-BUF imports and reported DMA-BUF backing. The validation and host kernel checks were clear. [Kyty pull request](https://git.disroot.org/flo/kyty/pulls/406) · [Tested source tree](https://git.disroot.org/gmanka/kyty/commit/a6ea278df5ecdc5bf136689f8f1656d9fd755d51)
+
+## Title setup
+
+The PS5 build runs through Kyty's Vulkan renderer on host RADV **26.2.6**. It registers two 1920 × 1080 guest output buffers. The compositor runs in a separate 1280 × 720 Weston session. The comparison uses the same executable and read-only package view for both settings. Each arm starts with a separate reflink copy of the same checksummed Prologue save, shader store, RADV cache, and runtime settings. The control sets `KYTY_ZERO_COPY=0` and `KYTY_ZERO_COPY_MEMFD=0`. The candidate sets both to `1`. Both leave `KYTY_VK_GUEST_BACKING=0`.
+
+The offline restamp retranslated **7,311** cached modules, kept **5,668**, and rejected **1,643** whose SPIR-V differed. Precompilation translated all **1,643** and reported **5,823 of 7,036** pipelines ready before the preparation timeout. Both arms use the same retained checkpoint. The first emulator launch loaded **7,311 modules** and **7,036 known pipelines**, with Vulkan pipeline creation continuing in the background. These counts describe startup cache state.
+
+## Prologue bunkroom
+
+The camera stayed fixed after the movement tutorial appeared. The measurement counts distinct, completed guest presentations on the main video output for 24 seconds. Captures at roughly seven-second intervals confirm the same window view and movement prompt throughout. I calibrated the image check from this build's captures because it rendered the character differently from the older reference. The same calibrated check applies to both arms. The spacing statistic uses host observation times.
+
+| Xmem | Completed presentations | Presentations per second | P95 spacing |
+| --- | ---: | ---: | ---: |
+| Off | 22 | **0.92** | 1,133 ms |
+| Requested, VRAM fallback | 19 | **0.79** | 1,333 ms |
+
+The control accepted Continue at about **86.5 s**. It reported **108** completed presentations in a 30-second stretch of the parking-lot cinematic, or **3.60 per second**. The lighting and character animation were visibly incomplete. That interval recorded **11,859** buffer readbacks and zero new pipelines. The control reached its **1,020 s** time limit. The kernel and storage guards stayed clear, and the read-only package view detached.
+
+The requested-on arm accepted Continue at about **155 s** after I restarted its screenshot observer. The observer had read a PNG while Weston was still writing it. The same input prompt and camera were confirmed later in this arm. The runtime logged **4,755** VRAM fallback events and **zero** DMA-BUF admissions. The scene observer stopped the run after the sample. The GPU and storage guards stayed clear, and the package view detached. The two rows measure the two VRAM runs. Open-world FPS and the effect of successful DMA-BUF import remain unmeasured.
+
+Kyty's normal window setup selected the external-memory fd and DMA-BUF extensions only for Vulkan guest backing. The memfd importer uses ordinary backing and requires both extensions. The compute fixture enabled those extensions directly, which explains why it passed before the title exposed the missing setup. [Kyty pull request](https://git.disroot.org/flo/kyty/pulls/406)
+
+## Controller ABI check
+
+REA matched two calls in the local title to `scePadReadState`. One caller runs its input callback only after the read succeeds and the returned controller is marked connected. A compilation check against AnyKyty's public `PadData` declaration confirmed that `connected` is at byte offset `0x4c`. Future player-control samples can check for a successful, connected read before using image changes to verify movement. [Public pad struct](https://github.com/simnJS/AnyPS5/blob/31dfb8e962f9cdfc00e31a788f43ec932f128671/core/libs/SceTypes.hpp#L1178-L1210)
