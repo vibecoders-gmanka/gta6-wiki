@@ -263,6 +263,19 @@ Several GTA VI search hits consisted of README and metadata trees. The Rust proj
 
 - AnyKyty PR #638 proposes caching eligible whole graphics pipelines as individual Vulkan binaries. It excludes AMD mesh pipelines with fragment stages when the renderer uses the shader-info padding path. The RX 6800 passed the synthetic graphics binary capture and restore with Khronos validation active. The Linux native title run saved 381 graphics binaries before a descriptor-pool failure at the first 3D transition. PR #675 proposes reusing a completed fitting pool before allocating a new one. [Graphics pipeline binary PR](https://github.com/simnJS/AnyPS5/pull/638) · [Descriptor pool issue](https://github.com/simnJS/AnyPS5/issues/340) · [Pool-reuse PR](https://github.com/simnJS/AnyPS5/pull/675)
 
+### December 2 evening source check
+
+The read-only Fluxer sweep covered **37 visible channels**, **1,614 messages**, and **15 repository links**. These four public Xbox projects were accessible when checked. Contributor counts reflect GitHub's listed contributors, including inherited history.
+
+| Repository | Scope | Stars | Forks | Contributors | Open / total PRs |
+|---|---|---:|---:|---:|---:|
+| [VIctory Memory Stack](https://github.com/skornuta/victory-memory-stack) | Opt-in memory patches and a porting guide for VIctory forks | 61 | 9 | 1 | 0 / 0 |
+| [victory-amd-16gb-play](https://github.com/computermakemegta6/victory-amd-16gb-play) | Series S memory presets and FSR setup for AMD Radeon PCs | 7 | 1 | 2 | 0 / 0 |
+| [victory-amd launcher](https://github.com/feinjaneq/victory-amd) | Two VIctory launch profiles tuned for the RX 6600 | 17 | 6 | 1 | 1 / 1 |
+| [VIctory BigCheese](https://github.com/computermakemegta6/VIctory-BigCheese/tree/amd) | Cool Fox derivative with memory presets and FSR frame generation | 34 | 2 | 2 | 0 / 0 |
+
+This sweep verified repository availability, scope, and counts. The runtime results on this machine remain in the benchmark sections.
+
 ## PS5 and Xbox storage comparison
 
 The 201.64 GiB PS5 package and Xbox working directory reside on the same Btrfs volume with `compress=zstd:8`. Btrfs applies compression to extents. `compsize` measured a physical-to-uncompressed extent ratio of about 100.0% for the PS5 package and 99.8% for the Xbox directory.
