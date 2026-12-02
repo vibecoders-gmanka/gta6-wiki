@@ -28,6 +28,7 @@ Run by [@ergolyam](https://github.com/ergolyam) on the machine below. Each repor
 - [November 29, 2026 · SCC on the exit from a waterfall loop](2026-11-29-victory-waterfall-loop-scc.md)
 - [December 1, 2026 · VIctory-xmem on RX 6600](2026-12-01-victory-xmem-on-rx-6600.md)
 - [December 1, 2026 · PRBC RDNA2-proton-cherrypick on RX 6600](2026-12-01-prbc-rdna2-proton-cherrypick.md)
+- [December 2, 2026 · xmem and PRBC at 640p on Series S](2026-12-02-xmem-and-prbc-series-s-640p.md)
 
 ## Evidence index
 
