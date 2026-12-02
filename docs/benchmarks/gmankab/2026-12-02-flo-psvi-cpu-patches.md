@@ -154,3 +154,11 @@ In a separate probe, a kernel read into a write-protected DMA-BUF guest mapping 
 ### Build with GPU-dependent refusal diagnostics
 
 I built PSVI `272bfdf9` plus the first-sight wait fix as local revision `e31b52b8`. The Linux native plugin loaded at interface v6 with eager symbol binding and glibc optional static TLS set to zero. **172** CPU tests passed, including the decision snapshots and the new GPU-dependent refusal fixture. Two tests were ignored. The diagnostic distinguishes missing checks, refused writers and placement failures. Its live counts and open-world frame rate remain unmeasured. [Diagnostics change](https://git.disroot.org/flo/kyty/pulls/399) · [First-sight wait fix](https://git.disroot.org/flo/kyty/pulls/395)
+
+### Retry context for world producer shaders
+
+Kyty's world-rendering tracker reports `no_segment_run` as a major source of refused producers. I verified one path to it in PSVI. The planner evaluated whether to keep the retry context before an in-segment walk could supply the segment's first valid check list. PR #402 makes that decision after the in-segment walk. The regression fixture preserves the original resolve context once that walk supplies a check. The Linux native PSVI suite passed **173** CPU tests with two ignored, including the decision snapshots. The number of additional operations rendered in a live run remains unmeasured. [World-rendering tracker](https://git.disroot.org/flo/kyty/issues/400) · [Retry-context fix](https://git.disroot.org/flo/kyty/pulls/402)
+
+### File reads into Linux DMA-BUF guest memory
+
+I compiled the existing Kyty file-read wrapper with a test observer and read a three-byte file into a real `/dev/udmabuf` mapping. The base delivered all three bytes and produced zero streamed-write events. PR #403 reported one event for just those three bytes. The separate alias saw the data in both arms. EOF, an empty `EFAULT`, the default Linux backing, and non-drive mode produced zero events. The Linux native emulator build and the existing file-read CTest passed. Direct CPU store tracking and the shared Vulkan allocation handoff remain separate work. [File-read notification fix](https://git.disroot.org/flo/kyty/pulls/403)
