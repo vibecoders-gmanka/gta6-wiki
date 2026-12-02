@@ -276,6 +276,9 @@ The read-only Fluxer sweep covered **37 visible channels**, **1,614 messages**, 
 
 This sweep verified repository availability, scope, and counts. The runtime results on this machine remain in the benchmark sections.
 
+- Flo's PSVI reached `87ad7448`, with the Kyty submodule still pinned at `9a9c8ddc`. The changes since `c55eb69e` are the workspace Clippy cleanup. I built `c55eb69e` with the pinned Kyty plus the Linux PIC allocator fix. REA verified late loading of the interface v6 plugin, and both bindings tests passed against the linked ABI 1.8 translator. [PSVI revision](https://git.disroot.org/flo/kyty/commit/87ad7448481239a4183543506a9cd5a59d4e578f) · [Pinned Kyty revision](https://git.disroot.org/flo/kyty/commit/9a9c8ddc234546f71d8ac9def6e61487860d813b)
+- AnyPS5 PR #691 reports the Vulkan result, requested descriptor counts and retained pool counts when a transient pool cannot be created. The current `arch/30fps` base and the patch each passed eight RX 6800 fixtures with Khronos validation active. The same logging change captured the failure in the Linux native title run. [Diagnostic PR](https://github.com/simnJS/AnyPS5/pull/691) · [RX 6800 run](benchmarks/gmankab/2026-12-01-anykyty-radv-xmem.md#descriptor-pool-allocation-reproduced)
+
 ## PS5 and Xbox storage comparison
 
 The 201.64 GiB PS5 package and Xbox working directory reside on the same Btrfs volume with `compress=zstd:8`. Btrfs applies compression to extents. `compsize` measured a physical-to-uncompressed extent ratio of about 100.0% for the PS5 package and 99.8% for the Xbox directory.
