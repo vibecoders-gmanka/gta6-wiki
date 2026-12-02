@@ -73,3 +73,14 @@ The first filtered attempt could only translate the pixel variant. REA verified 
 The pixel variant reduced reads from GPU-written ranges from **16 to 8** per frame. Its walk and module both stayed the same when the tool replayed late values in the **three** frames where those values had changed for the original shader. The compute variant reduced those reads from **118 to 115**. In the first frame the analyzer could identify producers for **eight** of the original compute reads. Four came from an earlier compute dispatch and four from command-processor copies. The captured end values did not change for those compute reads, so the analyzer emitted no compute entry in the live variant table. The offline replay made no gameplay FPS measurement.
 
 I repeated the analysis on the PR branch based on PSVI `f5dadbf4`. All **five** replay reports matched the pinned build byte for byte, **91** library tests passed, and the renderer's decision snapshots matched. [Analyzer pull request](https://git.disroot.org/flo/kyty/pulls/392)
+
+### RX 6800 offline renderer checks
+
+I built stock PSVI `f5dadbf4` with the same Kyty executable and tested the verified four-frame trace with Khronos Vulkan validation on. Each row used synchronous compilation, validate mode, two recording threads, and up to three pending submissions. The replay uses captured pages for missing trace data. The table shows the final pass of each run.
+
+| Shader store | PSVI `c55eb69e` | PSVI `f5dadbf4` |
+| --- | ---: | ---: |
+| 1,242-module archive | 58 / 58 lowered | 58 / 58 lowered |
+| 3,331-module warm store | 1 / 58 lowered | 1 / 58 lowered |
+
+Both revisions reported the same missing compute module before 56 dependent operations were refused with the warm store. Loading the pixel variant table on `f5dadbf4` left that result unchanged. Each replay exited normally with zero Vulkan validation errors and zero host GPU faults. REA also verified that the Linux native plugin loaded with eager binding and exported interface version 6. [Latest tested renderer](https://git.disroot.org/flo/kyty/commit/f5dadbf4dd20016507b7859a3403ebbe41ea19c0)
