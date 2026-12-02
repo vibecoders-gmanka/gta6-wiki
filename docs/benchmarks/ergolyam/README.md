@@ -29,6 +29,7 @@ Run by [@ergolyam](https://github.com/ergolyam) on the machine below. Each repor
 - [December 1, 2026 · VIctory-xmem on RX 6600](2026-12-01-victory-xmem-on-rx-6600.md)
 - [December 1, 2026 · PRBC RDNA2-proton-cherrypick on RX 6600](2026-12-01-prbc-rdna2-proton-cherrypick.md)
 - [December 2, 2026 · xmem and PRBC at 640p on Series S](2026-12-02-xmem-and-prbc-series-s-640p.md)
+- [December 2, 2026 · xmem Flatpak pipeline cache on RX 6600](2026-12-02-xmem-flatpak-pipeline-cache.md)
 
 ## Evidence index
 
