@@ -508,3 +508,14 @@ The wait columns use the first unfinished-frame profile about **28 s** after eac
 With DMA-BUF on, the last report counted **9,796 imports covering 3,300.0 MiB**, zero refusals, and zero shader accesses counted through the imported-page fallback. With it off, the report counted zero imports and **14,459** refusals. In the disabled run's final **192.25 s** unfinished frame, Execute accumulated **149.72 s** of compiler waits. The longest stalls included compute variants needing more image bindings than the prepared variants and a prepared module that still needed a driver pipeline.
 
 Both final captures showed the black transition with the shader overlay. Both package views detached, the host logged no GPU fault or USB reset, and the Btrfs error counters stayed at zero. Open-world FPS and the effect of DMA-BUF on gameplay remain unmeasured. [DMA-BUF PR](https://github.com/simnJS/AnyPS5/pull/644) · [Memory-report callback workaround](https://github.com/simnJS/AnyPS5/pull/645)
+
+### Reusing the pipeline cache saved at the transition
+
+I repeated the DMA-BUF-off launch with its saved emulator pipeline cache. The Linux native executable, RX 6800, stock RADV **26.2.6**, save, Mesa disk cache, **180 s** startup wait, and **540 s** title limit stayed the same. REA verified the loaded RADV library's build ID. The copied cache contained **510 additional compute pipeline binaries**. All 510 passed their file-key and payload checksum checks. The repeat restored **4,048 shader modules**, **2,831 pipeline handles**, and a **29.92 MB** Vulkan cache.
+
+| Emulator pipeline cache | Continue input since launch | Last completed flip | Compute stalls logged after last flip | Graphics stalls logged after last flip | Final unfinished frame | Execute compiler waits in that frame |
+|---|---:|---:|---:|---:|---:|---:|
+| Earlier seed | 217.54 s | #3,193 at 346.45 s | 35 (134.25 s) | 11 (16.78 s) | 192.25 s | 149.72 s |
+| Saved at the transition | 218.37 s | #3,633 at 341.28 s | 0 reported | 175 (187.41 s) | 198.28 s | 186.94 s |
+
+The stall log has a duration threshold and can include overlapping waits. At about **28 s** into the unfinished frame, the earlier run recorded **7.48 s** of command-processor readbacks and **19.36 s** of label waits. The saved-cache run recorded **1.43 s** of readbacks and **25.61 s** of label waits. All **175** logged graphics stalls in that repeat named a missing pipeline. Both launches reached the time limit with black output and the shader overlay. The kernel and Btrfs reported zero faults during the repeat, the seed checksums were unchanged, and its read-only package view detached. Open-world FPS remains unmeasured.
