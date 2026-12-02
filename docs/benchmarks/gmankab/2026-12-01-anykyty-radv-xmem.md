@@ -491,3 +491,20 @@ The DMA-BUF follow-up in PR #644 passed `kyty_shim_guest_host_dma_buf_sparse` on
 The failing callback tried to open the stream for `data.rpf`. A syscall trace showed that the file opened successfully and the first **8,191-byte** read returned `EIO`. The read-only package view reported a matching I/O error from its backing package, and the host logged sector read errors on the source SSD. Earlier USB resets and read timeouts had taken the disk offline and forced Btrfs read-only. The USB path and the SSD remain possible sources of the transport failure.
 
 After reconnecting through the same cable and port, the disk returned online. The same read and a second sample at **1 MiB** succeeded through a fresh read-only package view. A **75-second** control with the earlier seed, zero startup wait, DMA-BUF off and the memory-report callback disabled passed the previous assertion and advanced Continue. It reached the planned time limit. The package view detached and Btrfs recorded zero errors during the control. This verified startup recovery for that run.
+
+### DMA-BUF comparison after reconnecting the SSD
+
+I repeated both DMA-BUF settings on the Linux native runtime with PR #644 at `440a4d33`, the memory-report callback workaround, stock RADV **26.2.6**, and the RX 6800. Each launch restored **3,742 shader modules**, **2,564 pipeline handles**, and a **28.09 MB** Vulkan cache from a reflinked copy of the same seed. The startup wait was **180 s** and the run limit was **540 s**. The shared seed checksums matched after the runs.
+
+| DMA-BUF | Continue input since launch | Last completed flip | End of run | Command-processor readbacks | Command-processor label waits | Execute compiler waits |
+|---|---:|---:|---|---:|---:|---:|
+| On | 257.53 s | #4,997 at 444.35 s | Guest watchdog at 483 s | 11.90 s | 14.04 s | 2.24 s |
+| Off | 217.54 s | #3,193 at 346.45 s | Harness limit at 540 s | 7.48 s | 19.36 s | 22.48 s |
+
+The input watcher in the enabled run timed out early because its extended timeout was missing inside Toolbox. I restarted it and it matched Continue. The first disabled attempt lost its test controller and later hit a different startup assertion before any presentation. REA confirmed the assertion checked a zero resource field. The reason that field was zero remains unverified. I repeated the disabled run in a separate scope with both host guards and the corrected watcher.
+
+The wait columns use the first unfinished-frame profile about **28 s** after each run's last flip. The stages can overlap. The enabled sample recorded **439 draws and 4,536 dispatches**, and the disabled sample recorded **3,020 draws and 13,866 dispatches**. Over the corresponding **27 s** DRM samples, the graphics engine was active **2.25%** with imports enabled and **1.84%** with imports disabled. The two launch timelines and command workloads differed.
+
+With DMA-BUF on, the last report counted **9,796 imports covering 3,300.0 MiB**, zero refusals, and zero shader accesses counted through the imported-page fallback. With it off, the report counted zero imports and **14,459** refusals. In the disabled run's final **192.25 s** unfinished frame, Execute accumulated **149.72 s** of compiler waits. The longest stalls included compute variants needing more image bindings than the prepared variants and a prepared module that still needed a driver pipeline.
+
+Both final captures showed the black transition with the shader overlay. Both package views detached, the host logged no GPU fault or USB reset, and the Btrfs error counters stayed at zero. Open-world FPS and the effect of DMA-BUF on gameplay remain unmeasured. [DMA-BUF PR](https://github.com/simnJS/AnyPS5/pull/644) · [Memory-report callback workaround](https://github.com/simnJS/AnyPS5/pull/645)
