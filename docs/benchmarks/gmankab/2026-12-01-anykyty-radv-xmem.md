@@ -565,3 +565,11 @@ The cache-building run passed Continue at **217.08 s**. Its last completed flip 
 It exited with status **139** at **483 s**. REA decompiled the faulting guest callback at `0x8fd3a40` and confirmed that its first instruction writes to address zero, matching the earlier watchdog signature. The last window capture showed a black transition. Both host guards were clear, Btrfs recorded zero new errors, and the read-only package view detached.
 
 I copied the **199.94 MB** rebuilt shader store, the runtime and Mesa caches, and the original save into a checksum-verified seed for both DMA-BUF settings. The first warm launch loaded the new store and restored **1,592 modules** and **1,347 pipeline handles**. The cache-building run provides startup and transition measurements. Open-world performance remains unmeasured.
+
+### Warm DMA-BUF-off transition and ring recovery
+
+The first arm used DMA-BUF off. It passed Continue at **139.67 s**, completed its last flip **#4,272 at 295.56 s**, and stopped at **372 s** after the GPU guard observed an AMDGPU graphics-ring timeout. The kernel named the title's `kytyGpuRecord` thread and reported a successful ring reset. Niri kept the same process. The package view detached, and Btrfs reported zero errors before and after the run.
+
+The first unfinished-frame profile covered **28.04 s** with zero flips. It recorded **4.59 s** of command-processor readbacks, **22.09 s** of guest label waits, and **15.09 s** of execute-thread compiler waits. These timings can overlap. The last profile covered **74.11 s** without a completed frame. The final screenshots showed a black transition.
+
+The two PCIe request addresses in the kernel log fall inside the RX 6800's register BAR. The kernel logged those requests after it began dumping GPU state. The initiating cause of the ring timeout remains undetermined. The DMA-BUF-on arm from the matched seed is pending.
