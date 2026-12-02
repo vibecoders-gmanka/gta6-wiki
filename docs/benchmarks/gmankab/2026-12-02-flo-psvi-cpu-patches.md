@@ -89,7 +89,9 @@ The two `.recipes` files had identical checksums. The warm store already holds t
 
 ### First 3D flips on PSVI f5dadbf4
 
-The guarded Linux native run used the same warm seed, executable and validate-mode settings as the earlier live run, with xmem disabled and the variant table unset. It restored all **3,331** modules. After the last presentation report at **188.2 s**, the guest issued **225** more flips through the **275.1 s** report. The window counter stayed at **10,885**. The guards recorded no storage or GPU faults in that sample.
+The guarded Linux native run used the same warm seed, executable and validate-mode settings as the earlier live run, with xmem disabled and the variant table unset. It restored all **3,331** modules. After the last presentation report at **188.2 s**, the guest issued **1,148** more flips through the last report at **730.0 s**. The window counter stayed at **10,885**. PSVI lowered **297,618 of 2,979,360** released operations in that interval.
+
+The emulator exited with status **65** before its 900-second cap. The crash report mapped the fault to a write to address zero in the guest executable. I matched all 96 surrounding bytes against the local ELF and REA decoded the explicit zero-address store followed by an interrupt. The condition that reaches the store remains unresolved. Both host guards recorded zero hardware faults, the Btrfs error counters stayed at zero, and the read-only package view detached.
 
 The first eight traced 3D flips reported one skipped writer and seven refused writers. Three of the refused display draws trace back to a GPU-dependent dispatch with module `6767dfe4a33157f9`. Three more trace back to a GPU-dependent draw with modules `ef40cbda86f61b43` and `1a1a0c72ce9140ad`. REA matched those modules to guest shader hashes in the saved store. The display writer still uses the pixel and vertex modules in the previous test.
 
