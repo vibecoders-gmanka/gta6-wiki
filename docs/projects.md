@@ -254,6 +254,11 @@ Several GTA VI search hits consisted of README and metadata trees. The Rust proj
 - The supplementary GitHub search returned 35 `VIctory-xmem` results. `lobomfz/VIctory-xmem` was accessible at `f7f03601` with 904 stars, 29 listed contributors, and 41 open PRs. Its merged PR #60 updates the HUD plane for FSR output. [VIctory-xmem PR](https://github.com/lobomfz/VIctory-xmem/pull/60)
 - The original `ubiquitarianism/leonida` address resolved to `ProjectLeonida/mandy`. Its current head `2705632c` includes per-heap texture write tracking. `xcl-dev/xcl` reached `1c8b5514` with a shader read-only-data fix in its HLSL and Direct DXIL paths. These updates have source review coverage. [Mandy PR](https://github.com/ProjectLeonida/mandy/pull/2852) · [XCL PR](https://github.com/xcl-dev/xcl/pull/3607)
 
+### December 2 afternoon fork follow-up
+
+- The read-only Fluxer sweep covered 37 visible channels and found 12 repository links in 1,851 messages. GitHub global search surfaced 54 distinct repositories across three PS5 queries. `PaN1C27/KytyPS5` reached `1cd7c6cb` with SRT scalar-read pruning and descriptor checks. The later X sweep found nine posts. Recent Reddit replies report mixed stability with the BC-250 builds, including a GPU reset in one MastaG setup. These are community reports. [PaN1C27 revision](https://github.com/PaN1C27/KytyPS5/commit/1cd7c6cb32386859a071359cbf8c0f11d5c47022) · [Reddit discussion](https://www.reddit.com/r/BC250Gaming/comments/1y8hw02/question_for_gta_6bc250_owners/) · [X discussion](https://x.com/ItStillBoots/status/2127214690531226083)
+- Flo merged PSVI's shared import PR #338 and updated the Kyty submodule to `6ea4fe84`. AnyKyty PR #644 now has a verified DMA-BUF-only test on the RX 6800. [Kyty merge](https://git.disroot.org/flo/kyty/pulls/338) · [Submodule update](https://git.disroot.org/flo/kyty/pulls/359) · [AnyKyty PR](https://github.com/simnJS/AnyPS5/pull/644)
+
 ## PS5 and Xbox storage comparison
 
 The 201.64 GiB PS5 package and Xbox working directory reside on the same Btrfs volume with `compress=zstd:8`. Btrfs applies compression to extents. `compsize` measured a physical-to-uncompressed extent ratio of about 100.0% for the PS5 package and 99.8% for the Xbox directory.
