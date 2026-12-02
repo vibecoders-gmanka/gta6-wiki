@@ -279,6 +279,18 @@ This sweep verified repository availability, scope, and counts. The runtime resu
 - Flo's PSVI reached `87ad7448`, with the Kyty submodule still pinned at `9a9c8ddc`. The changes since `c55eb69e` are the workspace Clippy cleanup. I built `c55eb69e` with the pinned Kyty plus the Linux PIC allocator fix. REA verified late loading of the interface v6 plugin, and both bindings tests passed against the linked ABI 1.8 translator. [PSVI revision](https://git.disroot.org/flo/kyty/commit/87ad7448481239a4183543506a9cd5a59d4e578f) · [Pinned Kyty revision](https://git.disroot.org/flo/kyty/commit/9a9c8ddc234546f71d8ac9def6e61487860d813b)
 - AnyPS5 PR #691 reports the Vulkan result, requested descriptor counts and retained pool counts when a transient pool cannot be created. The current `arch/30fps` base and the patch each passed eight RX 6800 fixtures with Khronos validation active. The same logging change captured the failure in the Linux native title run. [Diagnostic PR](https://github.com/simnJS/AnyPS5/pull/691) · [RX 6800 run](benchmarks/gmankab/2026-12-01-anykyty-radv-xmem.md#descriptor-pool-allocation-reproduced)
 
+### December 2 late source check
+
+The read-only Fluxer sweep covered **37 channels**, **1,592 messages**, and **18 repository links**. GitHub's contributor counts include inherited history.
+
+| Repository | Source observed | Stars | Forks | Contributors | Open / total PRs |
+|---|---|---:|---:|---:|---:|
+| [jaxe](https://github.com/eikkapine/jaxe) | The former `eikkapine/victory-amd` URL redirects here. `a60ac138` describes an Xbox Series compatibility layer. | 939 | 144 | 1 | 4 / 38 |
+| [VIctory Linux Proton/Wine](https://github.com/kroeeee-eeee/VIctory-Linux-Proton-Wine-7900XT-XTX) | `c6a8b588` fixes launcher arguments for paths containing spaces. | 10 | 3 | 111 | 2 / 6 |
+| [Coolaid003/AnyPS5](https://github.com/Coolaid003/AnyPS5) | `cf0a4fbd` follows `950b6974`, a change to `libkernel` exception delivery. | 0 | 0 | 424 | 1 / 1 |
+
+GitHub returned HTTP 451 for ScarlettPort and HTTP 404 for the ZazaJr24 Kyty fork. [ScarlettPort notice](https://github.com/github/dmca/blob/master/2026/12/2026-12-01-take-two-9.md)
+
 ## PS5 and Xbox storage comparison
 
 The 201.64 GiB PS5 package and Xbox working directory reside on the same Btrfs volume with `compress=zstd:8`. Btrfs applies compression to extents. `compsize` measured a physical-to-uncompressed extent ratio of about 100.0% for the PS5 package and 99.8% for the Xbox directory.
