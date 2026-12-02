@@ -6,7 +6,7 @@
 
 I built PSVI `dc557e09` with the same Kyty ABI 1.8 translator bundle used for the previous comparison. The shared library loaded and reported PSVI interface v6. The loop-probe shader passed SPIR-V validation and the instrumentation test passed. The validator feedback test passed on llvmpipe with Khronos validation enabled, with zero VUID diagnostics. [PSVI revision](https://git.disroot.org/flo/kyty/commit/dc557e09579a97751921b0e06efd0758b5419fb8) · [RADV loop-abort change](https://git.disroot.org/flo/kyty/pulls/424)
 
-Command scanning the same four retained frames through the old `56b6d323` and new `dc557e09` once per pass gave matching per-frame counts and digests, covering **6,284 operations**. Both executables completed three passes. This check covers the CPU command scanner. The llvmpipe run exercises validator feedback on a synthetic fixture.
+The first-pass reports for the same four retained frames matched between `56b6d323` and `dc557e09` in counts and digests, covering **6,284 operations**. Both executables completed three passes. This check covers the CPU command scanner. The llvmpipe run exercises validator feedback on a synthetic fixture.
 
 ## Rendered images in the earlier hardware runs
 
