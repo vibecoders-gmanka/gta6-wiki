@@ -162,3 +162,9 @@ Kyty's world-rendering tracker reports `no_segment_run` as a major source of ref
 ### File reads into Linux DMA-BUF guest memory
 
 I compiled the existing Kyty file-read wrapper with a test observer and read a three-byte file into a real `/dev/udmabuf` mapping. The base delivered all three bytes and produced zero streamed-write events. PR #403 reported one event for just those three bytes. The separate alias saw the data in both arms. EOF, an empty `EFAULT`, the default Linux backing, and non-drive mode produced zero events. The Linux native emulator build and the existing file-read CTest passed. Direct CPU store tracking and the shared Vulkan allocation handoff remain separate work. [File-read notification fix](https://git.disroot.org/flo/kyty/pulls/403)
+
+### Memfd guest view with a separate DMA-BUF export
+
+I tested the layout used by AnyKyty's DMA-BUF importer with a two-page scratch memfd on Fedora Linux 45, kernel `7.3.3`. The guest view stayed mapped from the memfd while a separate view mapped the DMA-BUF export. The existing asynchronous userfaultfd and `PAGEMAP_SCAN` workflow reported exactly one **4 KiB** page for a same-value guest store, then reported no pages on the next collect. Stores through either view were visible in the other view. A store through the export left the guest write tracker clean.
+
+Punching a hole in the scratch memfd then made the guest view read zero, while the old DMA-BUF still read the retired page's last value, **73**. A renderer using this layout needs to tie imports to backing lifetime and retire them when physical backing changes. This fixture exercised CPU mappings and submitted no Vulkan work. [AnyKyty memfd export](https://github.com/simnJS/AnyPS5/pull/644)
