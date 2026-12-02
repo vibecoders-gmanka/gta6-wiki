@@ -573,3 +573,13 @@ The first arm used DMA-BUF off. It passed Continue at **139.67 s**, completed it
 The first unfinished-frame profile covered **28.04 s** with zero flips. It recorded **4.59 s** of command-processor readbacks, **22.09 s** of guest label waits, and **15.09 s** of execute-thread compiler waits. These timings can overlap. The last profile covered **74.11 s** without a completed frame. The final screenshots showed a black transition.
 
 The two PCIe request addresses in the kernel log fall inside the RX 6800's register BAR. The kernel logged those requests after it began dumping GPU state. The initiating cause of the ring timeout remains undetermined. The DMA-BUF-on arm from the matched seed is pending.
+
+### Offline validation of the last three costly compute modules
+
+I extracted three compute modules from the warm run's appended shader-store records and matched their guest shader and module IDs to the pipeline log. The runtime logged successful pipeline creations of **6.53 s**, **8.41 s** and **8.70 s**. The modules contained **434,011 to 464,490 SPIR-V words** and **88 to 94 structured loops** each. These are compilation timings. The journal leaves the precise GPU work that initiated the ring timeout unresolved.
+
+All three modules passed offline SPIR-V validation with the uniform buffer standard layout feature enabled. AnyKyty already requires the feature to create the Vulkan device. I reproduced the optional debug validator's false rejection using both the three saved modules and a synthetic 32-bit uniform array. The validator change `463c11f7ea` accepted all four and still rejected an invalid two-byte array stride. The test invoked the production C++ validator with the same SPIRV-Tools library on both sides. In the paired software Vulkan test, the patched validator let lavapipe **26.2.7** create the synthetic module. Both test logs showed Khronos validation **1.4.350** active and zero VUIDs. [AnyKyty pull request](https://github.com/simnJS/AnyPS5/pull/711)
+
+On the **454,344-word** module, the full `spirv-opt -O` pipeline took **8.06 s** and produced an invalid narrow integer constant. Four individual passes left the module size unchanged. I kept the original shader modules in the run's cache.
+
+For the earlier DMA-BUF-on cache-building run, I matched a **112-byte** slice around the logged return address against the local ELF. REA decoded an indirect call at `0x887c558` whose next instruction is the return address `0x887c55a`. The slice loads a callback pointer from the title's memory. The fault stack identifies which callee ran in that instance. The preceding condition that initiated the watchdog path still needs investigation.
