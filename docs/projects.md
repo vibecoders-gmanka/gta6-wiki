@@ -276,6 +276,16 @@ The read-only Fluxer sweep covered **37 visible channels**, **1,614 messages**, 
 
 This sweep verified repository availability, scope, and counts. The runtime results on this machine remain in the benchmark sections.
 
+### December 2 late source check
+
+- Flo's PSVI branch reached `f5dadbf4`. It removes synchronous waits from heap and texture uploads, pipelines work that has no prediction to check, and narrows a replayed validation abort to the operation that failed. Its Kyty submodule remains at `9a9c8ddc`. [Async uploads](https://git.disroot.org/flo/kyty/pulls/386) · [Pipelined validation](https://git.disroot.org/flo/kyty/pulls/387) · [Abort handling](https://git.disroot.org/flo/kyty/pulls/390)
+- The read-only Fluxer sweep covered **38 visible channels** and recorded **21 repository links**. The linked `simnJS/KytyPS5-GTA` still pointed to `73ea67a1`, the GTA V branch already listed above. It had 16 stars, 118 listed contributors including inherited history, and zero pull requests. The Reddit and X searches turned up no additional verified PS5 source branch in this pass. [KytyPS5-GTA head](https://github.com/simnJS/KytyPS5-GTA/commit/73ea67a15bc9e58b1dc2f36537ffe6a6b6e6eb59)
+
+| Repository | Scope | Stars | Contributors | Open / total PRs |
+|---|---|---:|---:|---:|
+| [rodrion-vi](https://github.com/Paradoxo321/rodrion-vi/tree/6db6c08ba10bb52e89e3070a1afc4f430e9ac64a) | Xbox VIctory derivative targeting AMD RDNA 2 with a tiled physical-page pool and an RX 6600 profile | 32 | 1 | 0 / 0 |
+| [VIctory-Fast](https://github.com/maren-halv/VIctory-Fast/tree/da834fefeee958a097d999a6bc438652c0d19d27) | Xbox VIctory derivative with bindless target mirroring and reuse of pool gaps under VRAM pressure | 63 | 1 | 1 / 1 |
+
 - Flo's PSVI reached `87ad7448`, with the Kyty submodule still pinned at `9a9c8ddc`. The changes since `c55eb69e` are the workspace Clippy cleanup. I built `c55eb69e` with the pinned Kyty plus the Linux PIC allocator fix. REA verified late loading of the interface v6 plugin, and both bindings tests passed against the linked ABI 1.8 translator. [PSVI revision](https://git.disroot.org/flo/kyty/commit/87ad7448481239a4183543506a9cd5a59d4e578f) · [Pinned Kyty revision](https://git.disroot.org/flo/kyty/commit/9a9c8ddc234546f71d8ac9def6e61487860d813b)
 - AnyPS5 PR #691 reports the Vulkan result, requested descriptor counts and retained pool counts when a transient pool cannot be created. The current `arch/30fps` base and the patch each passed eight RX 6800 fixtures with Khronos validation active. The same logging change captured the failure in the Linux native title run. [Diagnostic PR](https://github.com/simnJS/AnyPS5/pull/691) · [RX 6800 run](benchmarks/gmankab/2026-12-01-anykyty-radv-xmem.md#descriptor-pool-allocation-reproduced)
 
