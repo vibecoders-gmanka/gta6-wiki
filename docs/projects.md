@@ -329,6 +329,12 @@ The **23:59 local** read-only Fluxer sweep covered **38 channels**, **1,545 mess
 
 Flo's PSVI branch advanced to `b3672de6` after merging the DMA-BUF coherence benchmark and the BDA wait changes. Kyty's Linux native memfd import is open in PR #406. Its RX 6800 Vulkan fixture checked CPU writes before and after a guest remap and checked GPU writes through the same guest range. Open-world FPS is still pending. [PSVI revision](https://git.disroot.org/flo/kyty/commit/b3672de623601d4206f3e751083b7f1987ff78c5) · [Coherence benchmark](https://git.disroot.org/flo/kyty/pulls/401) · [BDA wait changes](https://git.disroot.org/flo/kyty/pulls/402) · [Kyty DMA-BUF PR](https://git.disroot.org/flo/kyty/pulls/406)
 
+### December 3 source check
+
+The **00:27 local** read-only Fluxer pass covered **38 channels**, **1,350 messages**, and **12 repository links**. It yielded no additional PS5 runtime source. The linked `ruff-lab` Xbox fork tunes memory and streaming for an RX 6600 XT on Windows and had nine stars, two forks, 52 listed contributors including inherited history, and zero PRs. VIctoryUnified also targets Xbox on Windows. It had 502 stars, 61 forks, one listed contributor, and one open PR. [ruff-lab source](https://github.com/LoverCatys/ruff-lab/tree/92c5eb20aff1ecd309f0a4e3b9572ce47a0dbdae) · [VIctoryUnified source](https://github.com/Keel62155/VIctoryUnified/tree/bfeb4aa9119c8a89c6fd68bf9de322191056c830)
+
+Flo merged the Linux guest-backing file-read diagnostics on `main` and added an image-heap VRAM budget on `psvi`. PR #407 proposes moving dirty-page scans off the PSVI render thread. Its author measured render-thread collection time falling from **8.2 ms to 0.25 ms** in a 512 MiB Linux fixture. The posted validation covers a synthetic Linux workload. The merged AnyKyty branch still pointed to `31dfb8e9`. [File-read diagnostics](https://git.disroot.org/flo/kyty/pulls/403) · [VRAM budget](https://git.disroot.org/flo/kyty/pulls/405) · [Dirty-page scan proposal](https://git.disroot.org/flo/kyty/pulls/407) · [AnyKyty head](https://github.com/simnJS/AnyPS5/commit/31dfb8e962f9cdfc00e31a788f43ec932f128671)
+
 ## PS5 and Xbox storage comparison
 
 The 201.64 GiB PS5 package and Xbox working directory reside on the same Btrfs volume with `compress=zstd:8`. Btrfs applies compression to extents. `compsize` measured a physical-to-uncompressed extent ratio of about 100.0% for the PS5 package and 99.8% for the Xbox directory.
