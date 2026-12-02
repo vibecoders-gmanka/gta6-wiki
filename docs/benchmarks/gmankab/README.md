@@ -17,6 +17,7 @@ Run by [@gmankab](https://github.com/gmankab) on the machine below. Each result 
 
 ## Reports
 
+- [December 3, 2026 · PSVI renderer checks and black-window accounting](2026-12-03-flo-psvi-renderer-counters.md)
 - [December 3, 2026 · Kyty Linux native DMA-BUF](2026-12-03-kyty-native-memfd-xmem.md)
 - [PS5 KytyPS5 startup](ps5-kytyps5-startup.md)
 - [November 28, 2026 · Molier Kyty 3D startup](2026-11-28-molier-kyty-3d-startup.md)
