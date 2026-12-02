@@ -39,6 +39,19 @@ The first live import succeeded at about **655 s** from launch and covered a **1
 
 The emulator exited with status **65** after a guest memory read fault at about **986 s**. The host journal showed no AMDGPU reset or Vulkan device loss. Storage checks passed and the read-only package view detached. The guest fault's cause remains unresolved.
 
+## Matched new-game comparison
+
+Both arms ran the same patched Linux native executable on host RADV **26.2.6**. Each started from the same checksummed cache and a separate copy of the same profile with the imported story slot omitted. Both accepted the same Continue input and reached the movement tutorial. I matched the upper window and the on-screen movement prompt in the retained captures, then counted distinct main-output presentations for **24 s** after the second matching capture. The camera stayed fixed.
+
+| Xmem | Completed presentations | Presentations per second | P95 spacing |
+| --- | ---: | ---: | ---: |
+| Off | 20 | **0.83** | 1,201 ms |
+| On, DMA-BUF imports verified | 28 | **1.17** | 867 ms |
+
+The retained-capture comparison counts **40% more** presentations with DMA-BUF in this one sample per setting. The live observer's independently timed window counted 29 instead of 28 in the enabled arm. The table uses the retained-capture timing for both. The enabled arm logged **64** successful imports and zero fallback messages. Both title processes exited normally, the GPU and storage checks stayed clear, and both read-only package views detached.
+
+Nine complete two-second renderer reports inside each sample counted **2,831 → 271** buffer readbacks and **2.69 s → 0.56 s** in the readback handler. Summed GPU timeline wait time went from **0.21 s to 15.36 s**. The DMA-BUF arm recorded **15,153** waits for GPU reads before CPU writes, including **13,404** encounters with a still-open submission. These counters can cover overlapping work across threads. The measurement covers the fixed-camera Prologue tutorial. Controllable open-world FPS remains unmeasured. [Merged Kyty DMA-BUF change](https://git.disroot.org/flo/kyty/pulls/406)
+
 ## Controller ABI check
 
 REA matched two calls in the local title to `scePadReadState`. One caller runs its input callback only after the read succeeds and the returned controller is marked connected. A compilation check against AnyKyty's public `PadData` declaration confirmed that `connected` is at byte offset `0x4c`. Future player-control samples can check for a successful, connected read before using image changes to verify movement. [Public pad struct](https://github.com/simnJS/AnyPS5/blob/31dfb8e962f9cdfc00e31a788f43ec932f128671/core/libs/SceTypes.hpp#L1178-L1210)
