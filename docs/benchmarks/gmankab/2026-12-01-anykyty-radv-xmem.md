@@ -549,3 +549,13 @@ The patched run passed Continue. The last completed flip was **#4,126** and the 
 At **593 s**, the GPU guard ended the run after AMDGPU reported a graphics-ring timeout while the title's `kytyGpuRecord` thread was active. The kernel reported PCIe completion errors during the same incident and a successful graphics-ring reset. Niri stayed running. The package view detached, the seed matched its checksums, and Btrfs recorded zero new errors. Open-world performance and the initiating GPU fault remain unverified.
 
 I prepared a separate seed using the cache saved by the diagnostic run. It preserves the original save and host Mesa cache. Its **423** additional pipeline binaries passed filename-key and payload checks, including **34** saved compute entries that took over three seconds to build in the diagnostic run. Runtime reuse from this seed is pending.
+
+### Unified AnyKyty build and retirement fixture
+
+I built unified `AnyKyty` at `a79cd8d8` with the three DMA-BUF commits and the Linux memory-report callback workaround. The Toolbox build reproduced the missing bundled Vulkan header in `RunReport.cpp`. Applying the upstream include-scope patch produced **413** runtime libraries. REA confirmed that the relinked executable resolved `libc.prx`, `libkernel.prx` and `libSceAgcDriver.prx` from that runtime. [Unified source](https://github.com/simnJS/AnyPS5/commit/a79cd8d8d3079fc8eb6b5d0a660467d2bd543bc9) · [Linux build result](https://github.com/simnJS/AnyPS5/pull/673#issuecomment-7352561877)
+
+The DMA-BUF sparse-import, buffer-cache, tracker, descriptor-budget and three run-report fixtures passed. The two sparse-mirror tests emitted the known `VUID-VkBufferCreateInfo-size-06409`. The oversized descriptor-pool fixture timed out at **30.04 s** on both the upstream control and the DMA-BUF build. The mock never signalled a submitted retirement after the renderer changed to wait through timeouts.
+
+I made the fixture return one timeout and then signal the requested tick. On the RX 6800 with RADV **26.2.7** and Khronos validation **1.4.350**, the oversized-pool and budget fixtures both passed in **0.33 s**. The log showed reclamation of one pool after the submitted tick completed and contained zero VUIDs. The change is confined to the test. [Retirement fixture PR](https://github.com/simnJS/AnyPS5/pull/710)
+
+The first guarded title launch with the unified runtime enabled DMA-BUF on host RADV **26.2.6**. It restored zero modules and zero pipeline handles from the previous shader store because the build stamp changed. The launch is used to populate a store compatible with this runtime before comparing DMA-BUF on and off.
