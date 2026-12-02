@@ -109,3 +109,9 @@ I tested a fix on PSVI `f34c2c47` that preserves the configured wait budget with
 | 1,242-module archive | 58 / 58 in all three passes | 58 / 58 in all three passes |
 
 The stock warm run refused one dispatch with pending module facts and then refused 40 dependent operations in the final pass. All four runs exited normally with zero Khronos validation errors and zero host GPU faults. **248** library tests passed, including the new regression test and the decision snapshots. **Three** were ignored. The workspace check and test compilation passed. [Wait fix](https://git.disroot.org/flo/kyty/pulls/395) · [PSVI validation rewalk change](https://git.disroot.org/flo/kyty/pulls/394)
+
+### Live validation rewalks
+
+I ran PSVI `f34c2c47` with the wait fix and the same warm seed, executable and live validate-mode settings. The title restored **3,331** shader modules. Through **630.4 s**, PSVI counted **4,368** operations that rendered after rewalking their shader bindings. The guest issued **480** flips since the last window presentation report at **299.3 s**. The window counter stayed at **10,517**.
+
+REA matched a dispatch recurring in the refused display-writer chains to guest code hash `27eed256d4d993c7`, which also appeared in the earlier replay under a different compiled module ID. The two other dispatch roots matched shader hashes `d18adac417c5bda2` and `e8d5b1631ed917e6` in the four-frame capture.
