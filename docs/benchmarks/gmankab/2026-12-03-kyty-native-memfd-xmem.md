@@ -31,6 +31,14 @@ Kyty's normal window setup selected the external-memory fd and DMA-BUF extension
 
 I tested the fix through Kyty's normal Wayland window setup using a synthetic title ID and an empty shader store. The old build with memfd requested and both settings on the patched build completed on host RADV **26.2.6** with Khronos validation active and zero validation errors. Only the patched, enabled arm reported both required Vulkan device extensions enabled. Both buffer-transfer fixture arms also passed again under RADV **26.2.7**. The published commit has the same source tree as the tested binary. [Kyty device setup fix](https://git.disroot.org/gmanka/kyty/commit/a22a9e44d86708716f554787851474f050cef9a4)
 
+### Live imports after the device setup fix
+
+The first patched launch lost its benchmark supervisor before the 3D sequence. I stopped its title scope, checked the host journal and the SSD, and restarted with a separate transient supervisor scope. The retry reported a save-load error. I selected New Game in the private copy of the profile and used the remaining time to check the live import path. The original save and game package were kept read-only during the run.
+
+The first live import succeeded at about **655 s** from launch and covered a **174 MiB** buffer. The log recorded **64** successful memfd DMA-BUF imports in its initial sample, with zero fallback messages. The logging samples successful imports after the first 64. The nighttime opening cinematic completed **107** presentations over **30 s**, or **3.57 per second**, with visible rendering faults. This launch followed a different route into the cinematic, so the earlier VRAM runs provide context only. Open-world FPS remains unmeasured. [Kyty DMA-BUF PR](https://git.disroot.org/flo/kyty/pulls/406)
+
+The emulator exited with status **65** after a guest memory read fault at about **986 s**. The host journal showed no AMDGPU reset or Vulkan device loss. Storage checks passed and the read-only package view detached. The guest fault's cause remains unresolved.
+
 ## Controller ABI check
 
 REA matched two calls in the local title to `scePadReadState`. One caller runs its input callback only after the read succeeds and the returned controller is marked connected. A compilation check against AnyKyty's public `PadData` declaration confirmed that `connected` is at byte offset `0x4c`. Future player-control samples can check for a successful, connected read before using image changes to verify movement. [Public pad struct](https://github.com/simnJS/AnyPS5/blob/31dfb8e962f9cdfc00e31a788f43ec932f128671/core/libs/SceTypes.hpp#L1178-L1210)
