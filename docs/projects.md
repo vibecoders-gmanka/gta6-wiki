@@ -305,6 +305,16 @@ The read-only Fluxer sweep covered **37 channels**, **1,592 messages**, and **18
 
 GitHub returned HTTP 451 for ScarlettPort and HTTP 404 for the ZazaJr24 Kyty fork. [ScarlettPort notice](https://github.com/github/dmca/blob/master/2026/12/2026-12-01-take-two-9.md)
 
+The next read-only Fluxer scan covered **38 channels**, **1,542 messages**, and **15 repository links**. Two Xbox source updates cover costs also seen in the PS5 trials. These rows record source review.
+
+| Repository | Source observed | Stars | Forks | Contributors | Open / total PRs |
+|---|---|---:|---:|---:|---:|
+| [hle-d3d12-amd](https://github.com/LibsMQG/hle-d3d12-amd/commit/dd6fe18fd545db527dd66f98d3bd28f6bef449bd) | Prioritizes previously slow pipelines in offline warmup and applies a deadline before starting more work. | 16 | 4 | 1 | 0 / 2 |
+| [VIctory-LITE](https://github.com/vix0e0e/VIctory-LITE/commit/7b26ecbae1ada4f6015503439c1bba134f3b0213) | Adds an opt-in D3D12 upload heap in CPU-mapped card memory for write-combined buffers. Buffers retain the existing copy path when the heap is unavailable. | 441 | 64 | 2 | 3 / 4 |
+
+- A new Reddit report puts Beta 11 at about **30 rendered FPS** in the prologue on an AMD BC-250 with 1080p internal rendering and about **60 displayed FPS** with frame generation. I fetched its source at `b37cf543`. The documented native backend requires the BC-250 GPU, and its checked-in display shaders target `gfx1013`. The RX 6800 result remains unmeasured. [Community report](https://www.reddit.com/r/BC250Gaming/comments/1y9dg96/gta_vi_running_on_the_amd_bc250_cachyos_kytyps5/) · [Pinned backend requirements](https://github.com/dmorazasanchez/KytyPS5-Native-beta/blob/b37cf543ce864c95f323555c1123cf636c7cfcf1/README.md#what-you-need)
+- AnyPS5's unified `AnyKyty` branch reached `a79cd8d8`. It includes descriptor-pool allocation retries and a fix that preserves completed CPU writes on pages also written by the GPU. PR #644 now targets that branch. I closed the earlier diagnostic PR #691 after upstream began reporting the Vulkan result on the same failure path. [Pool recovery](https://github.com/simnJS/AnyPS5/commit/816c535af4db46248c81a5681926e89b12906a0b) · [CPU write ordering](https://github.com/simnJS/AnyPS5/commit/140fd6f3c2338c11eb5d3ebfa22681f2a530c53b) · [DMA-BUF PR](https://github.com/simnJS/AnyPS5/pull/644) · [Diagnostic PR](https://github.com/simnJS/AnyPS5/pull/691)
+
 ## PS5 and Xbox storage comparison
 
 The 201.64 GiB PS5 package and Xbox working directory reside on the same Btrfs volume with `compress=zstd:8`. Btrfs applies compression to extents. `compsize` measured a physical-to-uncompressed extent ratio of about 100.0% for the PS5 package and 99.8% for the Xbox directory.
