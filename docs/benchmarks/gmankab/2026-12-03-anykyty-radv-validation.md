@@ -95,3 +95,15 @@ At 8 MiB, the first export had a pending dependency in all 40 observations in ea
 The deferred import itself took **45.00 µs** at 64 KiB and **73.96 µs** at 8 MiB. Both arms read back and checked the two patterns on the GPU. Each passed **320 timed** and **320 synchronization-validated** trials without validation or kernel GPU errors. This supports trying delayed import for larger hot ranges on this driver. It increased handoff time for the small range. The kernel observation establishes a pending dependency on the second handle. The exact attachment path inside RADV and the kernel remains unverified. [Results posted to AnyKyty #715](https://github.com/simnJS/AnyPS5/issues/715#issuecomment-7368527096)
 
 A second sweep repeated the handoff test at seven sizes from 64 KiB through 8 MiB. Delaying import increased the 256 KiB median from **87.79 to 91.07 µs** and reduced the 512 KiB median from **181.57 to 114.62 µs**. The 1 MiB medians were **354.18 µs** with both imported up front and **188.83 µs** with delayed import. Each configuration passed **1,120 timed** and **1,120 synchronization-validated** trials. The two smaller intermediate points bracket the crossover under this workload and driver. [AnyKyty size sweep follow-up](https://github.com/simnJS/AnyPS5/issues/715#issuecomment-7368527096)
+
+### Single-buffer limit and title startup
+
+**Run by** [@gmankab](https://github.com/gmankab) on a Radeon RX 6800 16 GiB, Xeon E5-2670 v3 and Fedora Linux 45. On Toolbox RADV 26.2.7, `vulkaninfo` reported `maxBufferSize = 0xfffffffc` and a 128 TiB sparse address space. I tested a local AnyKyty patch that capped the sparse mirror and its headroom probe at the per-buffer limit. The existing window table admitted 255 slots of 16 MiB, or 4,080 MiB. [AnyKyty base revision](https://github.com/simnJS/AnyPS5/commit/db7808f91d0812fe559831b496c2ca3abd4e0821)
+
+| Check | Outcome |
+| --- | --- |
+| `kyty_shim_buffer_cache_pages` | Passed with Khronos validation 1.4.350 and zero VUIDs. |
+| `kyty_shim_guest_host_dma_buf_sparse` | The fixed-size 4 GiB fixture skipped. With the test range sized to the admitted mirror, all sparse import checks passed with validation and zero VUIDs. |
+| Linux native title startup, host RADV 26.2.6, DMA-BUF enabled | Exited 134 before the first frame. Startup requested one 5,434 MiB guest range spanning 340 windows, which the 255-slot mirror refused. The host GPU and storage guards remained clear. |
+
+The two validation checks used Toolbox RADV 26.2.7. The startup check used the local capped production runtime and the Linux executable produced by the unmodified base relinker with Intel instruction conversion. REA inspected its ELF dependencies, and the sandboxed dynamic loader resolved them before the trial. A split mirror needs to handle a guest range that spans several Vulkan buffers. This remains a local experiment. [Result posted to AnyKyty](https://github.com/simnJS/AnyPS5/issues/736#issuecomment-7369299433)
