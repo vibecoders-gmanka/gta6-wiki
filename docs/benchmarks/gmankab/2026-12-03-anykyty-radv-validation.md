@@ -158,6 +158,12 @@ The standalone split fixture, `kyty_shim_buffer_cache_pages` and `kyty_shim_uplo
 
 REA also examined a second direct-memory routine from the Linux native executable. The code passes a caller-supplied length to virtual reservation, direct allocation and mapping, with **64 KiB** alignment for reservation. The runtime trace supplies the length for any particular invocation.
 
+### Shader address lookup across split storage
+
+**Run by** [@gmankab](https://github.com/gmankab) on the RX 6800 with Fedora Linux 45 and Toolbox RADV 26.2.7. The GPU fixture used a **48 MiB** logical mirror backed by **32 MiB** and **16 MiB** sparse buffers. The emitted shader returned addresses for a span crossing two windows of the first buffer and for a dword in each backing buffer. An independent GPU copy read the expected bytes. The emitted shader returned a null pointer for a single range spanning both buffers and for an inactive access.
+
+The corrected fixture passes its SPIR-V through the validator before creating a Vulkan shader module. Five tests passed, including both sparse mirror fixtures, the BDA code-shape test and two shader-store checks. Khronos synchronization validation 1.4.350 reported zero VUIDs and synchronization hazards in the successful run. The fixture runs without a title.
+
 ### Exact non-fault readback with a valid mirror
 
 **Run by** [@gmankab](https://github.com/gmankab) on the RX 6800 with Fedora Linux 45 and Toolbox RADV 26.2.7. I reran `kyty_shim_exact_nonfault_readback` with sparse support enabled in the fixture and a local mirror capped at 4,080 MiB. The test used the same capped runtime setup for the baseline and the cherry-picked readback PR. [Base source](https://github.com/simnJS/AnyPS5/commit/db7808f91d0812fe559831b496c2ca3abd4e0821) · [Upstream readback PR](https://github.com/simnJS/AnyPS5/pull/657)
