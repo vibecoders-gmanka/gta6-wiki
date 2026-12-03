@@ -150,6 +150,14 @@ Separately, REA matched the title's direct-memory imports to the runtime exports
 
 All six focused tests passed with Khronos synchronization validation 1.4.350. The logs showed zero VUIDs, synchronization hazards or GPU resets. These were game-free tests of the local split-transfer branch. Open-world frame rate is still unmeasured. [AnyKyty test report](https://github.com/simnJS/AnyPS5/issues/736#issuecomment-7374094675)
 
+### Buffer views at a split boundary
+
+**Run by** [@gmankab](https://github.com/gmankab) on the RX 6800 with Fedora Linux 45 and Toolbox RADV 26.2.7. I rebased the transfer patch onto the branch from PR #756 and reran the two- and three-buffer transfer fixture. The view follow-up gives each physical backing buffer a wrapper with local offsets. Texture readback and cached draw arguments use the same range limits. Vulkan accepted an `R32_UINT` view on each side of the split. The renderer's selector refused a single view spanning both buffers. [AnyKyty view test report](https://github.com/simnJS/AnyPS5/issues/736#issuecomment-7375029828) · [Vulkan buffer view rules](https://docs.vulkan.org/refpages/latest/refpages/source/VkBufferViewCreateInfo.html)
+
+The standalone split fixture, `kyty_shim_buffer_cache_pages` and `kyty_shim_upload_batch_flush` passed with Khronos synchronization validation 1.4.350. Both cache tests used a temporary fixture limit to select a **3 GiB** single buffer and legal probe headroom. The split fixture used the advertised buffer size limit. The logs recorded zero VUIDs, synchronization hazards and GPU resets. Title workloads still require shader-side lookup before they can use split backing.
+
+REA also examined a second direct-memory routine from the Linux native executable. The code passes a caller-supplied length to virtual reservation, direct allocation and mapping, with **64 KiB** alignment for reservation. The runtime trace supplies the length for any particular invocation.
+
 ### Exact non-fault readback with a valid mirror
 
 **Run by** [@gmankab](https://github.com/gmankab) on the RX 6800 with Fedora Linux 45 and Toolbox RADV 26.2.7. I reran `kyty_shim_exact_nonfault_readback` with sparse support enabled in the fixture and a local mirror capped at 4,080 MiB. The test used the same capped runtime setup for the baseline and the cherry-picked readback PR. [Base source](https://github.com/simnJS/AnyPS5/commit/db7808f91d0812fe559831b496c2ca3abd4e0821) · [Upstream readback PR](https://github.com/simnJS/AnyPS5/pull/657)
