@@ -444,6 +444,16 @@ The **23:07 local** read-only Fluxer sweep covered **36 channels**, **1,209 mess
 
 Flo confirmed the pre-decoded descriptor walker from PR #464 had been merged into PSVI. I fetched the current branch and verified that its history contains the exact PR head used for the CPU fixtures. That test remains a synthetic walker measurement. [Maintainer confirmation](https://git.disroot.org/flo/kyty/pulls/464#issuecomment-389048) · [PSVI merge](https://git.disroot.org/flo/kyty/commit/9f7bfd4bb33fedf30a9dc199178dd2faefac28ac) · [Local test](benchmarks/gmankab/2026-12-03-flo-psvi-renderer-counters.md)
 
+The **23:55 local** read-only Fluxer sweep covered **36 channels**, **1,217 messages**, and **seven repository links**. GitHub, Reddit and X searches yielded no new reproducible RX 6800 PS5 open-world result. Kyty's public GTA VI thread reports rendered 3D scenes at roughly **1–4 FPS** on a modified build, with interactive gameplay unverified. [Kyty title report](https://github.com/KytyPS5/KytyPS5/issues/2600#issuecomment-7230903017)
+
+The GitHub Kyty repository advanced from `61db2f88` to `86a5da13`. The four commits cover AGC register-list size queries, a POSIX scheduling export, VR badges and an audio export. This is separate from Flo's Disroot `main`, which remained at `4ec06e53`. [GitHub comparison](https://github.com/KytyPS5/KytyPS5/compare/61db2f88...86a5da13) · [Flo's Kyty main](https://git.disroot.org/flo/kyty/commit/4ec06e53f4dd3cca7f9f632a5c84acf5ac3768da)
+
+| PS5 branch checked | Latest revision and scope | Stars | Forks | Listed contributors | Open / total PRs |
+| --- | --- | ---: | ---: | ---: | ---: |
+| [Jetsku/KytyPS5](https://github.com/Jetsku/KytyPS5/tree/dd9f9901dbafc5419a8f8e98b8bda0eb80492b2c) | `dd9f9901`, Astro Bot preset with Windows releases | 656 | 65 | 122 | 32 / 50 |
+| [kleinergoo7/KytyPS5-standalone](https://github.com/kleinergoo7/KytyPS5-standalone/tree/2e55f14bcd8b4b542f84c4862799de25a5315c00) | `2e55f14b`, direct read-only package streaming | 0 | 0 | 121 | 0 / 0 |
+| [kleinergoo7/KytyPS5-chenxiao07](https://github.com/kleinergoo7/KytyPS5-chenxiao07/tree/216ce7f16795fd1a2d83fd011585989152982725) | `216ce7f1`, the same performance-branch revision already tracked above | 0 | 0 | 56 | 0 / 0 |
+
 ## PS5 and Xbox storage comparison
 
 The 201.64 GiB PS5 package and Xbox working directory reside on the same Btrfs volume with `compress=zstd:8`. Btrfs applies compression to extents. `compsize` measured a physical-to-uncompressed extent ratio of about 100.0% for the PS5 package and 99.8% for the Xbox directory.
