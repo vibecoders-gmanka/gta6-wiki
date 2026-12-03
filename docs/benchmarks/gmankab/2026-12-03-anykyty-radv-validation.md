@@ -134,6 +134,8 @@ Each selected device address matched the corresponding Vulkan buffer base plus i
 
 This test covered sparse backing and device address selection on the host. REA verified that the local Linux native executable declares `libkernel.prx`, `libSceAgc.prx` and `libSceAgcDriver.prx` as direct ELF dependencies. The fixture ran without a title.
 
+I retested the backing-only contribution on AnyKyty `4aac7b2de4` using the same RX 6800 and Khronos synchronization validation. Its dedicated split test passed with zero VUIDs and zero synchronization hazards. The fixture explicitly requested the split layout. The title path needs buffer-local views, transfers and shader addresses before it can select that layout. [Exact backing-only PR](https://github.com/simnJS/AnyPS5/pull/756)
+
 ### Buffer-local mirror transfers
 
 **Run by** [@gmankab](https://github.com/gmankab) on the RX 6800 with Fedora Linux 45 and Toolbox RADV 26.2.7. The local mirror transfer patch maps logical copy offsets to the backing Vulkan buffer for staged uploads, ordered uploads and readbacks. Buffer barriers use the selected handle and local offsets. A scatter job uses the device address of its destination buffer. A batch with a boundary-crossing copy uses transfer commands.
