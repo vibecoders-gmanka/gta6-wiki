@@ -146,3 +146,22 @@ All **29** sampled records started at `[0, 1, 1]`. The GPU changed X in **12** r
 The **179.1–310.5 s** interval counted **151** guest flips, **151** partial presentations and **zero** complete presentations. Both host guards stayed clear and the read-only package view detached.
 
 REA decompiled one CPU-side graphics command routine from a bounded slice of the local Linux native executable. Its calls through the `sceAgcAcbWriteData` and `sceAgcAcbDispatchIndirect` imports occur on separate branches. This identifies the CPU command forwarding path. The specific invocation that produced the traced GPU record remains unverified.
+
+### Queueing the resets before the counter shader
+
+**Run by** [@gmankab](https://github.com/gmankab) on Fedora Linux 45, Xeon E5-2670 v3, Radeon RX 6800 and Toolbox RADV 26.2.7. Local diagnostic commit `a74bd487` also traces overlapping writes to the producer's first storage input. The control held the earlier 12-byte queue behavior and reached the **315 s** time limit. Across **30** before-and-after records, it changed X in **10**. For all 10, `31463d5592dba8ab` was the latest rendered writer of the source word. The matching locally generated SPIR-V passed `spirv-val` and uses atomic addition on its counter buffer. [PSVI issue and previous trace](https://git.disroot.org/flo/kyty/issues/400#issuecomment-388834)
+
+All **six** in-range X changes followed queued **12-byte** resets containing repeated `0x80000000` words. The **four** results above 65,535 followed **8-, 4-, 8-, and 16-byte** packets with the same reset marker. Those four packets stayed on the guest completion path in this control. From **170.9–310.2 s**, the renderer counted **98** guest flips, **98** partial presentations and **zero** complete presentations. Both host guards stayed clear and the read-only package view detached.
+
+REA also decompiled the corresponding direct command-buffer routine in a bounded local executable slice. Its memory-write and indirect-dispatch imports appear in separate branches. The runtime trace supplies the packet order for the counter resets above.
+
+Local test commit `7b7a3446` stages 4-, 8-, and 16-byte packets whose words all equal `0x80000000`, alongside the 12-byte writes. The ABI 1.8 FFI suite passed **195** tests with **three** ignored. In the **315 s** candidate run, all **34** paired records started at `[0, 1, 1]` and produced in-range X values. The largest sampled X was **1,486**. All 16 traced consumer records matched the producer output, and both host guards stayed clear. [Kyty counter-reset report](https://git.disroot.org/flo/kyty/issues/400#issuecomment-388834)
+
+| Reset packet bytes | In-range X changes in control | Out-of-range X changes in control | In-range X changes in candidate | Out-of-range X changes in candidate |
+| ---: | ---: | ---: | ---: | ---: |
+| 4 | 0 | 1 | 6 | 0 |
+| 8 | 0 | 2 | 10 | 0 |
+| 12 | 6 | 0 | 6 | 0 |
+| 16 | 0 | 1 | 12 | 0 |
+
+The candidate reached the heavy rendering interval at **296.7 s**. Through **310.6 s**, it recorded **four** guest flips, **four** partial presentations and **zero** complete presentations. The two runs captured different stages of the workload. The comparison tests counter correctness, and the open-world FPS comparison remains pending.
