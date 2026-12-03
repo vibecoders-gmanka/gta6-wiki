@@ -41,3 +41,5 @@ I reran the timestamp-preserving pair with deferred GPU-dependent resolution, po
 | 461.3–505.7 s | 127,459 | 112,928 | 0 |
 
 The first interval counted **137,029** pipeline-compilation skips and **64,546** skips of readers that depended on that work. Its last report had **1,057** pending pipeline requests. The **13** retained samples in the interval had identical RGB pixels and were marked stale. The later interval still presented zero new images after compilation skips declined. The producer census linked **19,502** same- and next-frame refusals to two earlier-frame readbacks reported as only partly covered by arena extents. The kernel guard stayed clear during these intervals. [Kyty tracker report](https://git.disroot.org/flo/kyty/issues/400#issuecomment-388694)
+
+The title reached the **900 s** run limit. All ten reports from **850.9–895.7 s** showed zero pending pipelines. During that interval PSVI recorded **57 guest flips**, **zero new window images**, and **131,367 refused operations out of 147,221 released**. The kernel guard stayed clear through exit. The persistent refusal path still blocked visible 3D output after the compilation backlog cleared.
