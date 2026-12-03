@@ -107,3 +107,9 @@ A second sweep repeated the handoff test at seven sizes from 64 KiB through 8 Mi
 | Linux native title startup, host RADV 26.2.6, DMA-BUF enabled | Exited 134 before the first frame. Startup requested one 5,434 MiB guest range spanning 340 windows, which the 255-slot mirror refused. The host GPU and storage guards remained clear. |
 
 The two validation checks used Toolbox RADV 26.2.7. The startup check used the local capped production runtime and the Linux executable produced by the unmodified base relinker with Intel instruction conversion. REA inspected its ELF dependencies, and the sandboxed dynamic loader resolved them before the trial. A split mirror needs to handle a guest range that spans several Vulkan buffers. This remains a local experiment. [Result posted to AnyKyty](https://github.com/simnJS/AnyPS5/issues/736#issuecomment-7369299433)
+
+### Split sparse-buffer transfer fixture
+
+**Run by** [@gmankab](https://github.com/gmankab) on the RX 6800 with Fedora Linux 45 and Toolbox RADV 26.2.7. A game-free fixture reserved **6,120 MiB** of logical window space across two **4,080 MiB** sparse buffers. The existing window allocator handled the full reservation. The fixture bound blocks on either side of the boundary, copied a distinct pattern through both buffers and verified every returned byte. It also verified a bound block at the end of the reservation. Khronos validation 1.4.350 recorded zero VUIDs and zero synchronization hazards. [Result posted to AnyKyty #705](https://github.com/simnJS/AnyPS5/issues/705#issuecomment-7359398730)
+
+This establishes capacity and transfer behavior across two buffers. The fixture uses separate mirror instances and leaves the current Linux native renderer's single-buffer addressing unchanged. Shader addresses, views and transfer scheduling still need a shared chunk layout before the title can use it.
