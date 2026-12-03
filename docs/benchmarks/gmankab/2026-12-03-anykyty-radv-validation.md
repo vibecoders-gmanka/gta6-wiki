@@ -96,6 +96,18 @@ The deferred import itself took **45.00 µs** at 64 KiB and **73.96 µs** at 8 M
 
 A second sweep repeated the handoff test at seven sizes from 64 KiB through 8 MiB. Delaying import increased the 256 KiB median from **87.79 to 91.07 µs** and reduced the 512 KiB median from **181.57 to 114.62 µs**. The 1 MiB medians were **354.18 µs** with both imported up front and **188.83 µs** with delayed import. Each configuration passed **1,120 timed** and **1,120 synchronization-validated** trials. The two smaller intermediate points bracket the crossover under this workload and driver. [AnyKyty size sweep follow-up](https://github.com/simnJS/AnyPS5/issues/715#issuecomment-7368527096)
 
+The table shows the median and interquartile range in µs for 40 timed samples per arm and size. The intervals overlap at 256 KiB and separate at 512 KiB. The result applies to the disjoint-export workload on this RX 6800 and RADV version. [Spread reported to AnyKyty](https://github.com/simnJS/AnyPS5/issues/715#issuecomment-7372458884)
+
+| Range | Both imported up front | Import second after CPU fill |
+| --- | ---: | ---: |
+| 64 KiB | 37.52 (37.41–38.01) | 61.62 (59.93–64.65) |
+| 256 KiB | 87.79 (86.43–94.27) | 91.07 (88.51–112.05) |
+| 512 KiB | 181.57 (156.49–190.57) | 114.62 (112.14–122.74) |
+| 1 MiB | 354.18 (335.16–362.29) | 188.83 (181.60–297.90) |
+| 2 MiB | 584.81 (578.63–596.91) | 337.40 (329.22–377.36) |
+| 4 MiB | 1,044.98 (1,028.55–1,066.03) | 620.23 (609.01–641.36) |
+| 8 MiB | 2,107.39 (2,019.87–2,304.50) | 1,409.29 (1,347.60–1,509.88) |
+
 ### Single-buffer limit and title startup
 
 **Run by** [@gmankab](https://github.com/gmankab) on a Radeon RX 6800 16 GiB, Xeon E5-2670 v3 and Fedora Linux 45. On Toolbox RADV 26.2.7, `vulkaninfo` reported `maxBufferSize = 0xfffffffc` and a 128 TiB sparse address space. I tested a local AnyKyty patch that capped the sparse mirror and its headroom probe at the per-buffer limit. The existing window table admitted 255 slots of 16 MiB, or 4,080 MiB. [AnyKyty base revision](https://github.com/simnJS/AnyPS5/commit/db7808f91d0812fe559831b496c2ca3abd4e0821)
