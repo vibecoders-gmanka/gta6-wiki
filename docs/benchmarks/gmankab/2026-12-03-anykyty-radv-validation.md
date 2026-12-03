@@ -240,6 +240,14 @@ Seven focused CTest cases passed in each layout with Toolbox RADV 26.2.7, Khrono
 
 The first profiler frame with over 250 dispatches appeared at **129.818 seconds** after guest entry, compared with **247.700 seconds** in the cold trial. The warm trial's last completed flip was at **118.856 seconds** after guest entry. The hardware guard stopped the run after **190 seconds** when AMDGPU logged a graphics memory permission fault and a graphics-ring timeout. The kernel reset that ring successfully, Niri remained running, and the read-only package view detached. Storage error counters were unchanged. The userspace run logged zero VUIDs with synchronization validation disabled. It yielded no open-world FPS sample. [AnyKyty report](https://github.com/simnJS/AnyPS5/issues/736#issuecomment-7378332113)
 
+#### Matching the headless shader cache to the split layout
+
+**Run by** [@gmankab](https://github.com/gmankab) on Fedora Linux 45, the RX 6800, and host RADV 26.2.6. The warm run above restored **zero** translated shader modules from the precooked store. Its launch log selected a separate store because the precooker and renderer used different shader profiles. The serialized headers differed only in the split-mirror flag. The renderer still recorded driver-cache hits during startup.
+
+I rebased the local split-mirror stack onto the AnyKyty revision with PR #763 and applied the local split setting in the headless precompiler at `87b6d8049d`. With the setting off and on, two headless runs built **364 modules**, **117 graphics pipelines** and **161 compute pipelines** each. Khronos synchronization validation 1.4.350 recorded zero VUIDs and synchronization hazards. The new split store's header matched the title's split store byte for byte. [Upstream base](https://github.com/simnJS/AnyPS5/commit/60fc9b4fcae5c7ba387afabaa0d94b8501987069)
+
+A guarded **45-second boot check** restored **358 modules and 272 pipeline handles in 49 ms** from the prepared store's index. The manifest reported **363 cached modules**, **117 known graphics pipelines** and **162 cached compute pipelines**, with zero startup builds. Both host guards stayed clear, and the read-only package view detached after the time limit. The boot check was limited to validating cache reuse before scene loading.
+
 ### Exact non-fault readback with a valid mirror
 
 **Run by** [@gmankab](https://github.com/gmankab) on the RX 6800 with Fedora Linux 45 and Toolbox RADV 26.2.7. I reran `kyty_shim_exact_nonfault_readback` with sparse support enabled in the fixture and a local mirror capped at 4,080 MiB. The test used the same capped runtime setup for the baseline and the cherry-picked readback PR. [Base source](https://github.com/simnJS/AnyPS5/commit/db7808f91d0812fe559831b496c2ca3abd4e0821) · [Upstream readback PR](https://github.com/simnJS/AnyPS5/pull/657)
