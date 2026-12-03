@@ -63,4 +63,10 @@ I compared host DMA-BUF and staging with a fixed seed, five alternating paired r
 | 64 KiB | 1 | 47.97 µs | 49.41 µs |
 | 64 KiB | 8 | 61.19 µs | 53.53 µs |
 
-The largest sample in this test finished about 7.7 µs sooner with staging. The timing measures submission and a fence wait. Process startup, cold import cost, transfers exceeding the BAR size, and concurrent reuse remain unmeasured. [DMA-BUF measurements and GPU timestamps](https://github.com/simnJS/AnyPS5/issues/715#issuecomment-7360933247)
+The largest sample in this test finished about 7.7 µs sooner with staging. The timing measures submission and a fence wait. This test covered steady-state reuse of small ranges. [DMA-BUF measurements and GPU timestamps](https://github.com/simnJS/AnyPS5/issues/715#issuecomment-7360933247)
+
+## DMA-BUF versus VRAM staging size sweep
+
+On the RX 6800 with stock **RADV 26.2.7**, Fedora Linux 45 and a **256 MiB BAR**, I ran five paired rounds using ranges from **64 KiB to 320 MiB**. Each arm filled the CPU-visible source with the same deterministic pattern, waited for completion, and verified the result in a separate readback. The timed and validated runs each verified **160** outcomes in under seven seconds, including Toolbox startup. The validated run confirmed Khronos layer insertion and reported zero VUIDs. The timed pass measured **110** samples after excluding the warm-up rows. [AnyKyty benchmark PR and full table](https://github.com/simnJS/AnyPS5/pull/732)
+
+At **320 MiB**, median submit-to-fence times were **24.55 ms** for DMA-BUF and **25.86 ms** for staging. Adding CPU preparation gave **63.65 ms** and **56.45 ms**, respectively. The single recorded setup measured **103.26 ms** for creating, exporting and mapping the memfd, **0.24 ms** for importing and binding it in Vulkan, and **1.43 ms** for setting up the staged pair. The fixture checks one GPU copy per CPU update with ordered reuse. It provides no measurements of overlapping rewrites, the full sparse mirror or game FPS. [Unified memory discussion](https://github.com/simnJS/AnyPS5/issues/715)
