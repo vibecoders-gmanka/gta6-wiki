@@ -1,0 +1,28 @@
+# PSVI indexed draws and indirect dispatch splitting
+
+**Run by** [@gmankab](https://github.com/gmankab) on Fedora Linux 45, Xeon E5-2670 v3, 48 GiB RAM and Radeon RX 6800 with Toolbox RADV 26.2.7. The PSVI base was `f88a4fad3`. Both Linux native title runs used the same warm seed, 512 MiB per-frame arena, synchronous compilation, polling waits and read-only package view, with DMA-BUF off. [Upstream revision](https://git.disroot.org/flo/kyty/commit/f88a4fad334b3de89bafc089eb89354e6e5b0310) · [Earlier indexed-draw evidence](2026-12-03-flo-psvi-renderer-counters.md#december-4-indexed-draw-split-fixture)
+
+## Indexed draws
+
+The candidate `5daa8a783` reads GPU-written indexed commands for the two selected vertex modules after earlier submissions complete. It keeps each draw within the original instance limit and work allowance, preserves the original shader-visible instance base and checks all five words against the guard's reading. The lowering test verified two separate submissions, correct attachment reload and the existing guard path for invalid commands. [Candidate](https://git.disroot.org/gmanka/kyty/commit/5daa8a783)
+
+| Synthetic workload | Expected instance IDs | Observed |
+| --- | ---: | ---: |
+| Unmodified shader, two submissions | 74,463 | 65,536 |
+| Original instance base preserved, two submissions | 74,463 | 74,463 |
+
+The corrected image matched the single-draw reference on Lavapipe and the CPU-generated reference on the RX 6800. Original bases **0** and **37** both passed with zero Vulkan validation errors. Each GPU submission used at most **65,536** instances. The Rust shader rewrite also passed SPIR-V validation for both captured vertex modules. Vulkan defines `BaseInstance` from the draw command, so retaining its original value keeps the shader's logical ID continuous across the split. [Vulkan BaseInstance](https://docs.vulkan.org/refpages/latest/refpages/source/BaseInstance.html)
+
+The candidate title run reached its **480 s** limit. It read back **42** indexed commands for the selected shaders. Every one fit the instance cap, leaving the in-title split path unexercised. After the first partial report at **192.2 s**, it recorded **542 partial** and **zero complete** presentations through **475.0 s**, with **164,448 of 1,527,750** operations lowered. Both host guards stayed clear, the Btrfs counters matched and the package view detached.
+
+## Indirect compute dispatch
+
+The indexed candidate's title run also encountered two GPU-written thread-count records beyond the global limits. A third command used **115,136** groups with module `f6a56361590944b2`, above its **48,828-group** loop allowance. Candidate `a3c62e436` opts that module into exact splitting with the abort word still enabled. The lowering test verified three ordered, contiguous submissions under the existing allowance. It also verified that a module reading `NumWorkgroups` stays ineligible. [Candidate](https://git.disroot.org/gmanka/kyty/commit/a3c62e436) · [Upstream indirect dispatch split](https://git.disroot.org/flo/kyty/pulls/449)
+
+The first compute trial reproduced the guard rejection at **115,168 groups** but exposed a selection bug in that candidate. PSVI enables a global indirect cap by default, and the new selector required the cap to be absent. I stopped that trial after confirming the bug. Reports after the first partial interval counted **192 partial** and **zero complete** presentations. The host monitors stayed clear, device counters matched, and the package view detached. The run overlapped a separate low-priority AnyKyty test build.
+
+Revision `4191bc981` accepts selected commands under the configured cap. Its test covers both the default **4,194,304-group** cap and a lower cap that rejects the example command. The render-enabled backend suite passed **260 tests**, with one ignored. [Cap selection fix](https://git.disroot.org/gmanka/kyty/commit/4191bc981)
+
+The corrected **340 s** Linux native title run lowered a GPU-written **115,176-group** command for `f6a56361590944b2` into **three submissions** under the **48,828-group** allowance. The guard confirmed the original count, with zero exact-record mismatches and no loop cap firing for the split operation. The earlier `563607b3e12096a0` thread-count command still exceeded the global limits with GPU-side counts of **1,073,744,636 × 720 × 482**. It was refused before launch. The title reached its time limit, both host monitors stayed clear, device counters matched and the read-only view detached. The AnyKyty fixture linked at low priority during part of the run. [Upstream report](https://git.disroot.org/flo/kyty/issues/400#issuecomment-389177)
+
+After the first partial report at **187.8 s**, the reports through **335.1 s** counted **145 partial** and **zero complete** presentations, with **50,091 of 335,537** operations lowered. PSVI read back **28** selected indexed commands, all within the cap. Neither player control nor open-world FPS was verified.
