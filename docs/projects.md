@@ -394,6 +394,8 @@ The **14:02 local** read-only Fluxer scan covered **36 channels** and **328 new 
 
 Flo's PSVI PR #449 enables the existing indirect split by default and checks both record dimensions and the launch count before planning a split. Our PR #448 trial already enabled indirect splitting explicitly. The additional bounds in #449 remain untested here. [PSVI indirect split proposal](https://git.disroot.org/flo/kyty/pulls/449)
 
+The **14:27 local** read-only Fluxer scan covered **36 channels** and **262 new messages**. It linked Larper-AMD, a Windows Scarlett launcher with **zero stars**, **zero forks**, **one listed contributor** and **zero PRs**, and VKtory-NV, an NVIDIA-focused Linux native fork with **zero stars**, **zero forks**, **four authors in the sampled commit history** and **zero PRs**. GitHub, Reddit and X yielded no new verified RX 6800 Linux native PS5 open-world measurement. [Larper-AMD revision](https://github.com/tezzgod74/Larper-AMD/commit/8a6e5f60ba2c98d7e97b19d5a5be97e050724de0) · [VKtory-NV source and platform](https://git.disroot.org/strauberry/VKtory-NV/src/commit/5e7da81ee1477f4b5a729ac7f98838dbf23cd237)
+
 ## PS5 and Xbox storage comparison
 
 The 201.64 GiB PS5 package and Xbox working directory reside on the same Btrfs volume with `compress=zstd:8`. Btrfs applies compression to extents. `compsize` measured a physical-to-uncompressed extent ratio of about 100.0% for the PS5 package and 99.8% for the Xbox directory.
