@@ -440,6 +440,10 @@ The **22:41 local** read-only Fluxer sweep covered **36 channels**, **1,409 mess
 
 AnyKyty PR #775 fixes a case where a background compile can keep a memory reservation while the title waits on a different compile. Its author reports reaching gameplay on Windows with an RTX 5070 Ti after the change. The earlier local RX 6800 Prologue run kept compiling pipelines near its exit and did not log the reported `waiting for memory` condition. PR #779 builds on #771 and moves invariant relative VGPR stores out of shader loops, with evidence from an offline shader. [Compile admission PR](https://github.com/simnJS/AnyPS5/pull/775) · [Relative VGPR loop PR](https://github.com/simnJS/AnyPS5/pull/779)
 
+The **23:07 local** read-only Fluxer sweep covered **36 channels**, **1,209 messages**, and **nine repository links**. The inspected runtime links pointed to Xbox projects. Scarlet-FPS targets NVIDIA and the Xbox Series builds. GitHub listed **38 stars**, **seven forks**, **91 listed contributors** including inherited history, and **one open PR**. Three other checked links returned HTTP 451 and one returned HTTP 404. Searches on GitHub, Reddit and X yielded no new RX 6800 PS5 open-world measurement. [Scarlet-FPS source](https://github.com/clankenjoyer/scarlet-fps/tree/000954708c4f7d5f148c49c8caa1dcedbb4d25fa)
+
+Flo confirmed the pre-decoded descriptor walker from PR #464 had been merged into PSVI. I fetched the current branch and verified that its history contains the exact PR head used for the CPU fixtures. That test remains a synthetic walker measurement. [Maintainer confirmation](https://git.disroot.org/flo/kyty/pulls/464#issuecomment-389048) · [PSVI merge](https://git.disroot.org/flo/kyty/commit/9f7bfd4bb33fedf30a9dc199178dd2faefac28ac) · [Local test](benchmarks/gmankab/2026-12-03-flo-psvi-renderer-counters.md)
+
 ## PS5 and Xbox storage comparison
 
 The 201.64 GiB PS5 package and Xbox working directory reside on the same Btrfs volume with `compress=zstd:8`. Btrfs applies compression to extents. `compsize` measured a physical-to-uncompressed extent ratio of about 100.0% for the PS5 package and 99.8% for the Xbox directory.
