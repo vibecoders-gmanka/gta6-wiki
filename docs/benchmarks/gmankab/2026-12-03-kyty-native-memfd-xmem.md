@@ -58,6 +58,12 @@ I repeated the same setup and retained-capture measurement with `KYTY_ZERO_COPY_
 
 In nine complete two-second reports from this sample, the policy reduced zero-copy read waits from **15,153 to 89** and increased buffer readbacks from **271 to 1,251** compared with unrestricted DMA-BUF. The readback handler took **2.23 s** and summed renderer timeline waits took **1.62 s**. Unrestricted DMA-BUF gave the highest presentation rate in these three runs. The fallback setting was local to this test.
 
+### DMA-BUF retirement check
+
+I built a synthetic regression that queues a GPU read and then returns the imported range to VRAM. REA's inspection of the compiled candidate confirmed that it checks for a pending read and waits before marking the guest memory writable. The matched RX 6800 comparison is pending. This check provides no gameplay performance result.
+
+The standalone memory tracker test also failed to link because it references the title metadata lookup. I added a no-title response to the test fixture. The target then linked and its CTest passed in **2.69 s** on the Xeon E5-2670 v3 in Fedora Linux 45 Toolbox. [Kyty test fix](https://git.disroot.org/flo/kyty/pulls/431)
+
 ## Renderer used for the comparison
 
 The matched runs exercised Kyty's native renderer. Its buffer cache reads `KYTY_ZERO_COPY`, and the Linux guest memory importer reads `KYTY_ZERO_COPY_MEMFD`. PSVI drive mode delegates rendering to PSVI. The pinned PSVI revision has a DMA-BUF import fixture. An xmem comparison in drive mode needs live import evidence from that renderer. [Kyty buffer cache](https://git.disroot.org/flo/kyty/src/commit/15738438542009f45bad5434fa5fd3fdea378aa7/src/graphics/host_gpu/renderer/cache/bufferCache.cpp) · [Kyty drive mode](https://git.disroot.org/flo/kyty/src/commit/15738438542009f45bad5434fa5fd3fdea378aa7/src/common/nullBackend.h) · [PSVI import fixture](https://git.disroot.org/flo/kyty/src/commit/dc557e09579a97751921b0e06efd0758b5419fb8/crates/psvi-vk/src/dma_buf.rs)
