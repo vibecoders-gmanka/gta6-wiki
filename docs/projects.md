@@ -428,6 +428,8 @@ The **20:57 local** read-only Fluxer sweep covered **36 channels** and **348 new
 
 AnyKyty archived `arch/30fps` at `a79cd8d8` after merging it into the `AnyKyty` development branch. Gurtgg's separately retained descriptor-pool commit is the change discussed in closed PR #451. The maintainer subsequently closed the title's descriptor-pool issue after adding retries with reclamation and reducing generic table capacity. The latest main branch still needs a repeat of the title run that originally exhausted the pool here. [Archived branch tag](https://github.com/simnJS/AnyPS5/tree/archive/arch-30fps) · [Gurtgg descriptor PR](https://github.com/simnJS/AnyPS5/pull/451) · [Maintainer's closure](https://github.com/simnJS/AnyPS5/issues/340#issuecomment-7352397947)
 
+The **21:15 local** read-only Fluxer sweep covered **36 channels** and **302 new messages**, with zero repository links. Three title-specific Kyty repository names surfaced in cached public search results. GitHub returned HTTP 404 for each, so this sweep could verify neither their source nor their current status. The recent AnyPS5 discussion reports used Windows and NVIDIA. The sources checked yielded no new RX 6800 PS5 open-world measurement. [AnyPS5 runtime discussion](https://github.com/boykopovar/AnyPS5/discussions/27523)
+
 ## PS5 and Xbox storage comparison
 
 The 201.64 GiB PS5 package and Xbox working directory reside on the same Btrfs volume with `compress=zstd:8`. Btrfs applies compression to extents. `compsize` measured a physical-to-uncompressed extent ratio of about 100.0% for the PS5 package and 99.8% for the Xbox directory.
