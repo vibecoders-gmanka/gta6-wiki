@@ -234,3 +234,16 @@ I also ran the earlier guard-input revision `67f685fd` with the same binding tra
 I ran the title for **480 s** with the same host executable, warm seed and renderer settings as `fd9388b2`. DMA-BUF import was disabled in both runs. The candidate recorded **322 partial presentations** and **zero complete scene presentations** from the first partial report at **173.0 s** through **475.6 s**. Both host guards stayed clear and the read-only package view detached.
 
 Around **305–460 s**, the base logged **96,546 invalidations over 237 guest flips**, or **407.4 per flip**. The candidate logged **78,214 over 155**, or **504.6 per flip**. The base lowered **59,739 of 615,091 operations (9.71%)** and the candidate lowered **64,125 of 786,902 (8.15%)**. The windows cover different frames and operation counts. This measurement leaves the independent effect on texture correctness and gameplay FPS unresolved.
+
+### Both texture overlap rules on the same write batches
+
+**Run by** [@gmankab](https://github.com/gmankab) on the RX 6800, Xeon E5-2670 v3, Fedora Linux 45 and Toolbox RADV 26.2.7. Local diagnostic `8241e020` on PR #460 evaluated the old byte estimate and the canonical guest overlap on the same persistent texture table for each reported write batch. All live retirements still used the canonical rule. Each observation shares the same residency history. Two directed tests confirmed the diagnostic counts a disagreement in either direction. [Kyty PR and follow-up](https://git.disroot.org/flo/kyty/pulls/460#issuecomment-389019)
+
+| Report interval | Write batches | Both rules | Old estimate only | Canonical only |
+| --- | ---: | ---: | ---: | ---: |
+| 5.0–380.1 s | 80,681 | 2,984 | 1,566 | 179 |
+| 305.3–380.1 s | 21,446 | 585 | 113 | 85 |
+
+The full capture contains fewer retirement decisions under the canonical rule on the shared table, with a smaller difference in the late interval. Its only alias-map change retired zero images. These counts cover one persistent image table. The broader renderer counter also includes invalidations outside that table.
+
+The **200.0–380.1 s** reports counted **279 partial** and **zero complete** scene presentations. The title ended after a guest read fault about **386 s** after launch. The GPU and storage guards stayed clear and the read-only view detached. The fault's cause remains unverified. The diagnostic adds work to each write batch and measures overlap decisions. It leaves the FPS effect unresolved.
