@@ -142,6 +142,12 @@ The **6,120 MiB** fixture interleaved ranges from the **4,080 MiB** and **2,048 
 
 Separately, REA matched the title's direct-memory imports to the runtime exports. In one bounded call sequence, the Linux native executable allocated and mapped a **20 MiB** direct-memory range with **64 KiB** alignment. The larger **5,434 MiB** range came from the renderer's startup log. The title path still needs buffer views and shader addresses that can select the correct backing buffer.
 
+### Three-buffer transfer validation
+
+**Run by** [@gmankab](https://github.com/gmankab) on the RX 6800 with Fedora Linux 45 and Toolbox RADV 26.2.7. The follow-up used three **16 MiB** sparse buffers. One logical transfer covered the final block of the first buffer, the entire middle buffer and the first block of the third. Explicit per-buffer reads and writes independently verified every byte in each transfer direction. Teardown unbound the full test range.
+
+All six focused tests passed with Khronos synchronization validation 1.4.350. The logs showed zero VUIDs, synchronization hazards or GPU resets. These were game-free tests of the local split-transfer branch. Open-world frame rate is still unmeasured. [AnyKyty test report](https://github.com/simnJS/AnyPS5/issues/736#issuecomment-7374094675)
+
 ### Exact non-fault readback with a valid mirror
 
 **Run by** [@gmankab](https://github.com/gmankab) on the RX 6800 with Fedora Linux 45 and Toolbox RADV 26.2.7. I reran `kyty_shim_exact_nonfault_readback` with sparse support enabled in the fixture and a local mirror capped at 4,080 MiB. The test used the same capped runtime setup for the baseline and the cherry-picked readback PR. [Base source](https://github.com/simnJS/AnyPS5/commit/db7808f91d0812fe559831b496c2ca3abd4e0821) · [Upstream readback PR](https://github.com/simnJS/AnyPS5/pull/657)
