@@ -400,6 +400,8 @@ The **14:47 local** read-only Fluxer scan covered **36 channels**, **274 new mes
 
 The **15:12 local** read-only Fluxer scan covered **36 channels** and **357 new messages**. Its single link pointed to XCL, an already tracked Xbox project. GitHub's PS5 search found KytyPS5 AppImage packaging with **one star**, **one fork**, **three listed contributors** and **zero open PRs out of six**. The pinned revision updates the packaged version. Flo's indirect-split PR #449 is still open. The GitHub, Reddit and X checks yielded no verified RX 6800 PS5 open-world frame rate. [AppImage revision](https://github.com/pkgforge-dev/KytyPS5-AppImage/commit/19af363cd8c808f3142e54956039f204fe219ec1) · [Flo #449](https://git.disroot.org/flo/kyty/pulls/449)
 
+The **15:35 local** read-only Fluxer scan covered **36 channels** and **367 new messages**. Its two links pointed to the previously tracked VIctory-xmem and NVIDIA-focused Wine forks. Flo merged our bounded loop-free indirect dispatch change into PSVI. Its separate PR #449 is still open. The GitHub, Reddit and X checks yielded no verified RX 6800 PS5 open-world frame rate. [Flo #438 merge](https://git.disroot.org/flo/kyty/commit/2dbebe640a0e360216b2a10888fa9c2a04a1300c) · [Flo #449](https://git.disroot.org/flo/kyty/pulls/449)
+
 ## PS5 and Xbox storage comparison
 
 The 201.64 GiB PS5 package and Xbox working directory reside on the same Btrfs volume with `compress=zstd:8`. Btrfs applies compression to extents. `compsize` measured a physical-to-uncompressed extent ratio of about 100.0% for the PS5 package and 99.8% for the Xbox directory.

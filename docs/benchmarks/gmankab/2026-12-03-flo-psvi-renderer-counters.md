@@ -92,6 +92,8 @@ I ran stock `dc557e09` and split candidate `c27e2d3b` with synchronous pipeline 
 
 The renderer watchdog stopped the candidate at its 700 ms threshold during a later submission containing a looping shader. The read-only package view detached, and the kernel logged no GPU reset. Some earlier indirect records still contained values outside the valid dimension range. These results verify the loop-free split and leave the broader rendering stall unresolved. [Kyty split PR](https://git.disroot.org/flo/kyty/pulls/438)
 
+Flo merged this change into `psvi` at `2dbebe640a0e`. [Merged PSVI revision](https://git.disroot.org/flo/kyty/commit/2dbebe640a0e360216b2a10888fa9c2a04a1300c)
+
 ### Indirect argument trace on updated PSVI
 
 I rebuilt with `afc54442` and used synchronous compilation with exact splitting off. A local diagnostic read the 12-byte indirect argument after earlier submissions completed and before the selected dispatch lowered. It captured guest and arena copies for **16** argument records. They differed for **12**. For one record suppressed at the global dispatch caps, the arena words exactly matched the guard's input and the guest copy was zero. The GPU-written tracker covered the range and showed no pending CPU refresh. This locates that discrepancy before the guard. The census attributed **1,568** same-frame refusals to that root. The writer remains unverified. From **210.1–310.1 s**, the run counted **113** guest flips and **zero** new images. [Upstream result](https://git.disroot.org/flo/kyty/issues/400#issuecomment-388749)
