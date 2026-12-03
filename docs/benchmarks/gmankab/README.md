@@ -17,6 +17,7 @@ Run by [@gmankab](https://github.com/gmankab) on the machine below. Each result 
 
 ## Reports
 
+- [December 3, 2026 · AnyKyty relative VGPR shader compilation](2026-12-03-anykyty-relative-vgpr-precook.md)
 - [December 3, 2026 · Kyty standalone package overlay fixtures](2026-12-03-kyty-standalone-package-fixtures.md)
 - [December 3, 2026 · PSVI descriptor cap and presentation pacing](2026-12-03-psvi-descriptor-cap-and-pacing.md)
 - [December 3, 2026 · PSVI renderer checks and black-window accounting](2026-12-03-flo-psvi-renderer-counters.md)
