@@ -282,3 +282,19 @@ The last screenshots in both runs showed the illustrated loading screen. Both ru
 **Run by** [@gmankab](https://github.com/gmankab) on the Xeon E5-2670 v3 in Fedora Linux 45 Toolbox. I tested Kyty PR #471 at `885d0fc18a`. The Linux write-tracker suite passed **10 tests** with two measurements ignored. The suite covered alias retention, re-arming a replaced mapping and detection of a deliberately omitted page in the shadow comparison. [Kyty test report](https://git.disroot.org/flo/kyty/pulls/471#issuecomment-389129)
 
 I separately ran the synthetic **40 GiB** address-space fixture with **2,048 MiB** requested live storage and **1,300** extents. The full and live-range scans each reported **1,300** written pages with zero misses. The live scan kept **2,193.7 MiB** registered after pruning. The concurrent host kernel build limits the timing evidence. The fixture checks write reporting on generated memory ranges. Title compatibility and gameplay FPS remain unmeasured for this PR.
+
+### December 4 package reader timing
+
+**Run by** [@gmankab](https://github.com/gmankab) on the RX 6800, Xeon E5-2670 v3, Fedora Linux 45 and Toolbox RADV 26.2.7. I reran `fd9388b2` for 540 s with the same checksummed executable, seed and options as the control. A local diagnostic in the read-only package bridge timed requests before and after the single helper lock. A separate ARM64 kernel build was active through most of the run. The title accepted Continue at the match for 93.3 s and submitted its first partial 3D frame in the 309.1 s report. [PSVI source](https://git.disroot.org/flo/kyty/commit/fd9388b26727345aa2fd1ceef35ca9009bcbaf4b)
+
+| Time after Continue | Sampled time | FUSE bytes served | Time serving requests under the helper lock | Mean wait to enter the lock |
+| --- | ---: | ---: | ---: | ---: |
+| 5–85 s | 75.2 s | 1,428.9 MiB | 88.8% | 1.06 ms |
+| 5–180 s | 170.5 s | 2,861.9 MiB | 90.0% | 1.39 ms |
+| 220–420 s | 196.3 s | 3,075.3 MiB | 96.1% | 1.53 ms |
+
+Each row sums the complete diagnostic intervals inside its window. The helper time includes pipe transfers and scheduler delays. It measures how busy the serial package path was. It leaves disk time, decompression time and guest read scheduling as separate questions.
+
+After the first partial frame, PSVI recorded **219** partial presentations, **zero** complete presentations and **63,057 of 554,321 operations lowered (11.38%)**. The late window capture was black. The final root report assigned **494,796** chained refusals to six suppressions of indirect compute launches. In all six cases the GPU record's third word was `0xffffffff`; the guest snapshots gave three zero words. The six draws used two compute modules. Both host monitors stayed clear, Btrfs device counters were unchanged and the read-only view detached.
+
+REA examined both direct callers of the executable's APR submit wrapper found within bounded unwind ranges. The synchronous caller appends a completion write, submits the command buffer, and polls the completion word for value 4 with `sceKernelUsleep(10)`. The other caller submits and links the request into a list without a completion wait in that routine. These are static paths. The run did not measure how often the loading screen used either one.
