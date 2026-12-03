@@ -27,8 +27,18 @@ The corrected **340 s** Linux native title run lowered a GPU-written **115,176-g
 
 After the first partial report at **187.8 s**, the reports through **335.1 s** counted **145 partial** and **zero complete** presentations, with **50,091 of 335,537** operations lowered. PSVI read back **28** selected indexed commands, all within the cap. Neither player control nor open-world FPS was verified.
 
+Kyty merged the isolated compute patch in PR **#482**. On upstream PSVI `36d5a93c`, the branch passed both workspace build checks, **218 FFI tests** including unchanged decision snapshots, and the Lavapipe indirect-record fixture. The RX 6800 title result above comes from the paired experimental branch. [Kyty PR #482](https://git.disroot.org/flo/kyty/pulls/482)
+
 ## Follow-up trace of rejected thread counts
 
 A **400 s** run on the same system logged overlapping writes when the existing indirect guard rejected a command. It added no GPU readbacks or waits. One affected `563607b3e12096a0` command reached the guard with **32,541 × 32,549 × 4,294,967,295** threads, though the renderer's write ledger also contained a command-processor write of **[0, 1, 1]** to the same record. The ledger identifies overlapping candidates. It does not establish which operation supplied the rejected values. [Earlier record sampling](https://git.disroot.org/flo/kyty/issues/400#issuecomment-388798)
 
 After the first mixed interval at **224.2 s**, reports through **396.0 s** counted **143 partial** and **zero complete** presentations, with **52,275 of 481,452** operations lowered. A low-priority workspace build overlapped this run. The run reached its time limit, the host guards stayed clear, device counters matched and the package view detached. Player control remained unverified.
+
+## Queued counter reset experiment
+
+I reapplied the test branch's immediate packet copy to the renderer used above. With `PSVI_RENDER_QUEUE_CP_DATA=1`, that branch queues selected writes to resident arena buffers while retaining the existing guest completion path and GPU guards. The **400 s** warm run logged **2,246** queued writes and **zero** indirect records zeroed by the guard. The earlier trace logged six zeroed records. The runs reached different guest frames at different times, so this comparison establishes the observed counts for those runs. [Earlier packet-write experiment](https://git.disroot.org/flo/kyty/issues/400#issuecomment-388834)
+
+After the first partial interval at **180.2 s**, reports through **395.0 s** counted **304 partial** and **zero complete** presentations, with **85,611 of 1,118,903** operations lowered. The largest dependency chain followed a rejected descriptor for nearly **4 GiB** of strided buffer data. The renderer attributed about **1.03 million** downstream refusals to that root. Both host guards stayed clear, the Btrfs counters matched and the package view detached. The reset code remains experimental.
+
+The initial trial used a different Kyty executable, which rejected the cache's build stamp and loaded zero cached modules. The warm rerun used the preserved executable and loaded **3,499** cached modules. The initial trial is excluded from the comparison. REA traced the indirect dispatch flags back to compute shader metadata in two guest call sites. Their link to the rejected runtime commands remains unverified.
