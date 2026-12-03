@@ -234,6 +234,12 @@ The title passed the earlier mirror-address check. The trace recorded **16 image
 
 Seven focused CTest cases passed in each layout with Toolbox RADV 26.2.7, Khronos synchronization validation 1.4.350, and the memory-report callback disabled. The split-layout logs contained zero VUIDs and zero synchronization hazards. The single-buffer run logged **12** size-limit VUIDs because its logical **864 GiB** backing exceeded the reported per-buffer limit. These fixtures and the title trace do not establish controllable gameplay or open-world frame rate. [AnyKyty report](https://github.com/simnJS/AnyPS5/issues/736#issuecomment-7378332113)
 
+#### Warm pipeline cache and GPU recovery
+
+**Run by** [@gmankab](https://github.com/gmankab) with the same graphics runtime, game state, host driver and DMA-BUF setting. I combined the complete recipes captured during the two preceding runs and precooked them on the RX 6800. The precooker built **364 modules**, **117 graphics pipelines** and **161 compute pipelines** without reported failures. At launch, AnyKyty reported **113** graphics and **136** compute pipelines already known to the driver cache.
+
+The first profiler frame with over 250 dispatches appeared at **129.818 seconds** after guest entry, compared with **247.700 seconds** in the cold trial. The warm trial's last completed flip was at **118.856 seconds** after guest entry. The hardware guard stopped the run after **190 seconds** when AMDGPU logged a graphics memory permission fault and a graphics-ring timeout. The kernel reset that ring successfully, Niri remained running, and the read-only package view detached. Storage error counters were unchanged. The userspace run logged zero VUIDs with synchronization validation disabled. It yielded no open-world FPS sample. [AnyKyty report](https://github.com/simnJS/AnyPS5/issues/736#issuecomment-7378332113)
+
 ### Exact non-fault readback with a valid mirror
 
 **Run by** [@gmankab](https://github.com/gmankab) on the RX 6800 with Fedora Linux 45 and Toolbox RADV 26.2.7. I reran `kyty_shim_exact_nonfault_readback` with sparse support enabled in the fixture and a local mirror capped at 4,080 MiB. The test used the same capped runtime setup for the baseline and the cherry-picked readback PR. [Base source](https://github.com/simnJS/AnyPS5/commit/db7808f91d0812fe559831b496c2ca3abd4e0821) · [Upstream readback PR](https://github.com/simnJS/AnyPS5/pull/657)
