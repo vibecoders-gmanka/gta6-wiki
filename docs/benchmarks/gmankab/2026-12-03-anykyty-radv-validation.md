@@ -1,0 +1,64 @@
+# December 3, 2026 · AnyKyty RX 6800 validation
+
+I ran the game-free AnyKyty test suite for the AMD contribution call on a Radeon RX 6800 16 GiB (Navi 21), Xeon E5-2670 v3, and 48 GiB DDR4. The system was Fedora Linux 45, kernel `7.3.3-300.fc45.x86_64`, with Toolbox RADV 26.2.7. Vulkan reported device API 1.4.354 and loader instance 1.4.350. The exact upstream revision was `93e87416313851d2601d98a7d1948a158d196c1b`. [AnyKyty source](https://github.com/simnJS/AnyPS5/commit/93e87416313851d2601d98a7d1948a158d196c1b) · [AMD contribution call](https://github.com/simnJS/AnyPS5/issues/705)
+
+## CTest results
+
+| Suite | Total | Passed | Skipped | Failed | Timed out | Exception | Not run |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Full | 5,133 | 4,935 | 56 | 33 | 36 | 9 | 64 |
+| Focused, Khronos validation enabled | 300 | 230 | 49 | 12 | 9 | 0 | 0 |
+
+The full wrapper reached its first time limit. I resumed from CTest ID 1,892 and reconciled the result by ID across both logs. The 64 `Not Run` cases depended on the failed `public_headers` fixture. The second full leg and the focused invocation both returned CTest status 8. I checked the focused log against the JUnit file by name and count. The kernel journal recorded zero AMDGPU ring timeouts or resets in these runs.
+
+The focused invocation selected `kyty_shim_.*`, `guest_gpu_fault`, `guest_host_write_filter`, and `agc_kyty_shaders`, with Khronos validation 1.4.350. The loader logged 112 layer insertions. These represent process starts and are distinct from the number of CTest cases. I observed 124 validation error entries, across eight VUIDs.
+
+| VUID | Entries |
+| --- | ---: |
+| `VUID-VkBufferCreateInfo-size-06409` | 109 |
+| `VUID-VkDescriptorSetLayoutCreateInfo-flags-parameter` | 4 |
+| `VUID-VkDescriptorSetLayoutCreateInfo-flags-10354` | 4 |
+| `VUID-VkImageMemoryBarrier2-oldLayout-01197` | 2 |
+| `VUID-vkCmdBindDescriptorSets-layout-parameter` | 2 |
+| `VUID-vkDestroyDevice-device-05137` | 1 |
+| `VUID-VkWriteDescriptorSet-dstSet-00320` | 1 |
+| `VUID-vkCmdDraw-None-09600` | 1 |
+
+The buffer size entries refer to the large virtual mirror. The descriptor layout flags appeared in `kyty_shim_gpl_generated_module_lifetime_draw`. The image layout, bind and write diagnostics appeared in `kyty_shim_runtime_image_table_incremental`, with a second layout finding in `kyty_shim_image_write_back_alias`. The destroy-device finding appeared in `kyty_shim_vram_budget`.
+
+### Focused failures and timeouts
+
+| Test | Outcome and first relevant line |
+| --- | --- |
+| `kyty_shim_exact_nonfault_readback` | Failed. The mirror reported missing sparse binding or sparse buffer residency in the fixture's Vulkan device. |
+| `kyty_shim_mirror_windows`, `kyty_shim_mirror_windows_checked` | Failed. `PageManager fatal: destroyed with live page state`. |
+| `kyty_shim_buffer_budget_preflight` | Failed. The budget preflight retried the main allocator without its limit. |
+| `kyty_shim_compute_runtime_format_stores` | Failed. Runtime format store 13 with one component differed on byte 16, lane 1. |
+| `kyty_shim_prepared_variant_first_use`, `kyty_shim_rt_stats_cache_isolation`, `kyty_shim_warmup_release`, `kyty_shim_compute_heap_images`, `kyty_shim_compute_heap_forms`, `kyty_shim_call_program_replay`, `kyty_shim_known_pipeline_first_use` | Failed. Each replay process reported a guest SIGSEGV before the expected completion. |
+| `kyty_shim_memory_sparse_reads_switch` | Timed out at 20.04 s. |
+| `kyty_shim_renderer_shutdown` | Timed out at 25.10 s. |
+| `kyty_shim_image_heap_budget` | Timed out at 61.80 s. |
+| `kyty_shim_stale_texture_binding` | Timed out at 25.81 s. |
+| `kyty_shim_image_heap_exhaustion` | Timed out at 26.59 s. |
+| `kyty_shim_frame_capture_round_trip` | Timed out at 30.07 s. |
+| `kyty_shim_formatted_buffer_norm` | Timed out at 30.07 s. |
+| `kyty_shim_buffer_bounds_replay`, `kyty_shim_packed_buffer_format` | Timed out at 30.06 s each. |
+
+I reran the exact non-fault readback fixture after the suite. The stock fixture exited 65 at sparse-mirror setup. The test-only variant that enabled sparse support got further and exited 1 because the explicit readback still waited behind an unrelated adjacent DMA write. That variant logged the virtual-buffer-size validation message. [Exact readback issue](https://github.com/simnJS/AnyPS5/issues/721)
+
+Other full-suite findings had separate reports for the PR readiness check, the patched-library TLS setup, and trace tools tests. The missing A/B CSV import was addressed in a separate pull request. [PR readiness](https://github.com/simnJS/AnyPS5/issues/716) · [Patched-library TLS](https://github.com/simnJS/AnyPS5/issues/718) · [Trace tools](https://github.com/simnJS/AnyPS5/issues/722) · [A/B CSV fix](https://github.com/simnJS/AnyPS5/pull/717)
+
+## DMA-BUF and sparse memory
+
+The game-free Vulkan query found `memoryTypeBits = 0x7ad` and 64 KiB alignment for a 32 MiB sparse buffer. Two allowed types were both host-visible and device-local on the card's 256 MiB BAR heap. The query logged no Vulkan validation errors. The result covers memory requirements for this buffer. The full AnyKyty mirror still needs a binding test.
+
+I compared host DMA-BUF and staging with a fixed seed, five alternating paired rounds, and 48 measured samples per arm per round after eight warm-ups. Every copied word matched its expected value, including when the input was reused after GPU completion. The separate validation run repeated all 1,920 measured samples and logged no VUIDs. These figures are for copying small buffers, with no game running.
+
+| Input per read | Reads per submit | Median CPU submit-to-fence, DMA-BUF | Median CPU submit-to-fence, staged |
+| ---: | ---: | ---: | ---: |
+| 4 KiB | 1 | 43.28 µs | 44.01 µs |
+| 4 KiB | 8 | 45.43 µs | 44.53 µs |
+| 64 KiB | 1 | 47.97 µs | 49.41 µs |
+| 64 KiB | 8 | 61.19 µs | 53.53 µs |
+
+The largest sample in this test finished about 7.7 µs sooner with staging. The timing measures submission and a fence wait. Process startup, cold import cost, transfers exceeding the BAR size, and concurrent reuse remain unmeasured. [DMA-BUF measurements and GPU timestamps](https://github.com/simnJS/AnyPS5/issues/715#issuecomment-7360933247)
