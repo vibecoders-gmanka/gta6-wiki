@@ -165,3 +165,9 @@ Local test commit `7b7a3446` stages 4-, 8-, and 16-byte packets whose words all 
 | 16 | 0 | 1 | 12 | 0 |
 
 The candidate reached the heavy rendering interval at **296.7 s**. Through **310.6 s**, it recorded **four** guest flips, **four** partial presentations and **zero** complete presentations. The two runs captured different stages of the workload. The comparison tests counter correctness, and the open-world FPS comparison remains pending.
+
+### Longer run with per-record reads disabled
+
+**Run by** [@gmankab](https://github.com/gmankab) on Fedora Linux 45, Xeon E5-2670 v3, Radeon RX 6800 and Toolbox RADV 26.2.7. The same counter-reset build reached its **480 s** limit with module and per-record readback diagnostics disabled. Both host guards stayed clear and the read-only package view detached. Continue matched at **49.0 s**. In the **174.7–476.0 s** report interval there were **323** guest flips, **323** partial presentations and **zero** complete presentations. Out of **1,111,490** released operations in that interval, the renderer refused **1,002,616**. [Kyty report](https://git.disroot.org/flo/kyty/issues/400#issuecomment-388834)
+
+The dominant dependency root was an indirect dispatch of module `cc50552a429403ce`. Its guest snapshot held `[1214, 1, 1]`. The unit marked the record as written in-unit and listed `4bd4330e618fc5b0` as its only preceding rendered operation. The GPU guard read `[1214, 163, 164]` and suppressed the launch under the existing compute-time allowance. The final diagnostic attributed **998,389** later dependent refusals to this root. The queue log showed zero arena copies for those 12 bytes. The source and timing of the changed Y and Z words remain unverified.
