@@ -101,3 +101,16 @@ The updated tree exposed a Linux unit-test failure in CPU-cost reporting. I move
 ### Offline replay after the merged split
 
 **Run by** [@gmankab](https://github.com/gmankab) on Fedora Linux 45 with a Xeon E5-2670 v3. I replayed four archived command frames in CPU observer mode using the prior replay executable and the rebuilt writer-trace executable on top of the merged split. Both reported the same frame digests, event counts, operation counts and draw counts. The hardware preflight saw the earlier ring timeout in the host journal and stopped the title launch before GPU work began. The writer and the live rendering result remain unverified. [Merged PSVI base](https://git.disroot.org/flo/kyty/pulls/438)
+
+### Graphics input ABI and the first refused writer
+
+**Run by** [@gmankab](https://github.com/gmankab) on Fedora Linux 45, Xeon E5-2670 v3, Radeon RX 6800 and Toolbox RADV 26.2.7. Both Linux native runs used PSVI `2dbebe64` with the local indirect-writer trace, the same cache seed, deferred GPU-dependent work, polling waits, synchronous pipeline compilation and exact indirect splitting enabled. Both reached the 315 s cap. [PSVI base](https://git.disroot.org/flo/kyty/commit/2dbebe640a0e360216b2a10888fa9c2a04a1300c)
+
+The first build linked the ABI 1.8 archive but omitted `KYTY_SHADER_INCLUDE_DIR`. An early pixel stage reported `Unsupported` while building its input info. The root census counted **24,805** downstream refusals tied to that producer in its own frame. The graphics-input test failed with the same error under the original build settings and passed when given the archive's matching header. I rebuilt the runtime with that header. [Upstream results](https://git.disroot.org/flo/kyty/issues/400#issuecomment-388789)
+
+| Build | Late report interval | Guest flips | Complete presentations | Partial presentations |
+| --- | --- | ---: | ---: | ---: |
+| Archive without its header | 245.6–310.4 s | 137 | 0 | 137 |
+| Archive with matching header | 246.0–310.0 s | 62 | 0 | 62 |
+
+The windows begin at complete renderer report boundaries. They represent different refused work and cannot establish a performance gain. In the second run, the watched indirect dispatch reappeared. The argument in the GPU arena matched the out-of-range guard input, while its guest-memory copy was zero. The trace found a rendered same-frame compute writer candidate `eb7317b2f91c17c4`, an earlier overlapping candidate `6bf3c90884709133` and a command-processor write covering the record. Both stored compute variants passed offline `spirv-val`. The overlapping ranges and valid SPIR-V leave the writer's actual value unverified. The GPU and storage guards remained clear in both runs. [Trace and renderer report](https://git.disroot.org/flo/kyty/issues/400#issuecomment-388789)
