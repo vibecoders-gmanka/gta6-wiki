@@ -30,3 +30,14 @@ The original build linked the translator archive but omitted `KYTY_SHADER_INCLUD
 The two copied Kyty executables had the same SHA-256 as the original and different modification times. When `KYTY_SHADER_CACHE_STAMP` is unset, Kyty uses the executable's modification time in the key. A C++ check using Kyty's file-clock representation accounted for the exact key differences in all three stores. I made a reflink copy that preserved the original timestamp. The next RX 6800 launch indexed all **3,331** cached modules and accepted Continue. [Kyty build-stamp code](https://git.disroot.org/flo/kyty/src/commit/9a9c8ddc234546f71d8ac9def6e61487860d813b/src/graphics/host_gpu/renderer/pipeline/pipelineSerialization.cpp#L68)
 
 The completed cold diagnostic run requested `validate` with polling. PSVI logged that validation was disabled because it requires submission feedback. In the diagnostic window from **120–360.1 s**, it released **678,664** operations and refused **511,618** GPU-dependent operations. All **15** stale samples after loading were black. The timestamp-preserving launch used the same submission settings. [PSVI validation settings](https://git.disroot.org/flo/kyty/src/commit/dc557e09579a97751921b0e06efd0758b5419fb8/crates/psvi-ffi/src/live/validate.rs#L100) Open-world frame rate and player control remain unverified.
+
+## Warm deferred-resolution run
+
+I reran the timestamp-preserving pair with deferred GPU-dependent resolution, polling, and linked call programs. It indexed **3,331** modules and **48** call programs and built all **473** listed startup pipelines in **7.0 s**. The pipeline cache header pointed to a different driver, so the renderer rebuilt its driver cache.
+
+| Title interval | Operations released | Operations refused | New window images |
+| --- | ---: | ---: | ---: |
+| 188.3–335.3 s | 248,342 | 0 | 0 |
+| 461.3–505.7 s | 127,459 | 112,928 | 0 |
+
+The first interval counted **137,029** pipeline-compilation skips and **64,546** skips of readers that depended on that work. Its last report had **1,057** pending pipeline requests. The **13** retained samples in the interval had identical RGB pixels and were marked stale. The later interval still presented zero new images after compilation skips declined. The producer census linked **19,502** same- and next-frame refusals to two earlier-frame readbacks reported as only partly covered by arena extents. The kernel guard stayed clear during these intervals. [Kyty tracker report](https://git.disroot.org/flo/kyty/issues/400#issuecomment-388694)
