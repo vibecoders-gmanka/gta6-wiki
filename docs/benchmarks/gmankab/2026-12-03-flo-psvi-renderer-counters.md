@@ -80,3 +80,14 @@ The candidate's log recorded a loop-free indirect dispatch requesting **9,661** 
 I ran the local candidate `c27e2d3b` for 900 seconds, with the same executable, seed, polling wait mode and deferred GPU-dependent work as the asynchronous stock arm. Continue matched at **48.9 s**. The title reached the heavy interval at **388.4 s**. Through **895.1 s**, the renderer counted **203 guest flips**, **zero new window images**, and **586,540 refused out of 963,154 released operations**. The host and renderer guards remained clear.
 
 The renderer counted **4,318** indirect record readbacks with **zero** mismatches and **zero** split submissions. It launched the module implicated in the earlier refusal with valid counts. The largest recorded **9,661**-group launch from the mixed-readback run did not appear in this candidate run. Across the trial the asynchronous mode recorded **186,830** pipeline compilation skips plus **233,350** skips of dependent readers. The runs cover different amounts of guest work, so the refusal rates do not measure a like-for-like speedup.
+
+### Synchronous loop-free split hardware check
+
+I ran stock `dc557e09` and split candidate `c27e2d3b` with synchronous pipeline compilation, deferred GPU-dependent work and the same cache seed of **2,220** listed pipelines. Continue matched at **49.1 s** and **49.8 s**, respectively. The candidate took an indirect dispatch of **11,961 groups** through **eight isolated launches**. The GPU record guard matched the group count. The candidate reached **227 exact readbacks** with zero mismatches.
+
+| Run | Interval after first heavy report | Guest flips | New window images | Refused / released operations |
+| --- | ---: | ---: | ---: | ---: |
+| Stock | 180.3–895.1 s | 785 | 0 | 2,043,633 / 2,261,774 |
+| Split candidate | 225.1–245.7 s | 7 | 0 | 24,654 / 30,032 |
+
+The renderer watchdog stopped the candidate at its 700 ms threshold during a later submission containing a looping shader. The read-only package view detached, and the kernel logged no GPU reset. Some earlier indirect records still contained values outside the valid dimension range. These results verify the loop-free split and leave the broader rendering stall unresolved. [Kyty split PR](https://git.disroot.org/flo/kyty/pulls/438)
