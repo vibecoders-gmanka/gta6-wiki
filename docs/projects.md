@@ -402,6 +402,8 @@ The **15:12 local** read-only Fluxer scan covered **36 channels** and **357 new 
 
 The **15:35 local** read-only Fluxer scan covered **36 channels** and **367 new messages**. Its two links pointed to the previously tracked VIctory-xmem and NVIDIA-focused Wine forks. Flo merged our bounded loop-free indirect dispatch change into PSVI. Its separate PR #449 is still open. The GitHub, Reddit and X checks yielded no verified RX 6800 PS5 open-world frame rate. [Flo #438 merge](https://git.disroot.org/flo/kyty/commit/2dbebe640a0e360216b2a10888fa9c2a04a1300c) · [Flo #449](https://git.disroot.org/flo/kyty/pulls/449)
 
+The **15:57 local** read-only Fluxer scan covered **36 channels** and **290 new messages**. Its one link was an FSR 4 shader override project for RX 6000 and RX 7000 with **404 stars**, **eight forks**, **two listed contributors** and **one open PR out of two**. I checked its public source listing. The GitHub, Reddit and X checks yielded no newly verified RX 6800 PS5 open-world performance. [FSR 4 shader override revision](https://github.com/zgauthier2000/fsr4-shader-performance-overrides/tree/1cadd217c077aa0ca0398dea2ea45e0859dbb7a8) · [Previously tracked BC-250 report](https://www.reddit.com/r/BC250Gaming/comments/1y9dg96/gta_vi_running_on_the_amd_bc250_cachyos_kytyps5/)
+
 ## PS5 and Xbox storage comparison
 
 The 201.64 GiB PS5 package and Xbox working directory reside on the same Btrfs volume with `compress=zstd:8`. Btrfs applies compression to extents. `compsize` measured a physical-to-uncompressed extent ratio of about 100.0% for the PS5 package and 99.8% for the Xbox directory.
