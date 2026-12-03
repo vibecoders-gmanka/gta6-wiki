@@ -276,3 +276,9 @@ I ran all **14** `psvi-walk` tests on exact PR #463 head `c28b9ea2` in the Fedor
 | `fd9388b2` | 270 s | 95.8 s | 4,898 | 0 | No |
 
 The last screenshots in both runs showed the illustrated loading screen. Both runs reached their time limits, the GPU and storage monitors logged zero incidents, the Btrfs device error counters were unchanged, and both read-only package views detached. A separate ARM64 kernel build was using the host CPU during both runs. The earlier `fd9388b2` run reached partial 3D scene presentation at 130.1 s. The fresh control did not reproduce that transition. The two loading-screen runs leave the effect of this renderer update on 3D rendering and open-world FPS unresolved. [Earlier PSVI world-rendering report](https://git.disroot.org/flo/kyty/issues/400#issuecomment-388981)
+
+### Linux write tracker with renderer-supplied ranges
+
+**Run by** [@gmankab](https://github.com/gmankab) on the Xeon E5-2670 v3 in Fedora Linux 45 Toolbox. I tested Kyty PR #471 at `885d0fc18a`. The Linux write-tracker suite passed **10 tests** with two measurements ignored. The suite covered alias retention, re-arming a replaced mapping and detection of a deliberately omitted page in the shadow comparison. [Kyty test report](https://git.disroot.org/flo/kyty/pulls/471#issuecomment-389129)
+
+I separately ran the synthetic **40 GiB** address-space fixture with **2,048 MiB** requested live storage and **1,300** extents. The full and live-range scans each reported **1,300** written pages with zero misses. The live scan kept **2,193.7 MiB** registered after pruning. The concurrent host kernel build limits the timing evidence. The fixture checks write reporting on generated memory ranges. Title compatibility and gameplay FPS remain unmeasured for this PR.
