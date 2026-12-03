@@ -207,6 +207,8 @@ The renderer reported **320 MiB** of skipped arena reservations in the control a
 
 The backend suite finished with **242 passed**, **one failed** and **one ignored**. The failure is `draws_are_charged_in_the_loop_budget`, which stops at `l.pending_cost() > 0` on the exact integration revision. The FFI suite finished with **204 passed**, **zero failed** and **three ignored**, including a pass for the decision snapshots. This run covered unit tests and did not launch the title. [Tracked test failure](https://git.disroot.org/flo/kyty/issues/456)
 
+I repeated both suites with the same render features and Lavapipe ICD on PR #459 at `2ff65eee`. The updated fixture explicitly models a device without a shader abort word. The previously failing test passed. The backend finished with **243 passed** and **one ignored**, and the FFI finished with **204 passed** and **three ignored**. Both suites reported zero failures. [Upstream test report](https://git.disroot.org/flo/kyty/pulls/459#issuecomment-388999)
+
 I also built the release renderer and replay tool. REA read the renderer's ELF dependencies. The library exported the same **31** PSVI entry points as the previous local build, loaded successfully in Toolbox and reported host FFI ABI **6**. The release artifacts are staged for a separate runtime trial.
 
 ### Linux native run on PSVI `fd9388b2`
