@@ -319,3 +319,19 @@ The 384 MiB run reported the watched shader in a carried refusal before it could
 I matched compute module `31cbcc0156a491e6` at operation **66714** to the two indirect draws in the first affected frame. The **1,176 × 64** dispatch had a **75,262-item** predicate limit. The live binding at set 0, binding 0, array element 3 covered **48 bytes**, with a zero bias and **24-byte** stride. The validated SPIR-V's two increment-by-one atomics targeted **+4** and **+28**. Those offsets matched both the guest addresses and the host arena addresses of the two instance-count words. The normal guards observed **74,463** instances at both. The other five sampled dispatches of the module in that frame bound different output ranges. The diagnostic added no GPU reads or submissions and leaves direct before-and-after values unmeasured.
 
 I validated both captured vertex modules and found they compute `InstanceIndex − BaseInstance` before indexing per-instance data. Vulkan advances both built-ins when `firstInstance` changes. A second draw that only advances `firstInstance` therefore restarts the shader's logical numbering at zero. A split needs to carry the original logical ID into each chunk while keeping the existing per-launch limits. [Vulkan BaseInstance](https://docs.vulkan.org/refpages/latest/refpages/source/BaseInstance.html) · [Vulkan InstanceIndex](https://docs.vulkan.org/refpages/latest/refpages/source/InstanceIndex.html)
+
+### December 4 indexed-draw split fixture
+
+**Run by** [@gmankab](https://github.com/gmankab) on the Xeon E5-2670 v3 in Fedora Linux 45 Toolbox, with Lavapipe and Vulkan synchronization validation. A synthetic vertex shader placed a point for each logical instance ID. I compared one reference draw of **74,463** instances with two submissions of **65,536** and **8,927**. Both submissions in the corrected case used the original draw's base through a Vulkan specialization constant. I tested original bases of **0** and **37**.
+
+| Draw | Visible instance IDs | Comparison |
+| --- | ---: | --- |
+| Single reference draw | 74,463 | Reference image |
+| Split with the Vulkan built-in base for each submission | 65,536 | The second draw repeated the first 8,927 IDs |
+| Split with the original shader base preserved | 74,463 | Byte-for-byte equal to the reference image |
+
+Both corrected cases reported zero Vulkan validation errors. The same specialization-constant rewrite passed SPIR-V validation on the two captured vertex modules. The fixture covers instance numbering and attachment load across submissions. PSVI still needs to select the variant and check the GPU-written indexed record before each guarded split. The fixture did not measure title behavior or gameplay FPS.
+
+I separately ran the Linux native title on the RX 6800 with PSVI `af4826060` and local diagnostic `4735396f0`, which reports the full draw command for an existing guard verdict. The run used the same warm seed, 512 MiB per-frame arena and RADV 26.2.7 settings. It reached the **330 s** limit with clear host monitors, matching Btrfs counters and a detached read-only view. The six guard-ledger unit tests passed. [Upstream fixture and title report](https://git.disroot.org/flo/kyty/issues/400#issuecomment-389159)
+
+The indexed-draw clamps did not recur. Three indirect thread-count commands for modules `563607b3e12096a0` and `f87a331f26dd6bf3` instead had `0xffffffff` in the GPU-side Z field and exceeded the global dispatch limits. The first partial report came at **189.8 s**. The following reports through **325.6 s** counted **223 partial** and **zero complete** presentations, and **53,792 of 485,446** operations lowered. The diagnostic run leaves the source of these Z values and the effect of an indexed split on the title unverified.
