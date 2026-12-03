@@ -71,3 +71,18 @@ The matched runs exercised Kyty's native renderer. Its buffer cache reads `KYTY_
 ## Controller ABI check
 
 REA matched two calls in the local title to `scePadReadState`. One caller runs its input callback only after the read succeeds and the returned controller is marked connected. A compilation check against AnyKyty's public `PadData` declaration confirmed that `connected` is at byte offset `0x4c`. Future player-control samples can check for a successful, connected read before using image changes to verify movement. [Public pad struct](https://github.com/simnJS/AnyPS5/blob/31dfb8e962f9cdfc00e31a788f43ec932f128671/core/libs/SceTypes.hpp#L1178-L1210)
+
+## Merged Kyty playthrough
+
+**Run by** [@gmankab](https://github.com/gmankab) on the RX 6800 with Fedora Linux 45, host RADV 26.2.6, and kernel 7.3.3. I built Kyty main at `4ec06e53`, including the DMA-BUF retirement fix. The guarded Linux native run used the same copied Prologue seed, a read-only package, and the memfd-enabled settings above. The runtime logged **64 sampled successful DMA-BUF imports**. The memory tracker and two targeted compute tests passed. The larger buffer-cache fixture reproduced the same sampled-depth failure on this build and on the earlier control build. [Merged Kyty source](https://git.disroot.org/flo/kyty/commit/4ec06e53f4dd3cca7f9f632a5c84acf5ac3768da)
+
+| Scene | Window | Completed presentations | Presentations per second | P95 spacing |
+| --- | ---: | ---: | ---: | ---: |
+| Parking-lot cinematic | 30 s | 102 | **3.40** | 350 ms |
+| Stationary Prologue bunkroom with the movement prompt | 24 s | 28 | **1.17** | 1,033 ms |
+
+The parking-lot sample recorded 23,734 zero-copy read waits, including 16,245 encounters with an open submission. The 11 complete two-second reports in the bunkroom sample recorded 18,300 zero-copy read waits, including 15,533 encounters with an open submission. Their summed wait time was **27.55 s** across threads, and they recorded 401 buffer readbacks. The command-chunk reports put zero of the measured read waits inside the command-chunk pool during those samples.
+
+After the bunkroom measurement, opposing controller inputs moved the right window edge from **814 → 765 → 797 px** in the 1280-pixel captures. Backward movement input dismissed the tutorial prompt, and the view progressed from the window to the bunkroom door. This verifies camera control in the Prologue.
+
+Later in the run, AMDGPU logged a graphics-ring timeout attributed to the emulator and recovered the ring. Kyty reported Vulkan device loss. PCIe errors appeared during kernel state capture, before the logged timeout line. The initiating fault remains unverified. The guard stopped the run, the read-only view detached, and Niri stayed active. No fresh save appeared. This run used xmem throughout. A matched merged-build control and a controllable open-world measurement remain pending.
