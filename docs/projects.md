@@ -376,6 +376,8 @@ The **10:21 local** read-only Fluxer scan covered **36 channels** and **320 new 
 
 The **10:51 local** read-only Fluxer scan covered **36 channels** and **283 new messages**. Its one repository link was Regaliant, a Windows relinking project for another PS5 title. The GitHub sweep found a current AnyKyty fork with descriptor limit and cube-array test changes. It had **zero stars**, **zero forks**, **410 listed contributors** including inherited history, and **zero open pull requests**. The public GitHub, Reddit, and X results added no verified RX 6800 Linux native open-world measurement. [Descriptor limit revision](https://github.com/klosixgaming-arch/AnyPS5-AnyKyty/commit/51c017317a0ae31f0c537e07ec69b890f3575fa6) · [Regaliant scope](https://github.com/SulphurS16/Regaliant)
 
+The **11:15 local** read-only Fluxer scan covered **36 channels** and **247 new messages**. Its one repository link was the already tracked VIctory-xmem. GitHub reported **1,594 stars**, **360 forks** and **58 open pull requests** for the Xbox project. The GitHub, Reddit and X checks added no source with verified Linux native PS5 open-world footage on the RX 6800. [VIctory-xmem source](https://github.com/lobomfz/VIctory-xmem/commit/842767a8e4a51ba3e342355176dd91e7d4d5147b)
+
 ## PS5 and Xbox storage comparison
 
 The 201.64 GiB PS5 package and Xbox working directory reside on the same Btrfs volume with `compress=zstd:8`. Btrfs applies compression to extents. `compsize` measured a physical-to-uncompressed extent ratio of about 100.0% for the PS5 package and 99.8% for the Xbox directory.
