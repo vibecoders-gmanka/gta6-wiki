@@ -50,7 +50,7 @@ Other full-suite findings had separate reports for the PR readiness check, the p
 
 ## DMA-BUF and sparse memory
 
-The game-free Vulkan query found `memoryTypeBits = 0x7ad` and 64 KiB alignment for a 32 MiB sparse buffer. Two allowed types were both host-visible and device-local on the card's 256 MiB BAR heap. The query logged no Vulkan validation errors. The result covers memory requirements for this buffer. The full AnyKyty mirror still needs a binding test.
+The game-free `vkGetDeviceBufferMemoryRequirements` query found `memoryTypeBits = 0x7ad` and 64 KiB alignment for a 32 MiB buffer description with sparse binding and sparse residency flags. Two allowed types were both host-visible and device-local on the card's 256 MiB BAR heap. The probe queried requirements without creating or binding the buffer and logged no Vulkan validation errors. The full AnyKyty mirror still needs a binding test. [Vulkan reference](https://docs.vulkan.org/refpages/latest/refpages/source/vkGetDeviceBufferMemoryRequirements.html)
 
 I compared host DMA-BUF and staging with a fixed seed, five alternating paired rounds, and 48 measured samples per arm per round after eight warm-ups. Every copied word matched its expected value, including when the input was reused after GPU completion. The separate validation run repeated all 1,920 measured samples and logged no VUIDs. These figures are for copying small buffers, with no game running.
 
