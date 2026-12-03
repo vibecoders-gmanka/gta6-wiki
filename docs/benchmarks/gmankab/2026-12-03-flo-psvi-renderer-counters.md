@@ -265,3 +265,14 @@ I ran all **14** `psvi-walk` tests on exact PR #463 head `c28b9ea2` in the Fedor
 ### Pre-decoded descriptor walks
 
 **Run by** [@gmankab](https://github.com/gmankab) on the Xeon E5-2670 v3 in Fedora Linux 45 Toolbox. Exact PR #464 head `fc09817a1f62` passed 12 `psvi-walk` tests and three targeted `psvi-resolve` shadow tests. A single release run over one million synthetic stages and 64 descriptor tables measured **0.944 to 0.704 µs per stage** across all shapes and **1.232 to 0.833 µs** for the six eligible shapes. The shadow pass recorded **666,667** decoded stages, **333,333** fallbacks and **zero** mismatches. These timings cover generated CPU workloads. [Kyty exact-head test report](https://git.disroot.org/flo/kyty/pulls/464#issuecomment-389035)
+
+### December 4 matched loading-screen runs
+
+**Run by** [@gmankab](https://github.com/gmankab) on the RX 6800, Xeon E5-2670 v3, Fedora Linux 45 and Toolbox RADV 26.2.7. I compared upstream PSVI `af482606` with a fresh control run on `fd9388b2`. Both used the same checksummed Linux native Kyty executable and warm seed, the same automated Continue input, synchronous compilation, polling waits, deferred GPU-dependent operations and `KYTY_VK_GUEST_BACKING=0`. REA checked the linked renderer's ELF dependencies. Toolbox loaded it with FFI ABI 6 and the same 31 public PSVI symbols as the control. The measured run used the matching shader translator archive and header after an initial build had linked the stub. [Updated PSVI source](https://git.disroot.org/flo/kyty/commit/af4826060ebdf0e0d15aad55bcd52248ac9e8e03) · [Control source](https://git.disroot.org/flo/kyty/commit/fd9388b26727345aa2fd1ceef35ca9009bcbaf4b)
+
+| Renderer | Run limit | Continue first matched | Loading-screen presents in reports from 130–260 s | GPU-dependent operations in those reports | 3D scene reached |
+| --- | ---: | ---: | ---: | ---: | --- |
+| `af482606` | 480 s | 95.7 s | 4,983 | 0 | No |
+| `fd9388b2` | 270 s | 95.8 s | 4,898 | 0 | No |
+
+The last screenshots in both runs showed the illustrated loading screen. Both runs reached their time limits, the GPU and storage monitors logged zero incidents, the Btrfs device error counters were unchanged, and both read-only package views detached. A separate ARM64 kernel build was using the host CPU during both runs. The earlier `fd9388b2` run reached partial 3D scene presentation at 130.1 s. The fresh control did not reproduce that transition. The two loading-screen runs leave the effect of this renderer update on 3D rendering and open-world FPS unresolved. [Earlier PSVI world-rendering report](https://git.disroot.org/flo/kyty/issues/400#issuecomment-388981)
