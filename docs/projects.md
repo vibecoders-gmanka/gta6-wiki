@@ -468,6 +468,10 @@ The **01:34 local, December 4** read-only Fluxer sweep covered **36 channels**, 
 | MastaG/KytyPS5-Native | 11 | 3 | 104 | 0 / 7 |
 | HerrBeef/KytyPS5-BC250 | 0 | 0 | 125 | 0 / 1 |
 
+The **02:26 local, December 4** read-only Fluxer sweep covered **36 channels**, **1,203 messages** and **nine repository links**. It surfaced Xbox runtime projects and no new PS5 source for the RX 6800. The GitHub check also found Kestrel, a KytyPS5 fork whose README names an RTX 3060 reference system. It supplied no GTA VI open-world benchmark. [Kestrel](https://github.com/Yugendren/Kestrel)
+
+BC-250 PS5 reports remain a separate hardware path. MastaG records a dense-city test in its latest asset lookahead change, and the HelixSR fork reports about 30 rendered FPS on a BC-250. Its backend uses the BC-250's PS5-derived APU. The public results checked here leave open-world gameplay on the RX 6800 and its Linux Vulkan renderer unverified. [BC-250 dense-city change](https://github.com/MastaG/KytyPS5-Native/commit/fab381d1fbed5736dfffe2157af75e1c48273189) · [BC-250 gameplay report](https://github.com/superkeka/KytyPS5-Native/issues/43) · [HelixSR BC-250 measurements](https://github.com/dmorazasanchez/KytyPS5-Native---BC-250-HelixSR-#gta-vi-on-cachyos)
+
 ## PS5 and Xbox storage comparison
 
 The 201.64 GiB PS5 package and Xbox working directory reside on the same Btrfs volume with `compress=zstd:8`. Btrfs applies compression to extents. `compsize` measured a physical-to-uncompressed extent ratio of about 100.0% for the PS5 package and 99.8% for the Xbox directory.
