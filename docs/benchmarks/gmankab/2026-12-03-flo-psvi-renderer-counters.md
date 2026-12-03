@@ -187,3 +187,14 @@ From **157.6–475.6 s**, the renderer counted **265** guest flips, **265** part
 The two indexed draw records again requested **74,463** instances, with zero in each guest snapshot. Both 20-byte records overlapped the same earlier 48-byte planned write from compute module `31cbcc0156a491e6`. The retained same-frame command-processor ledger contained no overlapping entry. The producer's cached SPIR-V passed validation and contains two atomic increments by one. The exact writer of each instance-count word remains unverified.
 
 The largest refusal chain in this run started separately, when the loop budget rejected compute module `dedb5b342c5fd85d`. The final root report attributed **984,673** later dependencies to it. The cached module passed SPIR-V validation and has one loop. The `175.3–475.1 s` report interval counted **351** guest flips, **351** partial presentations and **zero** complete presentations. The run reached its **480 s** limit with both host guards clear, and the read-only package view detached. This run used `KYTY_VK_GUEST_BACKING=0` and produced no open-world FPS result. [Guard feedback reported upstream](https://git.disroot.org/flo/kyty/issues/400#issuecomment-388834)
+
+### Delaying reservation until the operation uses the descriptor
+
+**Run by** [@gmankab](https://github.com/gmankab) on Fedora Linux 45, Xeon E5-2670 v3, Radeon RX 6800 and Toolbox RADV 26.2.7. I applied PR #448 at `368a94a7` to the guard-history build. Both arms used the same warm cache seed, ABI 1.8 translator, synchronous shader compilation and polling waits. The Continue matcher hit at **49.4 s** in the control and **48.9 s** in the candidate. The candidate FFI suite passed **196** tests with **three** ignored. REA found the same 31 ELF dynamic exports in the two renderer builds. [Kyty PR and RX 6800 report](https://git.disroot.org/flo/kyty/pulls/448#issuecomment-388862)
+
+| Build | Report interval after the first partial frame | Partial frames | Complete frames | Arena merge flushes at last report |
+| --- | --- | ---: | ---: | ---: |
+| Control | 175.3–475.1 s | 351 | 0 | 91 |
+| PR #448 | 303.5–475.2 s | 183 | 0 | 438 |
+
+The renderer reported **320 MiB** of skipped arena reservations in the control and **15,627 MiB** in the candidate. These are rejected reservation requests. The upfront reservation median was **5.61** and **6.73 ms per guest flip**, respectively, across the reported intervals. The operation timing also includes reservations at the point of use. The candidate entered the heavier rendering phase later and encountered a different dominant refusal, an indirect compute record the guard suppressed after reading **72,224** groups. The two runs reached the **480 s** limit with both host guards clear and detached read-only package views. They leave the effect on open-world FPS unmeasured.
