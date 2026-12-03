@@ -367,6 +367,8 @@ The **08:05 local** read-only Fluxer scan covered **38 channels**, **1,575 messa
 
 The **08:34 local** read-only Fluxer scan covered **38 channels**, **1,575 messages**, and **ten repository links**. MastaG's KytyPS5-Native `bc250` branch reached `018752a7`, which caches SDL controller-type lookups in the DualSense haptics path. GitHub listed **seven stars**, **two forks**, **104 listed contributors** including inherited history, and **zero open PRs out of six**. A fresh Reddit check still surfaced Beta 11 footage from a BC-250. The Fluxer, GitHub, Reddit, and X checks yielded no new PS5 source with verified RX 6800 open-world gameplay. [MastaG revision](https://github.com/MastaG/KytyPS5-Native/commit/018752a7bed2ad154c16e2c5e899d44349afcaf8) · [BC-250 report](https://www.reddit.com/r/BC250Gaming/comments/1y9dg96/gta_vi_running_on_the_amd_bc250_cachyos_kytyps5/)
 
+The **09:41 local** read-only Fluxer scan covered **38 channels**, **1,580 messages**, and **ten repository links**. The accompanying GitHub, Reddit, and X checks found no new RX 6800 open-world verification. Flo's PSVI branch advanced to `e4f5b9ba` with texture staging changes, walk-cache statistics and fixes to the decision harness. AnyKyty remained at `db7808f9`. [PSVI follow-ups](https://git.disroot.org/flo/kyty/pulls/440) · [PSVI revision](https://git.disroot.org/flo/kyty/commit/e4f5b9ba24daa642c81b49f816053885f5e89800)
+
 ## PS5 and Xbox storage comparison
 
 The 201.64 GiB PS5 package and Xbox working directory reside on the same Btrfs volume with `compress=zstd:8`. Btrfs applies compression to extents. `compsize` measured a physical-to-uncompressed extent ratio of about 100.0% for the PS5 package and 99.8% for the Xbox directory.
