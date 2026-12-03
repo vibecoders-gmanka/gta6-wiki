@@ -388,6 +388,8 @@ GitHub's PS5 follow-up found newer speculative SRT and hardware ray-query change
 
 The **13:07 local** read-only Fluxer scan covered **36 channels** and **281 new messages**, with zero repository links. The Gurtgg fork's updated default branch was behind current AnyKyty with zero commits ahead. On Disroot, PSVI PR #448 moves reservation of GPU-dependent buffer ranges to the point where the resolved descriptor is used. The author's hardware cost measurement was pending. No new RX 6800 Linux native open-world result surfaced in the public searches. [Gurtgg head](https://github.com/gurtgg/AnyPS5-simnJS/commit/9f9f86c0a520c0ed4c53b2f262aa7ddf659bfe45) · [PSVI reservation change](https://git.disroot.org/flo/kyty/pulls/448)
 
+The **13:35 local** read-only Fluxer scan covered **36 channels** and **298 new messages**. Its repository link was Nextena, a VIctory-derived Xbox Series runtime tuned for Radeon cards on Windows. The pinned source had **four stars**, **zero forks**, **one author in the sampled commit history** and **zero PRs**. The public GitHub, Reddit and X searches yielded no new verified RX 6800 Linux native PS5 open-world measurement. [Nextena source and platform requirements](https://github.com/xSavunBeyHD/Nextena/tree/1534ba3e50974018615b390caa336a1537796704)
+
 ## PS5 and Xbox storage comparison
 
 The 201.64 GiB PS5 package and Xbox working directory reside on the same Btrfs volume with `compress=zstd:8`. Btrfs applies compression to extents. `compsize` measured a physical-to-uncompressed extent ratio of about 100.0% for the PS5 package and 99.8% for the Xbox directory.
