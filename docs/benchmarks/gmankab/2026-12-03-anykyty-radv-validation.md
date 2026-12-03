@@ -179,6 +179,8 @@ I extended the shader probe to call the renderer's object reader with an eight-b
 
 The successful replays logged 14 insertions of the Khronos validation layer. Their logs showed zero VUIDs, synchronization hazards and GPU resets. The pass applies to the callback-disabled configuration. AnyKyty's independent CI comparison for the underlying split-backing PR still shows two ASan cases that passed in the exact base run and failed in the PR run. [PR CI comparison](https://github.com/simnJS/AnyPS5/pull/756#issuecomment-7376221241)
 
+A follow-up ran the formatted-buffer replay on the same GPU and Toolbox driver with a **2 GiB mirror backed by one Vulkan buffer**. The callback-enabled arm stopped at the same userspace RADV allocation site as the original **217-buffer** arm. With the callback disabled, the one-buffer replay passed in **1.54 seconds** with Khronos synchronization validation and zero VUIDs or synchronization hazards. The retained child logs from the three original CTest timeouts also report that allocation failure. Reducing the buffer count did not change the callback-enabled outcome. [Single-buffer control](https://github.com/simnJS/AnyPS5/issues/736#issuecomment-7377008310) · [Earlier Linux callback change](https://github.com/simnJS/AnyPS5/pull/645)
+
 ### Linux native startup with split storage and DMA-BUF
 
 **Run by** [@gmankab](https://github.com/gmankab) on the RX 6800 with Fedora Linux 45 and host RADV 26.2.6. I ran two four-minute cold starts from the same saved state and runtime build, with the shader cache disabled. A local opt-in enabled split storage in both runs. The only runtime setting I changed between the runs was `KYTY_HOST_IMPORT_DMA_BUF`. Both created an **864 GiB** virtual mirror across **217** sparse Vulkan buffers, passed the earlier **5,434 MiB** reservation failure, advanced through Continue, and reached the animated loading screen. [AnyKyty startup report](https://github.com/simnJS/AnyPS5/issues/736#issuecomment-7375902731)
@@ -207,6 +209,8 @@ Both processes reached the time limit with loading artwork still on screen. Khro
 | 465–520 | 6.45 | 81.95% | 12 |
 
 One thread with the host name `title-linux` used 98.1–98.5% of a CPU core in the first two intervals. The frame profiler recorded zero new pipeline compilations in those intervals. Process-wide read counters increased by 3.1 MiB during 115 seconds of early sampling and 499.1 MiB during 25 seconds of later sampling. These counters include cached reads and other file descriptors. The host sampling identifies the hot thread by ID. Its function and reason for using a core remain unverified.
+
+A later run intended to resolve the hot thread's instruction samples was interrupted. The game scope outlived the profiler and the watchdog processes. I stopped the game scope, detached the read-only package view, and verified unchanged Btrfs device error counters. The incomplete profile has no usable samples.
 
 ### Exact non-fault readback with a valid mirror
 
