@@ -60,7 +60,7 @@ In nine complete two-second reports from this sample, the policy reduced zero-co
 
 ### DMA-BUF retirement check
 
-I built a synthetic regression that queues a GPU read and then returns the imported range to VRAM. REA's inspection of the compiled candidate confirmed that it checks for a pending read and waits before marking the guest memory writable. The matched RX 6800 comparison is pending. This check provides no gameplay performance result.
+I ran a synthetic regression that queues a GPU read and then returns the imported range to VRAM. On the RX 6800, the stock DMA-BUF arm reached the retirement assertion with a pending GPU read and failed. The patched DMA-BUF arm passed, including verification of the original value after the CPU rewrote the guest alias. The stock and patched VRAM controls also passed. Every arm used RADV 26.2.7 and Khronos validation 1.4.350. All four logs had zero VUIDs and the host GPU guard stayed clear. REA found the pending-read check and wait in the candidate executable. This test measures memory ordering. [Kyty retirement fix](https://git.disroot.org/flo/kyty/pulls/434)
 
 The standalone memory tracker test also failed to link because it references the title metadata lookup. I added a no-title response to the test fixture. The target then linked and its CTest passed in **2.69 s** on the Xeon E5-2670 v3 in Fedora Linux 45 Toolbox. [Kyty test fix](https://git.disroot.org/flo/kyty/pulls/431)
 
