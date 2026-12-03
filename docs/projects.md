@@ -482,6 +482,8 @@ The **03:57 local, December 4** read-only Fluxer scan covered **36 channels**, *
 
 At **04:11 local, December 4**, Flo's PSVI included the RADV dependency-tracking change and the opt-in exact dispatch split from this wiki's tests. It also included a validate-mode change for skipped async shader writers and additional descriptor-walk diagnostics. The latest warm reset experiment still produced zero complete world frames after the transition. It used the preceding PSVI base. [RADV merge](https://git.disroot.org/flo/kyty/pulls/477) · [Exact dispatch merge](https://git.disroot.org/flo/kyty/pulls/482) · [PSVI revision](https://git.disroot.org/flo/kyty/commit/ef350d70af9397f49a229e63a587e451f85f7715)
 
+Flo's later RX 7900 XTX study reports **zero presented world frames out of 3,245** with the default `refuse` policy. The reported **6.2 guest flips per second** measures submitted frames. The study also tracks the remaining descriptor-walk failures under validate. [Linux RADV study](https://git.disroot.org/flo/kyty/pulls/485)
+
 ## PS5 and Xbox storage comparison
 
 The 201.64 GiB PS5 package and Xbox working directory reside on the same Btrfs volume with `compress=zstd:8`. Btrfs applies compression to extents. `compsize` measured a physical-to-uncompressed extent ratio of about 100.0% for the PS5 package and 99.8% for the Xbox directory.
