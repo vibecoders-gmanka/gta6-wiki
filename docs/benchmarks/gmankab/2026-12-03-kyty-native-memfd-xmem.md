@@ -92,3 +92,14 @@ Later in the run, AMDGPU logged a graphics-ring timeout attributed to the emulat
 I checked 146 archived emulator log tails. Nine contained end-of-run GPU breadcrumbs. Seven, including the xmem-enabled run above, stopped in the same sequence of three pixel shaders. The latest run stopped at the earlier of two observed boundaries in that sequence. It had no buffer-destruction warning for the guest range named in five of the older logs. The markers identify nearby work. They leave the initiating GPU fault unverified.
 
 The merged Kyty shader checker emitted the archived vertex program and all three pixel programs on the CPU. The default memory-walk limit and the explicit no-limit check produced byte-identical output for those four programs. The three pixel programs contained 13–14 loops in their guest control-flow graphs. A separate diagnostic limit targeted the first two pixel programs in the shared sequence and changed only those two modules. All outputs passed Vulkan 1.3 SPIR-V validation. This check measured translation and byte identity. It left the diagnostic limit's gameplay effect unmeasured. [Kyty shader sources](https://git.disroot.org/flo/kyty/commit/4ec06e53f4dd3cca7f9f632a5c84acf5ac3768da)
+
+### Matched xmem-off control on the merged build
+
+**Run by** [@gmankab](https://github.com/gmankab) on the same RX 6800 and host RADV 26.2.6. The two runs used the same `4ec06e53` executable, checksummed save and cache seed, and read-only package. Continue landed within **0.70 s** of the other launch's time. Each measurement covers **24 seconds** of the same fixed bunkroom camera and movement prompt, confirmed in five captures per setting. The control had no DMA-BUF admissions. A low-priority AnyKyty build was running alongside the control.
+
+| Xmem | Completed presentations | Presentations per second | P95 spacing | Buffer readbacks |
+| --- | ---: | ---: | ---: | ---: |
+| Off | 19 | **0.79** | 1,700 ms | 3,149 |
+| On | 28 | **1.17** | 1,033 ms | 401 |
+
+The readback counts cover 11 complete two-second reports per setting. Their summed readback handler time fell from **2.76 s to 0.64 s**. The enabled sample recorded **18,300** zero-copy read waits with **27.55 s** summed across threads. The control stopped immediately after the stationary sample, exited normally, and detached the package. The kernel and storage checks were clear. This is one measurement per setting in the Prologue. Controllable open-world FPS remains unmeasured.
