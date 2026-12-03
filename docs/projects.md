@@ -460,6 +460,14 @@ Flo's PSVI advanced to `af4826060`. The branch includes the serial resolve chang
 
 The **01:00 local, December 4** read-only Fluxer check covered **36 channels**, **1,218 messages** and **14 repository links**. VIctory-Linux targets Xbox on RADV and its checked revision returns descriptor slots after their submissions complete. GitHub listed **two stars**, **zero forks**, **111 listed contributors** including inherited history, and **zero PRs**. WalkerNative and victory-polaris also target Xbox. The public GitHub, Reddit and X searches supplied no new reproducible RX 6800 PS5 open-world result. [VIctory-Linux revision](https://github.com/LloydNicholson/VIctory-Linux/commit/2bde0309ac12452cae465580aa7f4c832e1d828a) · [WalkerNative revision](https://github.com/PandaWalk6/WalkerNative/commit/5feed4ed0020d1c8f43d839729953aaf0a517c8f) · [victory-polaris revision](https://github.com/kalinizer/victory-polaris/commit/6e9b9d6f706a6b022d43a98339f768585b081efd)
 
+
+The **01:34 local, December 4** read-only Fluxer sweep covered **36 channels**, **1,212 messages** and **10 repository links**, all to Xbox projects. GitHub surfaced two BC-250 updates. MastaG's `bc250` branch set the PS5 title's asset-read lookahead to three based on the contributor's dense-city test. HerrBeef's fork added automatic title-patch selection in the BC-250 launcher. These changes have BC-250 evidence. The Reddit and X sweep supplied no additional reproducible RX 6800 PS5 open-world test. [MastaG lookahead change](https://github.com/MastaG/KytyPS5-Native/commit/fab381d1fbed5736dfffe2157af75e1c48273189) · [HerrBeef launcher change](https://github.com/HerrBeef/KytyPS5-BC250/commit/2af1b679376eb85f20370bfc106be761cd98a739)
+
+| BC-250 repository | Stars | Forks | Listed contributors | Open / total PRs |
+| --- | ---: | ---: | ---: | ---: |
+| MastaG/KytyPS5-Native | 11 | 3 | 104 | 0 / 7 |
+| HerrBeef/KytyPS5-BC250 | 0 | 0 | 125 | 0 / 1 |
+
 ## PS5 and Xbox storage comparison
 
 The 201.64 GiB PS5 package and Xbox working directory reside on the same Btrfs volume with `compress=zstd:8`. Btrfs applies compression to extents. `compsize` measured a physical-to-uncompressed extent ratio of about 100.0% for the PS5 package and 99.8% for the Xbox directory.
