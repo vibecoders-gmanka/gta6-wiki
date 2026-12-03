@@ -232,6 +232,8 @@ The updated run progressed through later loading artwork and into first-scene sh
 
 The title passed the earlier mirror-address check. The trace recorded **16 image-heap fills** through the first heap statistics report that included scene work and a peak of **6,589 dispatches** in one profiler frame. It exited with status **139** after **308 seconds**. The last compositor capture was black. REA decoded the faulting instruction as a direct write to address zero. The caller also contains a deliberate fault path, which makes a fatal guest check plausible. The condition that triggered it is still unverified. Khronos validation 1.4.350 recorded zero VUIDs with synchronization validation disabled. Both host guards stayed clear, and the read-only package view detached.
 
+I followed the caller in REA and matched its PLT calls against the ELF relocations and Kyty's exported symbol names. The path reads the cycle counter around a one-second `sceKernelUsleep` and decrements a retry counter when the monitored value stays unchanged. That supports the watchdog interpretation. This static check leaves the monitored work and the reason it stopped progressing unverified.
+
 Seven focused CTest cases passed in each layout with Toolbox RADV 26.2.7, Khronos synchronization validation 1.4.350, and the memory-report callback disabled. The split-layout logs contained zero VUIDs and zero synchronization hazards. The single-buffer run logged **12** size-limit VUIDs because its logical **864 GiB** backing exceeded the reported per-buffer limit. These fixtures and the title trace do not establish controllable gameplay or open-world frame rate. [AnyKyty report](https://github.com/simnJS/AnyPS5/issues/736#issuecomment-7378332113)
 
 #### Warm pipeline cache and GPU recovery
