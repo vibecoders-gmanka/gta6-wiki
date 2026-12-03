@@ -261,3 +261,7 @@ The earlier unmodified run peaked at **15,691 MiB** of anonymous RSS and lacked 
 ### Shader resource walker control-flow pruning
 
 I ran all **14** `psvi-walk` tests on exact PR #463 head `c28b9ea2` in the Fedora Linux 45 Toolbox on the Xeon E5-2670 v3. The two new tests check that removing pass-through blocks preserves the reference outputs, and that loop headers and Phi edges keep their visits. Both passed. This was a CPU fixture run. The title and GPU were outside its measurement scope. [Kyty walker PR](https://git.disroot.org/flo/kyty/pulls/463)
+
+### Pre-decoded descriptor walks
+
+**Run by** [@gmankab](https://github.com/gmankab) on the Xeon E5-2670 v3 in Fedora Linux 45 Toolbox. Exact PR #464 head `fc09817a1f62` passed 12 `psvi-walk` tests and three targeted `psvi-resolve` shadow tests. A single release run over one million synthetic stages and 64 descriptor tables measured **0.944 to 0.704 µs per stage** across all shapes and **1.232 to 0.833 µs** for the six eligible shapes. The shadow pass recorded **666,667** decoded stages, **333,333** fallbacks and **zero** mismatches. These timings cover generated CPU workloads. [Kyty exact-head test report](https://git.disroot.org/flo/kyty/pulls/464#issuecomment-389035)
