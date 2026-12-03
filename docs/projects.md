@@ -380,6 +380,8 @@ The **11:15 local** read-only Fluxer scan covered **36 channels** and **247 new 
 
 The **11:43 local** read-only Fluxer scan covered **36 channels** and **364 new messages**. Its one repository link was VILauncher, which builds and launches community projects on Linux, macOS and Windows. GitHub listed **932 stars**, **96 forks**, **17 contributors** and **zero open pull requests out of 111**. The GitHub, Reddit and X searches yielded no new verified RX 6800 Linux native PS5 open-world measurement. [Launcher source](https://github.com/dazacode/vilauncher/tree/d483a9cd7e4200461bf5c410b3a1de289018c394)
 
+The **12:10 local** read-only Fluxer scan covered **36 channels** and **267 new messages**, with zero repository links. GitHub and X yielded no new PS5 runtime source for this setup. A Reddit thread relayed a KytyPlus menu and setup run on an RX 6700 XT, followed by a device loss during loading. The reporter attributed the test to another person and provided no measured FPS. [KytyPlus report](https://www.reddit.com/r/emulators/comments/1yb2gpj/gta_vi_on_kytyplus_reportedly_reaches_the_main/)
+
 ## PS5 and Xbox storage comparison
 
 The 201.64 GiB PS5 package and Xbox working directory reside on the same Btrfs volume with `compress=zstd:8`. Btrfs applies compression to extents. `compsize` measured a physical-to-uncompressed extent ratio of about 100.0% for the PS5 package and 99.8% for the Xbox directory.
