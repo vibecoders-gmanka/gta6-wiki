@@ -454,6 +454,10 @@ The GitHub Kyty repository advanced from `61db2f88` to `86a5da13`. The four comm
 | [kleinergoo7/KytyPS5-standalone](https://github.com/kleinergoo7/KytyPS5-standalone/tree/2e55f14bcd8b4b542f84c4862799de25a5315c00) | `2e55f14b`, direct read-only package streaming | 0 | 0 | 121 | 0 / 0 |
 | [kleinergoo7/KytyPS5-chenxiao07](https://github.com/kleinergoo7/KytyPS5-chenxiao07/tree/216ce7f16795fd1a2d83fd011585989152982725) | `216ce7f1`, the same performance-branch revision already tracked above | 0 | 0 | 56 | 0 / 0 |
 
+The **00:22 local, December 4** read-only Fluxer check covered **36 channels** and **12 repository links**. VIctory-xmem's Xbox source was at `00aa4d38`, with pipeline cache lock and warm-start changes. GitHub listed **1,795 stars**, **405 forks**, **61 listed contributors**, and **54 open PRs out of 224**. These source checks supplied no new RX 6800 PS5 open-world benchmark. [VIctory-xmem revision](https://github.com/lobomfz/VIctory-xmem/commit/00aa4d38820e94c2f85d14dcf93ee7e12d9d735f)
+
+Flo's PSVI advanced to `af4826060`. The branch includes the serial resolve changes, the default-off shader branch-union option, and image-heap coverage for the descriptor-walker fixtures. Flo's native Kyty `main` stayed at `4ec06e53`. The December 4 title run used native Kyty. [PSVI head](https://git.disroot.org/flo/kyty/commit/af4826060ebdf0e0d15aad55bcd52248ac9e8e03) · [Serial resolve](https://git.disroot.org/flo/kyty/pulls/465) · [Branch union](https://git.disroot.org/flo/kyty/pulls/468) · [Image-heap walk fixtures](https://git.disroot.org/flo/kyty/pulls/467)
+
 ## PS5 and Xbox storage comparison
 
 The 201.64 GiB PS5 package and Xbox working directory reside on the same Btrfs volume with `compress=zstd:8`. Btrfs applies compression to extents. `compsize` measured a physical-to-uncompressed extent ratio of about 100.0% for the PS5 package and 99.8% for the Xbox directory.
