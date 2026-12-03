@@ -103,3 +103,7 @@ The merged Kyty shader checker emitted the archived vertex program and all three
 | On | 28 | **1.17** | 1,033 ms | 401 |
 
 The readback counts cover 11 complete two-second reports per setting. Their summed readback handler time fell from **2.76 s to 0.64 s**. The enabled sample recorded **18,300** zero-copy read waits with **27.55 s** summed across threads. The control stopped immediately after the stationary sample, exited normally, and detached the package. The kernel and storage checks were clear. This is one measurement per setting in the Prologue. Controllable open-world FPS remains unmeasured.
+
+### Presentation accounting
+
+REA resolved two direct VideoOut submissions in a function from the local PS5 title's Linux native ELF. Both passed the blank buffer index. The function then checked the pending flip count and slept for a millisecond between checks. Kyty implements that index as a blank frame. I joined the presentation IDs from both 24-second bunkroom samples to the raw main-output trace. All **28** xmem-on and **19** xmem-off presentations had a nonnegative image buffer index. [Kyty VideoOut implementation](https://git.disroot.org/flo/kyty/src/commit/4ec06e53f4dd3cca7f9f632a5c84acf5ac3768da/src/graphics/presentation/videoOut.cpp)
