@@ -484,6 +484,8 @@ At **04:11 local, December 4**, Flo's PSVI included the RADV dependency-tracking
 
 Flo's later RX 7900 XTX study reports **zero presented world frames out of 3,245** with the default `refuse` policy. The reported **6.2 guest flips per second** measures submitted frames. The study also tracks the remaining descriptor-walk failures under validate. [Linux RADV study](https://git.disroot.org/flo/kyty/pulls/485)
 
+The **04:36 local, December 4** read-only Fluxer scan covered **36 channels**, **1,117 messages**, and **12 repository links**. Its runtime links targeted Xbox. The GitHub, Reddit and X checks supplied no additional RX 6800 PS5 open-world result. Flo's PSVI reached `e6250b19`, which names the failing check when the descriptor walker gives up. AnyKyty opened proposals to retain mirror blocks that fault again after eviction and to avoid a full-memory synchronization when a buffer base occupies the last user register. Their public hardware reports use NVIDIA GPUs. [PSVI diagnostic merge](https://git.disroot.org/flo/kyty/pulls/487) · [AnyKyty re-fault change](https://github.com/simnJS/AnyPS5/pull/787) · [AnyKyty buffer reach change](https://github.com/simnJS/AnyPS5/pull/790)
+
 ## PS5 and Xbox storage comparison
 
 The 201.64 GiB PS5 package and Xbox working directory reside on the same Btrfs volume with `compress=zstd:8`. Btrfs applies compression to extents. `compsize` measured a physical-to-uncompressed extent ratio of about 100.0% for the PS5 package and 99.8% for the Xbox directory.
