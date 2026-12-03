@@ -363,6 +363,8 @@ The **07:08 local** read-only Fluxer scan covered **38 channels**, **1,207 messa
 
 VIctory-xmem reached `8fd0a702` with **1,553 stars**, **345 forks**, **48 listed contributors**, and **60 open PRs out of 170**. Its merged cache preparation change makes the worker count configurable and drops the per-file sync by default. With more workers and sync disabled, the author reported about **114 prepared pipelines/s**, up from **16–32** on the same RX 9070 XT and Btrfs setup. Both settings changed in that comparison. This measures Xbox cache preparation. [Source revision](https://github.com/lobomfz/VIctory-xmem/commit/8fd0a70277d26be2cde65fa2a5b40b97cc030f69) · [Cache preparation measurements](https://github.com/lobomfz/VIctory-xmem/pull/270)
 
+The **08:05 local** read-only Fluxer scan covered **38 channels**, **1,575 messages**, and **nine repository links**. It surfaced `Tim-van-Oudheusden/VIctory-xmem-RDNA3`, an Xbox fork with **two stars**, **zero forks**, **28 listed contributors** including inherited history, and **zero PRs**. Its README at `6a4937a6` reports about **30 FPS at 2560×1440** in the Xbox open world on the RX 7900 XT with Proton. The scan and accompanying public searches yielded no new PS5 source with verified RX 6800 open-world gameplay. [Fork README](https://github.com/Tim-van-Oudheusden/VIctory-xmem-RDNA3/blob/6a4937a6f9d5606a15fd2865eaec66c49a420c35/README.md)
+
 ## PS5 and Xbox storage comparison
 
 The 201.64 GiB PS5 package and Xbox working directory reside on the same Btrfs volume with `compress=zstd:8`. Btrfs applies compression to extents. `compsize` measured a physical-to-uncompressed extent ratio of about 100.0% for the PS5 package and 99.8% for the Xbox directory.
