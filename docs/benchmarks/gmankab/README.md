@@ -17,6 +17,7 @@ Run by [@gmankab](https://github.com/gmankab) on the machine below. Each result 
 
 ## Reports
 
+- [December 3, 2026 · AnyKyty split mirror and DMA-BUF](2026-12-03-anykyty-split-mirror-xmem.md)
 - [December 3, 2026 · AnyKyty relative VGPR shader compilation](2026-12-03-anykyty-relative-vgpr-precook.md)
 - [December 3, 2026 · AnyKyty RX 6800 validation](2026-12-03-anykyty-radv-validation.md)
 - [December 3, 2026 · Kyty standalone package overlay fixtures](2026-12-03-kyty-standalone-package-fixtures.md)
