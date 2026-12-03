@@ -113,3 +113,15 @@ The two validation checks used Toolbox RADV 26.2.7. The startup check used the l
 **Run by** [@gmankab](https://github.com/gmankab) on the RX 6800 with Fedora Linux 45 and Toolbox RADV 26.2.7. A game-free fixture reserved **6,120 MiB** of logical window space across two **4,080 MiB** sparse buffers. The existing window allocator handled the full reservation. The fixture bound blocks on either side of the boundary, copied a distinct pattern through both buffers and verified every returned byte. It also verified a bound block at the end of the reservation. Khronos validation 1.4.350 recorded zero VUIDs and zero synchronization hazards. [Result posted to AnyKyty #705](https://github.com/simnJS/AnyPS5/issues/705#issuecomment-7359398730)
 
 This establishes capacity and transfer behavior across two buffers. The fixture uses separate mirror instances and leaves the current Linux native renderer's single-buffer addressing unchanged. Shader addresses, views and transfer scheduling still need a shared chunk layout before the title can use it.
+
+### Exact non-fault readback with a valid mirror
+
+**Run by** [@gmankab](https://github.com/gmankab) on the RX 6800 with Fedora Linux 45 and Toolbox RADV 26.2.7. I reran `kyty_shim_exact_nonfault_readback` with sparse support enabled in the fixture and a local mirror capped at 4,080 MiB. The test used the same capped runtime setup for the baseline and the cherry-picked readback PR. [Base source](https://github.com/simnJS/AnyPS5/commit/db7808f91d0812fe559831b496c2ca3abd4e0821) · [Upstream readback PR](https://github.com/simnJS/AnyPS5/pull/657)
+
+| Build | Vulkan layers | Exit | First assertion |
+| --- | --- | ---: | --- |
+| Capped baseline | Khronos validation 1.4.350 with synchronization validation | 1 | The explicit non-fault ordered readback stalled behind an unrelated adjacent DMA write. |
+| Capped baseline | Driver default | 1 | Same assertion. |
+| Capped baseline plus PR #657 | Khronos validation 1.4.350 with synchronization validation | 1 | Same assertion. |
+
+Both validated arms had zero VUIDs and zero synchronization hazards. Three host guards stayed clear. A separate CPU build ran during the baseline checks. The result covers this CP readback case. [Report on AnyKyty #721](https://github.com/simnJS/AnyPS5/issues/721#issuecomment-7370207315)
