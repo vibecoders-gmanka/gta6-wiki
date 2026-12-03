@@ -256,6 +256,12 @@ A guarded **45-second boot check** restored **358 modules and 272 pipeline handl
 
 Both the earlier DMA-BUF-on warm run and this DMA-BUF-off run encountered a graphics memory permission fault during scene preparation. Their runtime revisions, cache contents and diagnostics differ. They establish that disabling DMA-BUF alone was insufficient to reach gameplay in this setup. Neither run provided an open-world FPS sample. [AnyKyty report](https://github.com/simnJS/AnyPS5/issues/736#issuecomment-7378332113)
 
+#### Complete layout probe and allocation fallback
+
+**Run by** [@gmankab](https://github.com/gmankab) on the RX 6800 with Fedora Linux 45, Toolbox RADV 26.2.7 and Khronos synchronization validation 1.4.350. AnyKyty PR #756 now probes each buffer in the candidate layout, chooses a memory type shared by all buffers, and binds their final blocks. It tries the next logical size if the real renderer device cannot create the candidate. The single-buffer update guard checks its buffer handle atomically. [Updated AnyKyty PR](https://github.com/simnJS/AnyPS5/pull/756#issuecomment-7380583567)
+
+The single-buffer and split-buffer CTest cases passed in **1.15 s** and **0.31 s** respectively, with zero VUIDs and synchronization hazards. The split fixture reserved **6,120 MiB** across buffers of **4,080 MiB** and **2,048 MiB**. It injected a failure on the second buffer and verified that a smaller layout using the same per-buffer cap worked. The single-buffer case verified that the guard forwards an update targeting a regular Vulkan buffer. The unchanged-head and exact-base ASan reruns were still building when these local tests completed. [Unchanged head ASan](https://github.com/gmankab/simnjs-anyps5/actions/runs/47119861558/job/144300778279) · [Exact base ASan](https://github.com/gmankab/simnjs-anyps5/actions/runs/47119854859/job/144300765353)
+
 ### Exact non-fault readback with a valid mirror
 
 **Run by** [@gmankab](https://github.com/gmankab) on the RX 6800 with Fedora Linux 45 and Toolbox RADV 26.2.7. I reran `kyty_shim_exact_nonfault_readback` with sparse support enabled in the fixture and a local mirror capped at 4,080 MiB. The test used the same capped runtime setup for the baseline and the cherry-picked readback PR. [Base source](https://github.com/simnJS/AnyPS5/commit/db7808f91d0812fe559831b496c2ca3abd4e0821) · [Upstream readback PR](https://github.com/simnJS/AnyPS5/pull/657)
