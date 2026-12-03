@@ -212,6 +212,20 @@ One thread with the host name `title-linux` used 98.1–98.5% of a CPU core in t
 
 A later run intended to resolve the hot thread's instruction samples was interrupted. The game scope outlived the profiler and the watchdog processes. I stopped the game scope, detached the read-only package view, and verified unchanged Btrfs device error counters. The incomplete profile has no usable samples.
 
+#### Cache write-back during Linux native loading
+
+**Run by** [@gmankab](https://github.com/gmankab) on the same RX 6800, Xeon E5-2670 v3, Fedora Linux 45 and host RADV 26.2.6. A shorter profile completed and recorded 2,102 userspace samples from the hot thread during seconds 65–160. The thread used about 97% of one CPU core. Its samples clustered in the runtime signal handler, its host memory reads, and three cache write-back loops in the converted title. This Xeon lacks CLWB, so the runtime handles those instructions in software. REA opened the converted ELF. Its instruction query timed out, and I confirmed the sampled sites against the ELF load mapping locally. [Runtime emulation change](https://github.com/simnJS/AnyPS5/pull/688)
+
+I rebuilt the relinker at the tested AnyKyty base with the four commits from the merged upstream cache-flush PR. The two title executables differed by 44 bytes in eleven four-byte instruction sites. The converted modules were byte-identical. Both runs used the same runtime libraries, DMA-BUF setting, starting state, and cold shader configuration. The candidate also enabled the runtime CLWB diagnostic and logged zero events from it. [Upstream cache-flush conversion](https://github.com/boykopovar/AnyPS5/pull/26606)
+
+| Loading measurement | Original conversion | Updated conversion |
+| --- | ---: | ---: |
+| First draw after guest entry | 10.91 s | 9.92 s |
+| Completed VideoOut flips, seconds 65–150 after guest entry | 108 | 1,601 |
+| Average completed flips per second over that interval | 1.27 | 18.84 |
+
+The updated run progressed through later loading artwork and into first-scene shader preparation. It then exited with status 65 at the renderer's missing split-storage-offset check. The original run ended at its 170-second limit. Validation reported zero VUIDs, both host guards stayed clear, and the read-only package views detached. The presentation figures describe startup progress. Player control and open-world performance remain unverified.
+
 ### Exact non-fault readback with a valid mirror
 
 **Run by** [@gmankab](https://github.com/gmankab) on the RX 6800 with Fedora Linux 45 and Toolbox RADV 26.2.7. I reran `kyty_shim_exact_nonfault_readback` with sparse support enabled in the fixture and a local mirror capped at 4,080 MiB. The test used the same capped runtime setup for the baseline and the cherry-picked readback PR. [Base source](https://github.com/simnJS/AnyPS5/commit/db7808f91d0812fe559831b496c2ca3abd4e0821) · [Upstream readback PR](https://github.com/simnJS/AnyPS5/pull/657)
