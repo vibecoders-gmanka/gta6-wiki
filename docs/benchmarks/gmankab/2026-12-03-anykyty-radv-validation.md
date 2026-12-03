@@ -132,7 +132,15 @@ This establishes capacity and transfer behavior across two buffers. The fixture 
 
 Each selected device address matched the corresponding Vulkan buffer base plus its local offset. Copies preserved every byte across the boundary, including after releasing and rebinding both sides. Teardown removed all three bound blocks. The initial four-test run also exposed a fixture that expected a 4 GiB backing buffer. After adapting that assertion to the advertised limit, all four mirror tests passed with Khronos validation 1.4.350 and synchronization validation enabled. The logs recorded zero VUIDs, zero synchronization hazards and no GPU reset. [Result and integration discussion](https://github.com/simnJS/AnyPS5/issues/736#issuecomment-7373251412)
 
-The title path still needs buffer-aware transfers and views, and a shader lookup for the appropriate storage buffer. REA verified that the tested local Linux native executable declares `libkernel.prx`, `libSceAgc.prx` and `libSceAgcDriver.prx` as direct ELF dependencies. The fixture did not launch the title.
+This test covered sparse backing and device address selection on the host. REA verified that the local Linux native executable declares `libkernel.prx`, `libSceAgc.prx` and `libSceAgcDriver.prx` as direct ELF dependencies. The fixture ran without a title.
+
+### Buffer-local mirror transfers
+
+**Run by** [@gmankab](https://github.com/gmankab) on the RX 6800 with Fedora Linux 45 and Toolbox RADV 26.2.7. The local mirror transfer patch maps logical copy offsets to the backing Vulkan buffer for staged uploads, ordered uploads and readbacks. Buffer barriers use the selected handle and local offsets. A scatter job uses the device address of its destination buffer. A batch with a boundary-crossing copy uses transfer commands.
+
+The **6,120 MiB** fixture interleaved ranges from the **4,080 MiB** and **2,048 MiB** buffers. It verified routed uploads with explicit physical reads, then verified routed downloads with explicit physical writes. The four mirror tests, `kyty_shim_buffer_cache_pages` and `kyty_shim_upload_batch_flush` passed with Khronos validation 1.4.350 and synchronization validation. The logs showed zero VUIDs, zero synchronization hazards and no GPU reset. [Transfer results posted to AnyKyty](https://github.com/simnJS/AnyPS5/issues/736#issuecomment-7373739646)
+
+Separately, REA matched the title's direct-memory imports to the runtime exports. In one bounded call sequence, the Linux native executable allocated and mapped a **20 MiB** direct-memory range with **64 KiB** alignment. The larger **5,434 MiB** range came from the renderer's startup log. The title path still needs buffer views and shader addresses that can select the correct backing buffer.
 
 ### Exact non-fault readback with a valid mirror
 
