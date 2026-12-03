@@ -248,6 +248,12 @@ I rebased the local split-mirror stack onto the AnyKyty revision with PR #763 an
 
 A guarded **45-second boot check** restored **358 modules and 272 pipeline handles in 49 ms** from the prepared store's index. The manifest reported **363 cached modules**, **117 known graphics pipelines** and **162 cached compute pipelines**, with zero startup builds. Both host guards stayed clear, and the read-only package view detached after the time limit. The boot check was limited to validating cache reuse before scene loading.
 
+#### Scene preparation with DMA-BUF disabled
+
+**Run by** [@gmankab](https://github.com/gmankab) on the same RX 6800, Fedora Linux 45 and host RADV 26.2.6. I used the rebased graphics runtime, the matching precooked split store, DMA-BUF off and GPU markers enabled. The last completed flip was at **154.839 seconds** after guest entry. The first profile record with over 250 dispatches was at **165.509 seconds**. The kernel logged a graphics memory permission fault in the title process at **194.110 seconds** after guest entry, and the host guard stopped the test. The kernel reset the graphics ring successfully, Niri stayed active, and the package view detached with unchanged storage error counters. The title log recorded zero VUIDs with synchronization validation disabled.
+
+Both the earlier DMA-BUF-on warm run and this DMA-BUF-off run encountered a graphics memory permission fault during scene preparation. Their runtime revisions, cache contents and diagnostics differ. They establish that disabling DMA-BUF alone was insufficient to reach gameplay in this setup. Neither run provided an open-world FPS sample. [AnyKyty report](https://github.com/simnJS/AnyPS5/issues/736#issuecomment-7378332113)
+
 ### Exact non-fault readback with a valid mirror
 
 **Run by** [@gmankab](https://github.com/gmankab) on the RX 6800 with Fedora Linux 45 and Toolbox RADV 26.2.7. I reran `kyty_shim_exact_nonfault_readback` with sparse support enabled in the fixture and a local mirror capped at 4,080 MiB. The test used the same capped runtime setup for the baseline and the cherry-picked readback PR. [Base source](https://github.com/simnJS/AnyPS5/commit/db7808f91d0812fe559831b496c2ca3abd4e0821) · [Upstream readback PR](https://github.com/simnJS/AnyPS5/pull/657)
