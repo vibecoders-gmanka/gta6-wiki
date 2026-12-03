@@ -480,6 +480,8 @@ The **03:49 local, December 4** review found an open PSVI patch that limits the 
 
 The **03:57 local, December 4** read-only Fluxer scan covered **36 channels**, **1,126 messages**, and **ten repository links**. The new Linux native Victory lead targets Xbox. Its author describes two additional compute shader conversions to 32 lanes. GitHub listed five stars, zero forks, 47 listed contributors, and zero PRs. The GitHub, Reddit, and X checks yielded no new RX 6800 PS5 open-world result. AnyKyty PR #784 proposes masking absent Vulkan subgroup lanes to address a reported pixel-loop hang. Its published fixture results use NVIDIA GPUs. [Linux native Victory revision](https://github.com/kcdev1/victory-linux-native/commit/8e9936d4b52f1e2261fbf6415eedafe3f5943050) · [AnyKyty lane-mask PR](https://github.com/simnJS/AnyPS5/pull/784)
 
+At **04:11 local, December 4**, Flo's PSVI included the RADV dependency-tracking change and the opt-in exact dispatch split from this wiki's tests. It also included a validate-mode change for skipped async shader writers and additional descriptor-walk diagnostics. The latest warm reset experiment still produced zero complete world frames after the transition. It used the preceding PSVI base. [RADV merge](https://git.disroot.org/flo/kyty/pulls/477) · [Exact dispatch merge](https://git.disroot.org/flo/kyty/pulls/482) · [PSVI revision](https://git.disroot.org/flo/kyty/commit/ef350d70af9397f49a229e63a587e451f85f7715)
+
 ## PS5 and Xbox storage comparison
 
 The 201.64 GiB PS5 package and Xbox working directory reside on the same Btrfs volume with `compress=zstd:8`. Btrfs applies compression to extents. `compsize` measured a physical-to-uncompressed extent ratio of about 100.0% for the PS5 package and 99.8% for the Xbox directory.
