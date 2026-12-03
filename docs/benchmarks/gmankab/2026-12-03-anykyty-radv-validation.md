@@ -226,6 +226,14 @@ I rebuilt the relinker at the tested AnyKyty base with the four commits from the
 
 The updated run progressed through later loading artwork and into first-scene shader preparation. It then exited with status 65 at the renderer's missing split-storage-offset check. The original run ended at its 170-second limit. Validation reported zero VUIDs, both host guards stayed clear, and the read-only package views detached. The presentation figures describe startup progress. Player control and open-world performance remain unverified.
 
+#### Image heap and occlusion clients with split storage
+
+**Run by** [@gmankab](https://github.com/gmankab) on the Radeon RX 6800 with Fedora Linux 45. I rebuilt the graphics runtime with the image-heap and occlusion range-address changes on the local split-mirror stack at `eec0d4eb70`. The title test used host RADV 26.2.6, DMA-BUF on, the same cache-flush conversion and cold starting state, and the Vulkan memory-report callback disabled. Only the graphics driver library changed in the staged runtime. REA verified the candidate library's identity and unchanged shared-library name and runpath.
+
+The title passed the earlier mirror-address check. The trace recorded **16 image-heap fills** through the first heap statistics report that included scene work and a peak of **6,589 dispatches** in one profiler frame. It exited with status **139** after **308 seconds**. The last compositor capture was black. REA decoded the faulting instruction as a direct write to address zero. The caller also contains a deliberate fault path, which makes a fatal guest check plausible. The condition that triggered it is still unverified. Khronos validation 1.4.350 recorded zero VUIDs with synchronization validation disabled. Both host guards stayed clear, and the read-only package view detached.
+
+Seven focused CTest cases passed in each layout with Toolbox RADV 26.2.7, Khronos synchronization validation 1.4.350, and the memory-report callback disabled. The split-layout logs contained zero VUIDs and zero synchronization hazards. The single-buffer run logged **12** size-limit VUIDs because its logical **864 GiB** backing exceeded the reported per-buffer limit. These fixtures and the title trace do not establish controllable gameplay or open-world frame rate. [AnyKyty report](https://github.com/simnJS/AnyPS5/issues/736#issuecomment-7378332113)
+
 ### Exact non-fault readback with a valid mirror
 
 **Run by** [@gmankab](https://github.com/gmankab) on the RX 6800 with Fedora Linux 45 and Toolbox RADV 26.2.7. I reran `kyty_shim_exact_nonfault_readback` with sparse support enabled in the fixture and a local mirror capped at 4,080 MiB. The test used the same capped runtime setup for the baseline and the cherry-picked readback PR. [Base source](https://github.com/simnJS/AnyPS5/commit/db7808f91d0812fe559831b496c2ca3abd4e0821) · [Upstream readback PR](https://github.com/simnJS/AnyPS5/pull/657)
