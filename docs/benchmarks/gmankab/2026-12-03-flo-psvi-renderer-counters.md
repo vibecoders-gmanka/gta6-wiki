@@ -200,3 +200,9 @@ The largest refusal chain in this run started separately, when the loop budget r
 | PR #448 | 303.5–475.2 s | 183 | 0 | 438 |
 
 The renderer reported **320 MiB** of skipped arena reservations in the control and **15,627 MiB** in the candidate. These are rejected reservation requests. The upfront reservation median was **5.61** and **6.73 ms per guest flip**, respectively, across the reported intervals. The operation timing also includes reservations at the point of use. The candidate entered the heavier rendering phase later and encountered a different dominant refusal, an indirect compute record the guard suppressed after reading **72,224** groups. The two runs reached the **480 s** limit with both host guards clear and detached read-only package views. They leave the effect on open-world FPS unmeasured.
+
+### Unit tests on the latest PSVI integration revision
+
+**Run by** [@gmankab](https://github.com/gmankab) on Fedora Linux 45 in Toolbox with Rust 1.100.0, the existing ABI 1.8 shader bundle, and the Lavapipe Vulkan ICD selected. I fetched Flo's `fd9388b2` revision, which contains the guarded indirect split from PR #449 and the host staging limit from PR #453. [Integration revision](https://git.disroot.org/flo/kyty/commit/fd9388b26727345aa2fd1ceef35ca9009bcbaf4b) · [Guarded split](https://git.disroot.org/flo/kyty/pulls/449) · [Staging limit](https://git.disroot.org/flo/kyty/pulls/453)
+
+The backend suite finished with **242 passed**, **one failed** and **one ignored**. The failure is `draws_are_charged_in_the_loop_budget`, which stops at `l.pending_cost() > 0` on the exact integration revision. The FFI suite finished with **204 passed**, **zero failed** and **three ignored**, including a pass for the decision snapshots. This run covered unit tests and did not launch the title. [Tracked test failure](https://git.disroot.org/flo/kyty/issues/456)
