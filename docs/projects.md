@@ -416,6 +416,8 @@ The **18:49 and 19:02 local** read-only Fluxer sweeps each covered **36 channels
 
 The fork's author reports **29.3 FPS average** at 2560×1440 with FSR 4 Quality over two minutes in the **Xbox Series X build**, on an RX 7900 XT and Bazzite 45. Five-second averages ranged from **22.5 to 34.9 FPS**. The author also reports it works on an RX 6900 XT. RX 6800 performance remains untested here. [Author's runtime and benchmark configuration](https://github.com/Tim-van-Oudheusden/VIctory-xmem-RDNA3/blob/e9840482991feae87ca73138eef19ed2f7cf3156/README.md)
 
+The **19:21 local** read-only Fluxer sweep covered **36 channels** and **421 new messages**. Its three links pointed to the tracked Xbox projects ReVIctory, jaxe and nativ64. GitHub listed nativ64 with **12 stars**, **three forks**, **one contributor**, and **one open PR out of four**. The checked revision changes how its shader translator follows values through AMD execution masks. One newer commit on the AnyKyty head changes a publication maintenance script. Searches on GitHub, Reddit and X yielded no new RX 6800 PS5 gameplay measurement. [nativ64 revision](https://github.com/Ybucaille/nativ64/commit/26eab95a2b93e5d6b4b6d2243395288ae09fabf8) · [AnyKyty maintenance commit](https://github.com/simnJS/AnyPS5/commit/c5325abe38da78d7fe3e9987284d24fb416dc2c8)
+
 ## PS5 and Xbox storage comparison
 
 The 201.64 GiB PS5 package and Xbox working directory reside on the same Btrfs volume with `compress=zstd:8`. Btrfs applies compression to extents. `compsize` measured a physical-to-uncompressed extent ratio of about 100.0% for the PS5 package and 99.8% for the Xbox directory.
