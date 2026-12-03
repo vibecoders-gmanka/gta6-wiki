@@ -164,6 +164,22 @@ REA also examined a second direct-memory routine from the Linux native executabl
 
 The corrected fixture passes its SPIR-V through the validator before creating a Vulkan shader module. Five tests passed, including both sparse mirror fixtures, the BDA code-shape test and two shader-store checks. Khronos synchronization validation 1.4.350 reported zero VUIDs and synchronization hazards in the successful run. The fixture runs without a title.
 
+### Linux native startup with split storage and DMA-BUF
+
+**Run by** [@gmankab](https://github.com/gmankab) on the RX 6800 with Fedora Linux 45 and host RADV 26.2.6. I ran two four-minute cold starts from the same saved state and runtime build, with the shader cache disabled. A local opt-in enabled split storage in both runs. The only runtime setting I changed between the runs was `KYTY_HOST_IMPORT_DMA_BUF`. Both created an **864 GiB** virtual mirror across **217** sparse Vulkan buffers, passed the earlier **5,434 MiB** reservation failure, advanced through Continue, and reached the animated loading screen. [AnyKyty startup report](https://github.com/simnJS/AnyPS5/issues/736#issuecomment-7375902731)
+
+| Measurement | DMA-BUF off | DMA-BUF on |
+| --- | ---: | ---: |
+| First draw after guest entry | 10.70 s | 9.94 s |
+| Completed VideoOut flips, seconds 90–210 after guest entry | 153 (1.275/s) | 149 (1.242/s) |
+| Median device-local memory, frame-profile seconds 90–210 | 2,814 MiB | 830 MiB |
+| Median process RSS, same interval | 5,227 MiB | 3,239 MiB |
+| Bound sparse memory in the last report | 2,012.2 MiB | 28.4 MiB |
+| Guest memory imports in the last report | 0 (0 MiB) | 795 (1,966.0 MiB) |
+| Median renderer execute-thread idle time per frame, seconds 90–210 | 775.4 ms | 797.0 ms |
+
+Both processes reached the time limit with loading artwork still on screen. Khronos validation 1.4.350 reported zero VUIDs, and the host logs showed no GPU or storage incidents. Synchronization validation was disabled for these title runs. The two results establish a reduction in memory use during loading. Open-world gameplay and frame rate remain unmeasured on this build.
+
 ### Exact non-fault readback with a valid mirror
 
 **Run by** [@gmankab](https://github.com/gmankab) on the RX 6800 with Fedora Linux 45 and Toolbox RADV 26.2.7. I reran `kyty_shim_exact_nonfault_readback` with sparse support enabled in the fixture and a local mirror capped at 4,080 MiB. The test used the same capped runtime setup for the baseline and the cherry-picked readback PR. [Base source](https://github.com/simnJS/AnyPS5/commit/db7808f91d0812fe559831b496c2ca3abd4e0821) · [Upstream readback PR](https://github.com/simnJS/AnyPS5/pull/657)
