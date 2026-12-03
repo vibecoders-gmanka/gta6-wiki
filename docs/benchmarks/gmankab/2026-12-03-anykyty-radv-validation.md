@@ -126,6 +126,14 @@ The two validation checks used Toolbox RADV 26.2.7. The startup check used the l
 
 This establishes capacity and transfer behavior across two buffers. The fixture uses separate mirror instances and leaves the current Linux native renderer's single-buffer addressing unchanged. Shader addresses, views and transfer scheduling still need a shared chunk layout before the title can use it.
 
+### Split backing in a single GuestMirror
+
+**Run by** [@gmankab](https://github.com/gmankab) on the RX 6800 with Fedora Linux 45 and Toolbox RADV 26.2.7. A local build put both storage buffers under one `GuestMirror`, with one guest window table and one sparse-bind timeline. The fixture mapped a **6,120 MiB** guest range across **4,080 MiB** and **2,048 MiB** Vulkan buffers. One sparse-bind request covered both sides of the boundary and the last block in the range. [AnyKyty base revision](https://github.com/simnJS/AnyPS5/commit/db7808f91d0812fe559831b496c2ca3abd4e0821)
+
+Each selected device address matched the corresponding Vulkan buffer base plus its local offset. Copies preserved every byte across the boundary, including after releasing and rebinding both sides. Teardown removed all three bound blocks. The initial four-test run also exposed a fixture that expected a 4 GiB backing buffer. After adapting that assertion to the advertised limit, all four mirror tests passed with Khronos validation 1.4.350 and synchronization validation enabled. The logs recorded zero VUIDs, zero synchronization hazards and no GPU reset. [Result and integration discussion](https://github.com/simnJS/AnyPS5/issues/736#issuecomment-7373251412)
+
+The title path still needs buffer-aware transfers and views, and a shader lookup for the appropriate storage buffer. REA verified that the tested local Linux native executable declares `libkernel.prx`, `libSceAgc.prx` and `libSceAgcDriver.prx` as direct ELF dependencies. The fixture did not launch the title.
+
 ### Exact non-fault readback with a valid mirror
 
 **Run by** [@gmankab](https://github.com/gmankab) on the RX 6800 with Fedora Linux 45 and Toolbox RADV 26.2.7. I reran `kyty_shim_exact_nonfault_readback` with sparse support enabled in the fixture and a local mirror capped at 4,080 MiB. The test used the same capped runtime setup for the baseline and the cherry-picked readback PR. [Base source](https://github.com/simnJS/AnyPS5/commit/db7808f91d0812fe559831b496c2ca3abd4e0821) · [Upstream readback PR](https://github.com/simnJS/AnyPS5/pull/657)
