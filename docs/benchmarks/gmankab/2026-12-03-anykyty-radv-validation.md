@@ -164,6 +164,21 @@ REA also examined a second direct-memory routine from the Linux native executabl
 
 The corrected fixture passes its SPIR-V through the validator before creating a Vulkan shader module. Five tests passed, including both sparse mirror fixtures, the BDA code-shape test and two shader-store checks. Khronos synchronization validation 1.4.350 reported zero VUIDs and synchronization hazards in the successful run. The fixture runs without a title.
 
+I extended the shader probe to call the renderer's object reader with an eight-byte range split evenly across two Vulkan buffers. The direct pointer probe returned null for that range. The object reader took its per-dword path and returned the expected word from each buffer. Five focused tests passed on the RX 6800 with Toolbox RADV 26.2.7 and Khronos synchronization validation enabled. The log contained zero VUIDs and synchronization hazards. [Published boundary check](https://github.com/simnJS/AnyPS5/issues/736#issuecomment-7376699719) · [Vulkan device address bounds](https://docs.vulkan.org/refpages/latest/refpages/source/VkDeviceAddress.html)
+
+#### The four validation replays from issue #736
+
+**Run by** [@gmankab](https://github.com/gmankab) with Toolbox RADV 26.2.7 and Khronos synchronization validation 1.4.350. I enabled split backing in the same build for both attempts. With the Vulkan memory-report callback enabled, the depth-target control replay stopped during a userspace RADV allocation and the other three tests timed out. I then reran the four tests with `KYTY_DISABLE_DEVICE_MEMORY_REPORT=1`. [Published replay results](https://github.com/simnJS/AnyPS5/issues/736#issuecomment-7376699719)
+
+| Test | Result with memory reporting disabled |
+| --- | ---: |
+| `kyty_shim_depth_target_alias` | Passed in 52.90 s |
+| `kyty_shim_formatted_buffer_norm` | Passed in 4.96 s |
+| `kyty_shim_buffer_bounds_replay` | Passed in 4.82 s |
+| `kyty_shim_packed_buffer_format` | Passed in 4.80 s |
+
+The successful replays logged 14 insertions of the Khronos validation layer. Their logs showed zero VUIDs, synchronization hazards and GPU resets. The pass applies to the callback-disabled configuration. AnyKyty's independent CI comparison for the underlying split-backing PR still shows two ASan cases that passed in the exact base run and failed in the PR run. [PR CI comparison](https://github.com/simnJS/AnyPS5/pull/756#issuecomment-7376221241)
+
 ### Linux native startup with split storage and DMA-BUF
 
 **Run by** [@gmankab](https://github.com/gmankab) on the RX 6800 with Fedora Linux 45 and host RADV 26.2.6. I ran two four-minute cold starts from the same saved state and runtime build, with the shader cache disabled. A local opt-in enabled split storage in both runs. The only runtime setting I changed between the runs was `KYTY_HOST_IMPORT_DMA_BUF`. Both created an **864 GiB** virtual mirror across **217** sparse Vulkan buffers, passed the earlier **5,434 MiB** reservation failure, advanced through Continue, and reached the animated loading screen. [AnyKyty startup report](https://github.com/simnJS/AnyPS5/issues/736#issuecomment-7375902731)
@@ -179,6 +194,19 @@ The corrected fixture passes its SPIR-V through the validator before creating a 
 | Median renderer execute-thread idle time per frame, seconds 90–210 | 775.4 ms | 797.0 ms |
 
 Both processes reached the time limit with loading artwork still on screen. Khronos validation 1.4.350 reported zero VUIDs, and the host logs showed no GPU or storage incidents. Synchronization validation was disabled for these title runs. The two results establish a reduction in memory use during loading. Open-world gameplay and frame rate remain unmeasured on this build.
+
+#### Nine-minute DMA-BUF startup trace
+
+**Run by** [@gmankab](https://github.com/gmankab) using the same local runtime, seed, host driver and validation settings as the DMA-BUF-on run above. I increased the limit to 540 seconds and sampled the title process's per-thread CPU counters every five seconds. The run reached the limit on the animated loading screen. Both host guards stayed clear, the package view detached, and Khronos validation logged zero VUIDs.
+
+| Seconds after guest entry | Completed VideoOut flips per second | Median execute-thread idle fraction | Median draw calls per profiled frame |
+| --- | ---: | ---: | ---: |
+| 90–210 | 1.28 | 99.63% | 7 |
+| 210–360 | 1.27 | 99.62% | 7 |
+| 395–425 | 25.83 | 81.85% | 12 |
+| 465–520 | 6.45 | 81.95% | 12 |
+
+One thread with the host name `title-linux` used 98.1–98.5% of a CPU core in the first two intervals. The frame profiler recorded zero new pipeline compilations in those intervals. Process-wide read counters increased by 3.1 MiB during 115 seconds of early sampling and 499.1 MiB during 25 seconds of later sampling. These counters include cached reads and other file descriptors. The host sampling identifies the hot thread by ID. Its function and reason for using a core remain unverified.
 
 ### Exact non-fault readback with a valid mirror
 
