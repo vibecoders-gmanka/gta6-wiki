@@ -125,3 +125,9 @@ This establishes capacity and transfer behavior across two buffers. The fixture 
 | Capped baseline plus PR #657 | Khronos validation 1.4.350 with synchronization validation | 1 | Same assertion. |
 
 Both validated arms had zero VUIDs and zero synchronization hazards. Three host guards stayed clear. A separate CPU build ran during the baseline checks. The result covers this CP readback case. [Report on AnyKyty #721](https://github.com/simnJS/AnyPS5/issues/721#issuecomment-7370207315)
+
+### Command-buffer readback and the fixture's host callback
+
+**Run by** [@gmankab](https://github.com/gmankab) on Fedora Linux 45, Xeon E5-2670 v3, Radeon RX 6800 and Toolbox RADV 26.2.7. I tested local commit `91c087fa77`, which attempts priority readback for an ordered dirty indirect buffer and records tracked DMA destinations. The capped baseline and candidate both exited **1** at the adjacent-DMA assertion. Khronos synchronization validation recorded zero VUIDs and zero synchronization hazards in both arms. REA checked the fixture executable's shared-library dependencies. The runs used the unpatched test libraries that export the fixture entry point. [AnyKyty report](https://github.com/simnJS/AnyPS5/issues/721#issuecomment-7370207315)
+
+At the fetch, the debugger recorded PFP sequence **2**, executed sequence **3**, and a last operation with unknown guest-memory effects at sequence **4**. The indirect buffer was GPU-dirty, with zero pending exact-range scheduler writes and a clean texture range. The test posts its gate through `GuestGpu::SendCommand`, which classifies the callback's memory effects as unknown. The candidate waited on that execution dependency and the fixture stopped before its later overlap and remap cases. [Host callback implementation](https://github.com/simnJS/AnyPS5/blob/db7808f91d0812fe559831b496c2ca3abd4e0821/core/kyty/graphics/guest_gpu/graphicsRun.cpp#L1164)
