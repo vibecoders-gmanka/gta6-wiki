@@ -395,3 +395,25 @@ The run recorded **12,599** successful DMA-BUF imports totaling **4,013.0 MiB**,
 The GPU guard stopped the title at **259 s** after the kernel reported another graphics permission fault. The final partial frame accumulated **27.5 s** of guest label waits and **17.0 s** of render-thread pipeline compilation waits. A compute pipeline with **284,657** SPIR-V words completed creation in **11.9 s** shortly before the fault. I compared its saved cache file with the corresponding file from the earlier extended DMA-BUF run. The files were byte-identical, and the earlier run logged the same variant taking **11.6 s** to compile before a fault at a different GPU page. The runtime logs do not identify the submission responsible for either fault. The kernel reported a successful ring reset. Niri responded after the run, the storage counters matched, and the read-only package view detached.
 
 The **20,022** RADV history records contain no allocation or virtual mapping for the kernel's reported page. The lookup returned the same result at both recorded monotonic cutoffs. One virtual reservation overlaps the page after masking addresses to 40 bits. The reservations cover **84.4%** of that reduced address space, and no backing was logged at that offset. The overlap gives little evidence for an address-width bug. The source of the access remains unknown. The latest sampled import summary recorded **10,368** successful imports and zero refused. This run supplied no player-controlled open-world sample. [RADV allocation diagnostics](https://docs.mesa3d.org/drivers/amd/hang-debugging.html)
+
+### December 4 split-mirror replay fixtures after the LOD merge
+
+**Run by** [@gmankab](https://github.com/gmankab) on Fedora Linux 45, Xeon E5-2670 v3 and Radeon RX 6800 with Toolbox RADV 26.2.7. I rebased the local split-mirror stack onto AnyKyty `7e5c614194`. The first build failed because the newly merged replay batching path still accessed a single backing buffer. Local revision `2d6d6bd1651` uses the guest mirror to resolve offsets and breaks staged writes into contiguous spans for the existing copy path. [Replayed-write batching](https://github.com/simnJS/AnyPS5/pull/806) · [LOD fix](https://github.com/simnJS/AnyPS5/pull/808)
+
+All **11** fixtures passed with Khronos synchronization validation enabled. The sparse import case enabled DMA-BUF. None of the fixtures was skipped, and there were no validation findings or GPU guard events. The two runtime image-table cases passed on this RX 6800 setup. They also appear in the upstream lavapipe failure report, which uses a different driver and build. [Upstream lavapipe job](https://github.com/simnJS/AnyPS5/actions/runs/47342089188/job/145072768308)
+
+| Fixture | Time |
+| --- | ---: |
+| Split mirror address | 0.62 s |
+| Sparse guest-host DMA-BUF import | 11.36 s |
+| Buffer cache pages and replayed writes | 11.61 s |
+| Upload-batch staging flush | 11.11 s |
+| Compute dispatch modes | 0.07 s |
+| Compute call program | 0.06 s |
+| Runtime image tables | 0.07 s |
+| Wide runtime image table | 0.13 s |
+| Split mirror buffers | 0.63 s |
+| Default mirror sizes | 10.93 s |
+| Generic compute variants | 0.06 s |
+
+These are game-free fixture times. The rebased build has no in-game result in this report.
