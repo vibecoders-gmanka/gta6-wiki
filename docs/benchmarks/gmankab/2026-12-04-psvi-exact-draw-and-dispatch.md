@@ -370,3 +370,11 @@ Three renderer tests passed for dispatch caps and splitting policy. Four FFI dec
 The last report counted **four** indirect splits. The earlier **72,488-group** refusal was absent, so the test did not confirm splitting that particular dispatch. Another compute operation requested **1,136 MiB** of transient extents and would have taken its frame region to **1,735 MiB**. Six rollbacks from this path accounted for **826,269 of 828,531** chained refusals in the run.
 
 From **200.4 to 755.1 s**, the renderer counted **289 partial** and **zero complete** presentations and lowered **126,898 of 955,464** released operations. All eight final Wayland captures were black. Player control and open-world FPS remain unmeasured.
+
+## Bounded dispatch splitting with 1,920 MiB frame regions
+
+**Run by** [@gmankab](https://github.com/gmankab) on the same RX 6800 system. I reused renderer `280ddce18`, the executable, and warm seed, then raised the frame-region limit from **1,664** to **1,920 MiB** and the total allowance from **6,912** to **7,424 MiB**. The paired increases retained the budget available to the persistent window.
+
+The run recorded **one** indirect split and **zero** frame-region rollbacks. Peak frame-region use was **1,186 MiB**. The previous **1,136 MiB** allocation did not recur, so the result cannot establish whether the larger frame region would admit that operation. Indirect dispatch refusals accounted for **238,815 of 245,577** chained refusals. From **348.6 to 663.1 s**, the renderer counted **73 partial** and **zero complete** presentations. The last eight Wayland captures were identical and showed a loading card.
+
+The launcher stopped the title about **700 s** after launch when the renderer reported work pending **700 ms** after submission. Both scopes stopped, the read-only view detached, and the disk counters matched. The host kernel logged no AMDGPU reset or fault in the test window. Player control and open-world FPS remain unmeasured.
