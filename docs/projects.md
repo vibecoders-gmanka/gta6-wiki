@@ -557,7 +557,7 @@ The **13:29 local, December 4** read-only Fluxer scan covered **39 channels**, *
 
 | Project | Checked result | Stars | Forks | Listed contributors | Open / total PRs |
 |---|---|---:|---:|---:|---:|
-| [rps5e](https://github.com/keklick1337/rps5e/commit/22e26be3326a3d06fe1f5dd937a0fa8fcf996196) | The open-source Rust PS5 emulator's author reports GTA VI reaches the world and plays its opening credits at **1–5 FPS**, with recurring compute hangs. The commit is newer than the most recent tagged Linux archive. We have yet to reproduce it locally. | 79 | 4 | 1 | 0 / 0 |
+| [rps5e](https://github.com/keklick1337/rps5e/commit/22e26be3326a3d06fe1f5dd937a0fa8fcf996196) | The open-source Rust PS5 emulator's author reports GTA VI reaches the world and plays its opening credits at **1–5 FPS**, with recurring compute hangs. On the RX 6800, an Intel CPU compatibility patch and scripted input reached illustrated loading at **1.91 flips/s**. The five-minute run yielded no 3D capture. [Local runs](benchmarks/gmankab/2026-12-04-rps5e-rx6800.md) | 79 | 4 | 1 | 0 / 0 |
 | [BC5](https://github.com/RedMadKnight/BC5/tree/585a928e84a61ebebb0bd384e9f2b7a245ebc874) | A Linux emulator targeting the AMD BC-250's console-derived GPU. Its compaction study separates load-time work from later traversal and guest waits. The checked sources give no applicable RX 6800 GTA VI measurement. | 8 | 0 | 2 | 1 / 3 |
 
 ## PS5 and Xbox storage comparison

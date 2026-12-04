@@ -17,6 +17,7 @@ Run by [@gmankab](https://github.com/gmankab) on the machine below. Each result 
 
 ## Reports
 
+- [December 4, 2026 · rps5e startup on the RX 6800](2026-12-04-rps5e-rx6800.md)
 - [December 4, 2026 · Molier KytyPS5 PR #4 on the RX 6800](2026-12-04-molier-kytyps5-pr4.md)
 - [December 4, 2026 · PSVI indexed draws and indirect dispatch splitting](2026-12-04-psvi-exact-draw-and-dispatch.md)
 - [December 3, 2026 · AnyKyty split mirror and DMA-BUF](2026-12-03-anykyty-split-mirror-xmem.md)
