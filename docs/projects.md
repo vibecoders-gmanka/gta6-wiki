@@ -492,6 +492,8 @@ The **05:16 local, December 4** read-only Fluxer scan covered **36 channels**, *
 
 Flo's PSVI proposal #489 excludes out-of-range buffer descriptors from GPU-write tracking. The author's RX 7900 XTX run with the patch logged zero unreadable-line roots and zero presented world frames. Indirect records rejected by the guard became the main source of chained refusals. AnyKyty advanced to `19bac5e1b`, including the shader lane-mask and allocator budget changes. [PSVI proposal](https://git.disroot.org/flo/kyty/pulls/489) · [RADV findings](https://git.disroot.org/flo/kyty/pulls/490) · [AnyKyty revision](https://github.com/simnJS/AnyPS5/commit/19bac5e1b7ab01963ef12fc212e1ae37f478fa96)
 
+The **06:08 local, December 4** read-only Fluxer scan covered **36 channels**, **1,115 messages** and **eight repository links**. Flo's Kyty was the PS5 runtime link and its PSVI branch still pointed to `e6250b19`. The GitHub, Reddit and X checks found no additional public RX 6800 open-world result. The open pipeline-wait PR reports the Linux RADV validation replay fix and its compile-overlap tradeoff. [PSVI revision](https://git.disroot.org/flo/kyty/commit/e6250b19d3ce761d535c64cb812e458d945394c2) · [Kyty PR #491](https://git.disroot.org/flo/kyty/pulls/491)
+
 ## PS5 and Xbox storage comparison
 
 The 201.64 GiB PS5 package and Xbox working directory reside on the same Btrfs volume with `compress=zstd:8`. Btrfs applies compression to extents. `compsize` measured a physical-to-uncompressed extent ratio of about 100.0% for the PS5 package and 99.8% for the Xbox directory.
