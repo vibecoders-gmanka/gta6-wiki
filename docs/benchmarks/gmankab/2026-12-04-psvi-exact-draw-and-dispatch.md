@@ -152,3 +152,11 @@ Two clamped indexed draws accounted for **407,306 of 407,818** chained refusals 
 The standalone upstream rewalk change passed **229** CPU tests on the PSVI branch, including the regression and the decision snapshots. The live comparison used the same change on the tracing stack. [Kyty PR #498](https://git.disroot.org/flo/kyty/pulls/498)
 
 REA decompiled a separate guest routine that copies an indirect dispatch flag word from a resource object. The consumer tests bit zero before handing the modifier to the AGC dispatch API. Disassembly confirmed the field copy and test. The relationship of that dispatch path to the two indexed draws remains unverified.
+
+## Indexed readback trace
+
+**Run by** [@gmankab](https://github.com/gmankab) on Fedora Linux 45, Xeon E5-2670 v3 and Radeon RX 6800 with Toolbox RADV 26.2.7. I kept the rewalk fix, warm seed and shader ABI, added logging around the existing indexed readback decision, and used a **420 s** limit. The run reached that limit with clear GPU and storage monitors, matching Btrfs counters and a detached read-only view.
+
+The renderer read back **90** selected indexed commands. The largest held **6,817 instances** and the GPU guard recorded zero indexed clamps. The two oversized draw records from the previous run therefore leave their exact readback decisions unverified. REA confirmed a direct call to the guest indexed-indirect AGC wrapper in a local executable slice. The call's flag test and buffer offset come from guest state. The dynamic source for either oversized command remains unverified.
+
+After the first partial interval at **295.4 s** through **415.2 s**, the run counted **203 partial** and **zero complete** presentations, with **59,818** of **427,506** operations lowered. All **370,718** chained refusals traced to operation **90522**, a refused read-only strided buffer descriptor in compute module `6aac6843f2f4e0e9`. It declared **268,435,440 records** at stride **16**. The same descriptor appeared in the preceding trial. [PSVI descriptor bounds](https://git.disroot.org/flo/kyty/pulls/426)
