@@ -134,4 +134,19 @@ Operation **119486** returned `writes_differ` with no new canonical buffer range
 
 The reports after the first partial interval at **391.1 s** through **715.4 s** counted **382 partial** and **zero complete** presents, with **119,714** of **1,290,293** released operations lowered. A separate indirect dispatch of module `5034d263a2ad2234` launched **3,297** workgroups and hit its loop cap. The renderer aborted it on the GPU after **757 ms**, and the run supervisor stopped the trial before the planned 750-second limit. The host GPU and storage monitors recorded no matching kernel events, Btrfs counters matched, and the read-only view detached. Player control and open-world FPS remain unverified.
 
-The local rewalk patch uses the renderer's existing write classification. It preserves the canonical buffer range check and validation of predicted inputs. The Toolbox build passed **232** CPU tests, including the decision snapshots and cases with missing shader facts or writes outside the first walk's ranges. The built renderer also passed the ABI 1.8 graphics input test. The patch has CPU and build coverage. A live title result is pending.
+The local rewalk patch uses the renderer's existing write classification. It preserves the canonical buffer range check and validation of predicted inputs. The Toolbox build passed **232** CPU tests, including the decision snapshots and cases with missing shader facts or writes outside the first walk's ranges. The built renderer also passed the ABI 1.8 graphics input test.
+
+## Live comparison with the rewalk fix
+
+**Run by** [@gmankab](https://github.com/gmankab) on Fedora Linux 45, Xeon E5-2670 v3 and Radeon RX 6800 with Toolbox RADV 26.2.7. The patched renderer reused the trace run's warm seed, emulator, shader translator and options. DMA-BUF was off. I limited the patched run to **500 s** so it would end before the earlier compute timeout. It reached that limit with clear host monitors, matching Btrfs counters and a detached read-only view.
+
+| Renderer | First partial interval | Last report in the first 500 s | Partial frames after the first interval | Complete world frames |
+| --- | ---: | ---: | ---: | ---: |
+| Tracing build | 391.1 s | 495.3 s | 184 | 0 |
+| Rewalk patch | 315.8 s | 493.1 s | 200 | 0 |
+
+The runs reached different guest frames in that time. By the last report in the first 500 seconds, the tracing build logged one `writes_differ` rejection with **391,469 of 391,472** chained refusals attributed to it. The patched build logged zero `writes_differ` rejections and one graphics operation reaching the rewalk limit. The trace attributed zero downstream refusals to the latter. The newest output files contained only black and blue pixels. Player control and open-world FPS remain unverified.
+
+Two clamped indexed draws accounted for **407,306 of 407,818** chained refusals in the patched run. Both requested **74,463 instances** and the guards launched **65,536**. Their vertex modules, `30e62f8205a0ed55` and `b3a8ec41d6d93e80`, were already selected for indexed readback. The run counted **140 indexed readback attempts** and **zero oversized indexed records** through that path. The log identifies the draws and the guard outcomes. It leaves the exact readback decision on those two draws unverified.
+
+REA decompiled a separate guest routine that copies an indirect dispatch flag word from a resource object. The consumer tests bit zero before handing the modifier to the AGC dispatch API. Disassembly confirmed the field copy and test. The relationship of that dispatch path to the two indexed draws remains unverified.
