@@ -315,3 +315,18 @@ I rebased the local split-mirror integration onto `05bf39b7ac16` and applied the
 ### December 4 current AnyKyty split-mirror integration
 
 **Run by** [@gmankab](https://github.com/gmankab) on Fedora Linux 45 with Radeon RX 6800, Toolbox RADV 26.2.7 and Khronos validation 1.4.350. The local revision `61d7fc870a` applies split transfers, physical buffer views and shader address translation on AnyKyty `19bac5e1b`. With `KYTY_LOCAL_SPLIT_MIRROR=1`, all **four** tests passed in **18.20 s**. They cover shader addresses across a backing boundary, sparse DMA-BUF import, split-buffer transfers and default mirror sizing. The DMA-BUF test reserved **864 GiB** of virtual space across **217** Vulkan buffers. Synchronization validation was enabled with zero VUIDs and zero synchronization hazards, and the host GPU guard stayed clear. This was a standalone hardware fixture run. Open-world rendering and the xmem FPS comparison remain unverified. [AnyKyty base](https://github.com/simnJS/AnyPS5/commit/19bac5e1b7ab01963ef12fc212e1ae37f478fa96) · [Transfer dependency](https://github.com/simnJS/AnyPS5/pull/791)
+
+### December 4 integrated Linux native DMA-BUF title runs
+
+**Run by** [@gmankab](https://github.com/gmankab) on Fedora Linux 45, Xeon E5-2670 v3 and Radeon RX 6800 with host RADV 26.2.6. Both runs used the **413** runtime libraries built from local revision `61d7fc870a`, the same relinked executable and save/cache seed, a read-only package view, and split sparse backing. The launcher changed `KYTY_HOST_IMPORT_DMA_BUF` between runs. Khronos validation loaded in both runs with synchronization validation disabled. No Vulkan VUIDs were logged. [AnyKyty base](https://github.com/simnJS/AnyPS5/commit/19bac5e1b7ab01963ef12fc212e1ae37f478fa96) · [Split transfer PR](https://github.com/simnJS/AnyPS5/pull/791)
+
+| Diagnostic | DMA-BUF off | DMA-BUF on |
+| --- | ---: | ---: |
+| Observed title runtime | 256 s, stopped by guard | 275 s, reached timeout |
+| Last guest-host import counter | 0 successful | 15,726 successful |
+| Peak reported process VRAM | 8.89 GiB | 4.88 GiB |
+| Last visible output | Black after illustrated loading | Black after illustrated loading |
+
+Both runs accepted Continue. The off run logged a graphics page fault, and the kernel logged a graphics ring timeout shortly afterward. The on run produced no GPU or storage guard events. It started because the launcher check failed to stop the pair after the off fault. I corrected the check and verified that it rejects another launch with the saved fault record before starting the title. Both package views detached.
+
+These are individual startup observations. The arms did not reach a matched controllable scene, so the memory counter difference cannot establish an xmem saving at equal gameplay progress. Neither run supplies open-world FPS.
