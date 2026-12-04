@@ -378,3 +378,11 @@ From **200.4 to 755.1 s**, the renderer counted **289 partial** and **zero compl
 The run recorded **one** indirect split and **zero** frame-region rollbacks. Peak frame-region use was **1,186 MiB**. The previous **1,136 MiB** allocation did not recur, so the result cannot establish whether the larger frame region would admit that operation. Indirect dispatch refusals accounted for **238,815 of 245,577** chained refusals. From **348.6 to 663.1 s**, the renderer counted **73 partial** and **zero complete** presentations. The last eight Wayland captures were identical and showed a loading card.
 
 The launcher stopped the title about **700 s** after launch when the renderer reported work pending **700 ms** after submission. Both scopes stopped, the read-only view detached, and the disk counters matched. The host kernel logged no AMDGPU reset or fault in the test window. Player control and open-world FPS remain unmeasured.
+
+## Bounded dispatch splitting with three-unit feedback
+
+**Run by** [@gmankab](https://github.com/gmankab) on the same RX 6800 system. I reused renderer `280ddce18`, the executable, warm seed, and **1,920 MiB** frame regions. I changed the submission mode from polling to `PSVI_RENDER_SUBMIT_WAIT=3` and kept the renderer, GPU, and storage guards enabled. In the preceding polling run, four watchdog reports named queued units whose breadcrumbs had not begun. The completion counter advanced by one between each report, with each reported unit 17 timeline values ahead.
+
+The three-unit run reached its **780 s** limit with no watchdog report or frame-region rollback. Peak frame-region use was **1,002 MiB**. The final report counted **three** indirect splits. From **362.8 to 753.6 s**, the renderer counted **237 partial** and **zero complete** presentations and lowered **87,415 of 917,874** released operations. The last eight compositor captures showed the same illustrated loading card.
+
+Loop caps accounted for **834,650 of 836,903** chained refusals. Of the **217** capped operation tags, **195** belonged to indirect compute module `5034d263a2ad2234`. The submission mode improved the observed watchdog outcome in this pair. The scene and operations differed between the runs, so the repeat supplies no matched gameplay performance result.
