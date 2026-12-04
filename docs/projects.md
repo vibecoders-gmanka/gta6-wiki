@@ -502,6 +502,10 @@ The **07:33 local, December 4** follow-up found MrToucann's public PSVI Windows 
 
 A BC-250 tester reported town-frame timings of roughly **25–40 ms CPU** and **12–20 ms GPU** in Superkeka's native fork. That report uses the BC-250's console-derived GPU path. The read-only Fluxer check covered **39 channels** and **1,143 messages**. Its nine runtime links targeted Xbox. The GitHub, Reddit and X sweep found no public PS5 revision verified to clear the remaining RX 6800 Vulkan rendering failure. [BC-250 town measurements](https://github.com/superkeka/KytyPS5-Native/issues/43#issuecomment-7398390454) · [BC-250 backend](https://github.com/superkeka/KytyPS5-Native#kytyps5-native)
 
+The **07:43 local, December 4** read-only Fluxer check covered **39 channels**, **1,118 messages** and **11 repository links**. The runtime links targeted Xbox. Dark VIctory had **68 stars**, **26 forks**, **one listed contributor** and **zero PRs**. Its published RX 6600 measurements use Windows and include frame generation. GitHub, Reddit and X checks yielded no new verified PS5 open-world run on Linux with the RX 6800. [Dark VIctory test configuration](https://github.com/darksidexc/Dark-Victory-RX6600-I714700KF-VI/tree/637a0c4b6a11d6247b112fbd1072d90635dc1dae)
+
+@birdmarty tested the AnyKyty split-buffer PR on **Windows 11 and an RX 6800**. Their report records five mirror fixtures passing without validation, four passing with Vulkan validation and two passing with Vulkan synchronization validation. All checked validation runs recorded zero errors. This verifies the memory fixtures on their setup. The Linux open-world comparison remains pending. [Independent mirror fixture results](https://github.com/simnJS/AnyPS5/pull/791#issuecomment-7399033242)
+
 ## PS5 and Xbox storage comparison
 
 The 201.64 GiB PS5 package and Xbox working directory reside on the same Btrfs volume with `compress=zstd:8`. Btrfs applies compression to extents. `compsize` measured a physical-to-uncompressed extent ratio of about 100.0% for the PS5 package and 99.8% for the Xbox directory.
