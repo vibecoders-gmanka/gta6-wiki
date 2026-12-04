@@ -547,6 +547,8 @@ AnyKyty PR #788 defers reads of GPU-only flattened resource-table words on the e
 
 The **12:41 local, December 4** read-only Fluxer check covered **39 channels**, **1,133 messages**, and **11 repository links**. MastaG's linked PS5-related repository provides a Linux kernel for the ASRock BC-250. GitHub listed **78 stars**, **six forks**, **four listed contributors**, and **zero open PRs out of six**. The Fluxer, GitHub, Reddit and X checks supplied no additional reproducible RX 6800 PS5 open-world result. The AnyKyty DMA-BUF PR remains open. [BC-250 kernel](https://github.com/MastaG/linux-cachyos-bc250) · [AnyKyty DMA-BUF PR](https://github.com/simnJS/AnyPS5/pull/791)
 
+The updated `nerdjb/KytyPS5-chenxiao07` default branch matched Chenxiao07's head exactly at the December 4 check. GitHub listed **one star**, **one fork**, **56 listed contributors** including inherited history, and **zero PRs**. AnyKyty PR #800 reports shorter dispatch resolution in a heavy scene by reusing verified call-source plans. The author's test uses Windows and a GTX 1660 SUPER. These checks supplied no additional RX 6800 open-world measurement. [KytyPS5 head](https://github.com/nerdjb/KytyPS5-chenxiao07/commit/216ce7f16795fd1a2d83fd011585989152982725) · [AnyKyty call-source PR](https://github.com/simnJS/AnyPS5/pull/800)
+
 ## PS5 and Xbox storage comparison
 
 The 201.64 GiB PS5 package and Xbox working directory reside on the same Btrfs volume with `compress=zstd:8`. Btrfs applies compression to extents. `compsize` measured a physical-to-uncompressed extent ratio of about 100.0% for the PS5 package and 99.8% for the Xbox directory.
