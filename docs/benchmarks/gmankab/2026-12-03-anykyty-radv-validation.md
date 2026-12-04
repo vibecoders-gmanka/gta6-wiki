@@ -349,3 +349,11 @@ The repeat passed all six cases. The sparse import fixture enabled DMA-BUF and t
 | Default mirror sizes | 8.03 s |
 
 The timings describe fixture duration. Open-world FPS and the in-game DMA-BUF comparison still require a matched controllable scene.
+
+### December 4 Linux native DMA-BUF-enabled startup
+
+**Run by** [@gmankab](https://github.com/gmankab) on Fedora Linux 45, Xeon E5-2670 v3 and Radeon RX 6800. I built the relinker and all **413** runtime libraries from local revision `a3141b6eda`, used a copy of the earlier cache seed, and ran with the split mirror and DMA-BUF enabled. Khronos validation was enabled with synchronization validation disabled for the title. The game package view was read-only.
+
+The run accepted Continue and reached the **275 s** test limit. The sampled and final compositor captures showed the illustrated loading sequence. Between **220.201 s** and **259.923 s** the frame profile recorded **53** presentations, or **1.31 presentations per second** over the 52 intervals, with a median interval of **760.6 ms**. The profile classified a median **752.8 ms** in its other bucket, which leaves the wait's cause unresolved.
+
+The final import summary counted **791** successful guest-memory imports totaling **1,970.3 MiB**, with **zero** refused. Peak reported process VRAM was **0.827 GiB**. The GPU and storage guards stayed clear, the device counters matched, and the package view detached after the run. This startup is at a different stage from the earlier runs, so the VRAM values cannot establish a DMA-BUF saving at equal gameplay progress. Player control and open-world FPS remain unmeasured.
