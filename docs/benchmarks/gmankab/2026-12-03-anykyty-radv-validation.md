@@ -417,3 +417,9 @@ All **11** fixtures passed with Khronos synchronization validation enabled. The 
 | Generic compute variants | 0.06 s |
 
 These are game-free fixture times. The rebased build has no in-game result in this report.
+
+### December 4 timeout caller and guest clock checks
+
+**Run by** [@gmankab](https://github.com/gmankab) on Fedora Linux 45, Xeon E5-2670 v3 and Radeon RX 6800. I followed the earlier startup stop through another stack frame with REA. It reaches a generic guest thread entry wrapper whose cleanup obtains the current thread handle. I resolved the timeout routine's imports against the runtime to confirm that it reads the guest TSC, gets its frequency, and sleeps through the kernel API. The stack identifies the thread wrapper and timeout path. The work that stopped advancing remains unidentified.
+
+I built all **413** runtime libraries from local AnyKyty `2d6d6bd1651` and ran the **10** existing guest process-time cases. The process clock, counters, TSC and native `RDTSC` cases passed, including the scaled and delayed variants. These fixtures verify the timing interfaces in isolation. [Guest process-time fixtures](https://github.com/simnJS/AnyPS5/blob/7e5c614194/core/libs/tests/GuestProcessTime.cpp)
