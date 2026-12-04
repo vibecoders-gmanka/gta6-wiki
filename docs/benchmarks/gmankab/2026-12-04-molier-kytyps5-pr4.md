@@ -19,3 +19,18 @@ REA inspected a local executable slice of the watchdog caller. It reads the gues
 I reused the executable and the original copied save, and changed only the cache seed to the one saved by the warm trial. The emulator restored **835 programs**, **903 modules** and **672 of 762 pipelines** before starting the guest. The remaining pipelines loaded in the background. The game resumed after a stall of at least **25 seconds** on frame **4,453**, then stalled on frame **4,454** while preparing draw shaders. It exited at **328 seconds** at the same watchdog instruction. The last capture still showed a black game view.
 
 Ten logged graphics pipeline jobs each spent more than **10 seconds** in the worker queue before compilation. Thirteen logged pipeline builds shared the same first-stage shader hash and summed to **23.91 seconds** of worker build time. The cache keys use the graphics pipeline state and all stages, and those timings can overlap. Both host monitors stayed clear, Btrfs counters matched, and the read-only mount detached. Player control and open-world FPS remain unverified. [Graphics pipeline queue and timing code](https://github.com/Molier/KytyPS5/blob/ac1fb2b6c7c9e7bfc0ae58cd9053ac155b60602f/src/graphics/host_gpu/renderer/pipeline/pipelineAsync.cpp#L1037-L1104)
+
+## Eight live shader workers
+
+I repeated the expanded-cache run with the same executable, save and cache seed, adding only `--async-workers 8`. The logs confirmed **20** and **8** live shader workers. Both arms used **24** threads for startup cache restoration and initially loaded the same **903 modules** and **672 pipelines**.
+
+| Whole-run observation | 20 live workers | 8 live workers |
+| --- | ---: | ---: |
+| Longest graphics pipeline queue wait | 10.44 s | 22.29 s |
+| Graphics pipeline jobs with queue waits over 10 s | 10 of 166 | 7 of 138 |
+| Longest compute pipeline queue wait | 22.74 s | 28.16 s |
+| Compute pipeline jobs with queue waits over 10 s | 18 of 798 | 33 of 707 |
+| Pending shader jobs at the final 30 s stall report | 40 | 346 |
+| Exit at the guest watchdog | 328 s | 269 s |
+
+These are queue entries across two runs that reached different guest frames. The eight-worker run completed two frame transitions after its first 3D stall, then returned to a black view and hit the same watchdog. The longer worst-case waits and the remaining shader backlog give no evidence that eight workers clear the startup stall. Both host monitors stayed clear, Btrfs counters matched and the read-only mount detached.
