@@ -149,4 +149,6 @@ The runs reached different guest frames in that time. By the last report in the 
 
 Two clamped indexed draws accounted for **407,306 of 407,818** chained refusals in the patched run. Both requested **74,463 instances** and the guards launched **65,536**. Their vertex modules, `30e62f8205a0ed55` and `b3a8ec41d6d93e80`, were already selected for indexed readback. The run counted **140 indexed readback attempts** and **zero oversized indexed records** through that path. The log identifies the draws and the guard outcomes. It leaves the exact readback decision on those two draws unverified.
 
+The standalone upstream rewalk change passed **229** CPU tests on the PSVI branch, including the regression and the decision snapshots. The live comparison used the same change on the tracing stack. [Kyty PR #498](https://git.disroot.org/flo/kyty/pulls/498)
+
 REA decompiled a separate guest routine that copies an indirect dispatch flag word from a resource object. The consumer tests bit zero before handing the modifier to the AGC dispatch API. Disassembly confirmed the field copy and test. The relationship of that dispatch path to the two indexed draws remains unverified.
