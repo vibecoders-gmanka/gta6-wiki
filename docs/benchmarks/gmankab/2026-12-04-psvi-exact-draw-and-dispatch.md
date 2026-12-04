@@ -73,10 +73,18 @@ The FFI suite initially failed its shader-program prewarm test intermittently. I
 | Batch aborts | 6,182 | 9,044 |
 | Suffix operations replayed | 8,813 | 6,687 |
 | Partial presentations, including the first partial interval | 102 | 63 |
-| Complete presentations in the same reporting window | 0 | 3 |
+| Complete presentations in the corresponding reporting windows | 0 | 3 |
 
 In the patched run, the reporting window began at **388.6 s** and ended at **595.1 s**. The three complete output screenshots at **437.4 s**, **484.3 s** and **522.0 s** were nearly uniform blue. The complete counter records accepted presentation. World geometry and player control remain unverified. These runs reached different guest frames and do not supply an FPS comparison.
 
 Two indexed draws requested **74,232 instances** and the GPU guard limited each to **65,536**. The draws used vertex modules `30e62f8205a0ed55` and `b3a8ec41d6d93e80`. The root report attributed **145,525 later chained refusals** out of **146,905** total to these two clamped records. The linked FFI suite passed **229 tests** with five ignored and unchanged decision snapshots. [Pipeline-wait fix](https://git.disroot.org/flo/kyty/pulls/491)
 
 REA inspected another local portion of the guest compute setup. The decompiler and instruction listing agreed that it copies the modifier word from a compute shader metadata record into the dispatch context. The earlier command builder reads the same context field when scheduling an indirect dispatch. The observed failing live draw and dispatch records have not been linked to this static call path.
+
+## Indexed draws after prediction replay
+
+**Run by** [@gmankab](https://github.com/gmankab) on the RX 6800 with Fedora Linux 45 and Toolbox RADV 26.2.7. The local revision `b8da2dc2e` reopened the exact indexed path for non-predicted draws in validate mode. Its targeted planner test passed with validate mode enabled. The **600 s** Linux native title run used the same save and a newer warm cache from the pipeline-wait run. It loaded **3,569 modules** and **2,243 programs**. Both host guards stayed clear, the Btrfs device counters matched, and the package view detached. A low-priority AnyKyty build overlapped part of the run.
+
+PSVI read back **124** indexed commands for the selected shaders and found **two** over the per-draw instance allowance. It split the draw using vertex shader `b3a8ec41d6d93e80` and verified all five GPU command words, including its **74,463** instances. The draw with vertex shader `30e62f8205a0ed55` still ran through the guard, which limited **74,463** to **65,536**. The shader store identifies a writable storage image in that draw's pixel shader `16042a3744b3f449`, and SPIR-V disassembly confirms an `OpImageWrite`. The current exact path excludes draws that bind storage images. [Indexed split source before the validate change](https://git.disroot.org/gmanka/kyty/commit/5daa8a783) · [Predicting-batch fix](https://git.disroot.org/flo/kyty/pulls/491)
+
+From the first partial interval at **286.3 s** through **595.5 s**, the renderer counted **289 partial** and **zero complete** presentations. Captures showed the illustrated loading screen followed by blue frames. There were **zero lost predicting batches**. Of **799,966** chained refusals, the root report attributed **656,088 later refusals** to the clamped draw and **141,952** to four unreadable descriptor-line roots. The latter have a separate upstream proposal. Player control and open-world FPS remain unverified. [Unreadable descriptor-line proposal](https://git.disroot.org/flo/kyty/pulls/489)
