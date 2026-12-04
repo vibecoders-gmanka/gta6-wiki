@@ -330,3 +330,22 @@ I rebased the local split-mirror integration onto `05bf39b7ac16` and applied the
 Both runs accepted Continue. The off run logged a graphics page fault, and the kernel logged a graphics ring timeout shortly afterward. The on run produced no GPU or storage guard events. It started because the launcher check failed to stop the pair after the off fault. I corrected the check and verified that it rejects another launch with the saved fault record before starting the title. Both package views detached.
 
 These are individual startup observations. The arms did not reach a matched controllable scene, so the memory counter difference cannot establish an xmem saving at equal gameplay progress. Neither run supplies open-world FPS.
+
+### December 4 sparse DMA-BUF fixtures after the transfer merge
+
+**Run by** [@gmankab](https://github.com/gmankab) on Fedora Linux 45, Xeon E5-2670 v3 and Radeon RX 6800 with Toolbox RADV 26.2.7 and Khronos Vulkan validation with synchronization validation enabled. I rebased the local split-mirror integration onto AnyKyty `4d4c33aba6` after the split-backing transfer merge. [AnyKyty transfer PR](https://github.com/simnJS/AnyPS5/pull/791)
+
+The initial revision `b89082a2bb` passed five checks. The upload-batch fixture stopped on an invalid copy range because it read from the first backing buffer regardless of which backing contained its guest address. The fixture revision `a3141b6eda` resolves the appropriate readback buffer and uses mirror-wide offsets to construct the staged uploads.
+
+The repeat passed all six cases. The sparse import fixture enabled DMA-BUF and the other five ran with the import option disabled. CTest reported zero skips and failures. The logs contained no Vulkan validation findings or GPU guard events.
+
+| Fixture | Time |
+| --- | ---: |
+| Split shader addressing | 0.66 s |
+| Sparse guest-host DMA-BUF import | 8.68 s |
+| Buffer-cache pages | 8.39 s |
+| Upload-batch staging flush | 8.32 s |
+| Split mirror buffers | 0.57 s |
+| Default mirror sizes | 8.03 s |
+
+The timings describe fixture duration. Open-world FPS and the in-game DMA-BUF comparison still require a matched controllable scene.
