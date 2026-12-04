@@ -362,3 +362,11 @@ A different dispatch requested **72,488 groups** against a **48,828-group** allo
 The stored SPIR-V module for the 72,488-group dispatch had no `NumWorkgroups` decoration. That satisfies one of the split checks. The renderer still needs to verify the decoded counts, resource walk, and launch limits before submitting the split work.
 
 Three renderer tests passed for dispatch caps and splitting policy. Four FFI decision snapshot tests passed. REA read both renderer ELF export tables and found 31 matching exports across the baseline and new library. These checks cover the local build and the tested decision rules. The candidate still needs a title run to establish whether it renders the affected frame correctly.
+
+## Bounded dispatch splitting in the title
+
+**Run by** [@gmankab](https://github.com/gmankab) on the same RX 6800 system. I used renderer `280ddce18`, enabled indirect splitting for eligible shaders under the loop-abort guard, and kept the packet overlay, executable, warm seed, polling wait, **1,664 MiB** frame-region limit, and DMA-BUF-off setting. The run reached its **780 s** time limit with clear GPU and disk guards and a detached read-only game view.
+
+The last report counted **four** indirect splits. The earlier **72,488-group** refusal was absent, so the test did not confirm splitting that particular dispatch. Another compute operation requested **1,136 MiB** of transient extents and would have taken its frame region to **1,735 MiB**. Six rollbacks from this path accounted for **826,269 of 828,531** chained refusals in the run.
+
+From **200.4 to 755.1 s**, the renderer counted **289 partial** and **zero complete** presentations and lowered **126,898 of 955,464** released operations. All eight final Wayland captures were black. Player control and open-world FPS remain unmeasured.
