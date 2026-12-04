@@ -312,3 +312,11 @@ The mixed report at **311.0 s** counted **81 complete** presentations and one pa
 ## Indexed-draw upstream submission
 
 **Run by** [@gmankab](https://github.com/gmankab) on Fedora Linux 45, Xeon E5-2670 v3 and Radeon RX 6800. I rebased the indexed-draw changes onto Flo's PSVI branch after its indirect-dispatch split merged. The submitted revision passed **682** release tests with seven ignored. The replay binaries passed `cargo check`, and the release FFI library built successfully. The live test of the three **74,463-instance** draws above used the earlier integrated revision. [Kyty PR #505](https://git.disroot.org/flo/kyty/pulls/505)
+
+## Demand allocation with 1,536 MiB frame regions
+
+**Run by** [@gmankab](https://github.com/gmankab) on Fedora Linux 45, Xeon E5-2670 v3 and Radeon RX 6800 with Toolbox RADV 26.2.7. I reused renderer `00286175d`, the host executable, save and warm seed with DMA-BUF disabled. I enabled demand allocation with a **5,632 MiB** arena limit, **1,536 MiB** frame regions, and up to **2,496 MiB** for persistent extents. Continue was recognized at about **51 s**. The run reached its **780 s** limit with clear host GPU and storage monitors, matching Btrfs counters, and a detached read-only package view.
+
+The same **992 MiB** transient extent triggered six early refusals. The diagnostic reported that it would bring the frame region to **1,245 of 1,536 MiB**. The live process left `PSVI_RENDER_STAGING_MIB` unset, so the separate **512 MiB** single-request limit rejected the extent before allocation. The renderer recorded **678** staging rollbacks across the run. Peak frame-region use was **1,110 MiB**. The final root report attributed **906,362 of 906,453** traced dependent refusals to the six early staging roots.
+
+The first partial presentation was at **234.9 s**. Later intervals through **760.5 s** counted **274 partial** and **zero complete** presentations and lowered **98,970 of 1,004,437** released operations. The final compositor captures repeated the same illustrated loading card. Player control and open-world FPS remain unverified.
