@@ -545,6 +545,8 @@ The **10:52 local, December 4** read-only Fluxer pass covered **39 channels**, *
 
 AnyKyty PR #788 defers reads of GPU-only flattened resource-table words on the execute path. Its author reports **283 ms → 121 ms** per frame in that dispatch-readback category on a Windows GTX 1660 SUPER test. The checked PR supplies a candidate for reducing ordered readback waits. The public searches yielded no additional measurement of controllable PS5 open world on the Linux RX 6800. [AnyKyty #788](https://github.com/simnJS/AnyPS5/pull/788)
 
+The **12:41 local, December 4** read-only Fluxer check covered **39 channels**, **1,133 messages**, and **11 repository links**. MastaG's linked PS5-related repository provides a Linux kernel for the ASRock BC-250. GitHub listed **78 stars**, **six forks**, **four listed contributors**, and **zero open PRs out of six**. The Fluxer, GitHub, Reddit and X checks supplied no additional reproducible RX 6800 PS5 open-world result. The AnyKyty DMA-BUF PR remains open. [BC-250 kernel](https://github.com/MastaG/linux-cachyos-bc250) · [AnyKyty DMA-BUF PR](https://github.com/simnJS/AnyPS5/pull/791)
+
 ## PS5 and Xbox storage comparison
 
 The 201.64 GiB PS5 package and Xbox working directory reside on the same Btrfs volume with `compress=zstd:8`. Btrfs applies compression to extents. `compsize` measured a physical-to-uncompressed extent ratio of about 100.0% for the PS5 package and 99.8% for the Xbox directory.
