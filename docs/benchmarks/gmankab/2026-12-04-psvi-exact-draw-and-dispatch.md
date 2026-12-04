@@ -166,3 +166,15 @@ After the first partial interval at **295.4 s** through **415.2 s**, the run cou
 **Run by** [@gmankab](https://github.com/gmankab) on Fedora Linux 45, Xeon E5-2670 v3 and Radeon RX 6800 with Toolbox RADV 26.2.7. I reran the same renderer and warm seed at the **420 s** limit with the existing capped descriptor mode. The bound range for a mapped oversized buffer stays within the readable prefix and the renderer's **256 MiB** cap. The cached SPIR-V for module `6aac6843f2f4e0e9` passed Vulkan 1.3 validation. Its accesses to the affected slot check the bound size supplied by the renderer.
 
 The run reached its time limit with clear GPU and storage monitors, matching Btrfs counters and a detached read-only view. Its **415.5 s** report showed no partial world presentations. The first traced refusal chain came from module `cc50552a429403ce`. Operation **131196** requested **432 MiB** in new transient staging, which would have taken the region to **647 MiB** against a **512 MiB** budget. The renderer rolled back the staging and refused the operation. The trace attributed **41** chained refusals to that operation. The run ended at an earlier rendering phase than the comparison, leaving the original oversized descriptor and open-world FPS unverified.
+
+## Larger frame regions with capped descriptors
+
+**Run by** [@gmankab](https://github.com/gmankab) on Fedora Linux 45, Xeon E5-2670 v3 and Radeon RX 6800 with Toolbox RADV 26.2.7. I repeated the capped-binding trial with **768 MiB** per frame region and a **500 s** limit. The total arena limit remained **4,059 MiB**. Each larger frame region used more of that allocation, leaving **2,459 MiB** for persistent extents. The trial reached the limit with clear GPU and storage monitors, matching Btrfs counters and a detached read-only view.
+
+The first partial world interval was at **325.4 s**. The following reports through **486.0 s** counted **211 partial** and **zero complete** presentations. They lowered **60,458** of **573,805** released operations. The renderer reported zero staging rollbacks, with a peak frame region use of **500 MiB**. The previous trial ended before this rendering phase.
+
+The guarded plan admitted module `6aac6843f2f4e0e9`. It rejected one indirect record requesting **4,192,866 workgroups** against a **24,414-group** allowance. Two later records for the same module launched one group each. Player control and open-world FPS remain unverified.
+
+Six operations were first refused because a validator dword's GPU-written arena extent had been dropped. The diagnostic attributed **170,580** downstream refusals to those six operations. The arena reported **34** evictions of written extents. The run did not identify which dropped ranges caused the missing validation inputs. [Arena placement design](https://git.disroot.org/flo/kyty/pulls/345)
+
+REA confirmed a separate guest call to the asynchronous indirect-dispatch wrapper. Its call site tests a state flag and forwards a saved offset. The relationship between that call and the rejected workgroup count remains unverified.
