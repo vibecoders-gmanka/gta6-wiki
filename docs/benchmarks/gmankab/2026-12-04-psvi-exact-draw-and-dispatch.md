@@ -274,3 +274,13 @@ This run captured eight neighboring indirect records requesting **1,025,247,133â
 The earlier failed dispatch associated with `c271a625f9aaea39` did not recur. The 30-index draw with sampled storage feedback recurred with **74,291 instances**. Its **65,536**-instance clamp accounted for **5,682** dependent refusals in the final report. The larger impact of the eight dispatches in this run makes them the next candidate for tracking down missing work.
 
 REA decompiled a wider private slice around the guest load that faulted in the previous run. It covered a routine that loads and copies cache records between two banks. The executable inspection confirmed the type-2 record read and left the malformed pointer's source unresolved.
+
+## Single guarded indexed draw for image feedback
+
+**Run by** [@gmankab](https://github.com/gmankab) on Fedora Linux 45, Xeon E5-2670 v3 and Radeon RX 6800 with Toolbox RADV 26.2.7. The local renderer at `92b87a75e` can keep a selected indexed draw in one GPU-guarded launch when it samples an image it also writes and the complete draw fits the existing work limit. The release regression verified a **74,463-instance** draw with feedback and verified that a tighter work limit retains the clamp. The backend, FFI and record suites passed **602 tests** with seven ignored.
+
+The live test reused the save, warm seed and **4,059 MiB** arena with **768 MiB** frame regions and DMA-BUF disabled. I put the run directory and its copied seed on the SSD to free the home filesystem from capture growth. Continue was recognized at **51.3 s**. The title reached the **780 s** limit with clear GPU and storage monitors, unchanged Btrfs counters, and a detached read-only package view.
+
+From **230.5 s to 759.8 s**, the renderer counted **275 partial** and **zero complete** presentations and lowered **95,399 of 854,660** released commands. The last 26 compositor captures were byte-identical. The test read back **30 indexed records**, with no oversized instances among them. The change passed the regression, and its live effect remains unverified.
+
+Six dispatches using module `f87a331f26dd6bf3` each needed **992 MiB** of transient staging. The affected operation would have brought the frame region to **1,141 MiB**, so each attempt was rolled back. The final trace attributed all **759,253** tracked dependent refusals to those six roots. The module passed Vulkan 1.3 SPIR-V validation. Its written buffer bindings use computed offsets, so the trace alone gives no basis for reducing their declared byte ranges. The next comparison allocates **1,280 MiB** to each frame region within the same arena limit.
