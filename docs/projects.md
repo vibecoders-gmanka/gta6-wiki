@@ -553,6 +553,13 @@ The **13:09 local, December 4** read-only Fluxer scan covered **39 channels**, *
 
 Flo's PSVI merged the known-write-bounds change for descriptor rewalks, arena reclamation, and exact indirect group-count splitting for eligible looping shaders. The new open staging PR budgets packed texture allocations. The local RX 6800 trial exercised the indexed feedback fix and still encountered a separate oversized compute argument after loading. [Rewalk PR](https://git.disroot.org/flo/kyty/pulls/498) · [Arena PR](https://git.disroot.org/flo/kyty/pulls/501) · [Indirect split PR](https://git.disroot.org/flo/kyty/pulls/502) · [Texture staging PR](https://git.disroot.org/flo/kyty/pulls/503) · [RX 6800 comparison](benchmarks/gmankab/2026-12-04-psvi-exact-draw-and-dispatch.md#larger-frame-regions-exercise-the-single-draw-path)
 
+The **13:29 local, December 4** read-only Fluxer scan covered **39 channels**, **1,121 messages**, and **nine repository links**. A separate code search for the ray-tracing header led to rps5e and BC5.
+
+| Project | Checked result | Stars | Forks | Listed contributors | Open / total PRs |
+|---|---|---:|---:|---:|---:|
+| [rps5e](https://github.com/keklick1337/rps5e/commit/22e26be3326a3d06fe1f5dd937a0fa8fcf996196) | The open-source Rust PS5 emulator's author reports GTA VI reaches the world and plays its opening credits at **1–5 FPS**, with recurring compute hangs. The commit is newer than the most recent tagged Linux archive. We have yet to reproduce it locally. | 79 | 4 | 1 | 0 / 0 |
+| [BC5](https://github.com/RedMadKnight/BC5/tree/585a928e84a61ebebb0bd384e9f2b7a245ebc874) | A Linux emulator targeting the AMD BC-250's console-derived GPU. Its compaction study separates load-time work from later traversal and guest waits. The checked sources give no applicable RX 6800 GTA VI measurement. | 8 | 0 | 2 | 1 / 3 |
+
 ## PS5 and Xbox storage comparison
 
 The 201.64 GiB PS5 package and Xbox working directory reside on the same Btrfs volume with `compress=zstd:8`. Btrfs applies compression to extents. `compsize` measured a physical-to-uncompressed extent ratio of about 100.0% for the PS5 package and 99.8% for the Xbox directory.
