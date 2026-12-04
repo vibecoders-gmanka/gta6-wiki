@@ -62,3 +62,21 @@ PSVI reported **154** exact group-count readbacks, **77** split records, **zero*
 Six original validation refusals for predicted reads that differed from the GPU values accounted for **210,588 later chained refusals** out of **215,288** chained refusals in the root report. One logged example was compute module `a5144f5751c73373`, dispatch **16 × 16 × 1**, tag `106318`. A four-second CPU sample during the transition placed each of four shader compiler workers at **94.9–98.8%** of one core. The snapshot shows compilation was active during this transition. [Upstream Linux RADV study](https://git.disroot.org/flo/kyty/pulls/485)
 
 The FFI suite initially failed its shader-program prewarm test intermittently. Its persisted IDs failed the real cache check, making the result depend on when the worker ran. With valid IDs and a wait for the result, **229 FFI tests passed** with five ignored, decision snapshots were unchanged, and the targeted test passed **24 repeats**. This change affects the fixture. [Test fix](https://git.disroot.org/flo/kyty/pulls/488)
+
+## Replay across synchronous pipeline waits
+
+**Run by** [@gmankab](https://github.com/gmankab) on Fedora Linux 45, Xeon E5-2670 v3, 48 GiB RAM and Radeon RX 6800 with Toolbox RADV 26.2.7. The **600 s** Linux native run used the same executable, save, warm shader seed, and renderer flags as the run above. A synchronous pipeline wait had submitted all six lost predicting batches outside the replay boundary. The patch keeps such batches open until their validation result can be replayed. A low-priority C++ build overlapped part of the test. Both host guards stayed clear, Btrfs device counters matched and the read-only view detached. [Kyty PR #491 and exact source](https://git.disroot.org/flo/kyty/pulls/491)
+
+| Renderer counter | Previous run | Pipeline-wait patch |
+| --- | ---: | ---: |
+| Predicting batches lost outside replay | 6 | 0 |
+| Batch aborts | 6,182 | 9,044 |
+| Suffix operations replayed | 8,813 | 6,687 |
+| Partial presentations, including the first partial interval | 102 | 63 |
+| Complete presentations in the same reporting window | 0 | 3 |
+
+In the patched run, the reporting window began at **388.6 s** and ended at **595.1 s**. The three complete output screenshots at **437.4 s**, **484.3 s** and **522.0 s** were nearly uniform blue. The complete counter records accepted presentation. World geometry and player control remain unverified. These runs reached different guest frames and do not supply an FPS comparison.
+
+Two indexed draws requested **74,232 instances** and the GPU guard limited each to **65,536**. The draws used vertex modules `30e62f8205a0ed55` and `b3a8ec41d6d93e80`. The root report attributed **145,525 later chained refusals** out of **146,905** total to these two clamped records. The linked FFI suite passed **229 tests** with five ignored and unchanged decision snapshots. [Pipeline-wait fix](https://git.disroot.org/flo/kyty/pulls/491)
+
+REA inspected another local portion of the guest compute setup. The decompiler and instruction listing agreed that it copies the modifier word from a compute shader metadata record into the dispatch context. The earlier command builder reads the same context field when scheduling an indirect dispatch. The observed failing live draw and dispatch records have not been linked to this static call path.
