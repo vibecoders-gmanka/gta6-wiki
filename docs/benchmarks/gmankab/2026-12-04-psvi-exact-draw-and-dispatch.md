@@ -88,3 +88,18 @@ REA inspected another local portion of the guest compute setup. The decompiler a
 PSVI read back **124** indexed commands for the selected shaders and found **two** over the per-draw instance allowance. It split the draw using vertex shader `b3a8ec41d6d93e80` and verified all five GPU command words, including its **74,463** instances. The draw with vertex shader `30e62f8205a0ed55` still ran through the guard, which limited **74,463** to **65,536**. The shader store identifies a writable storage image in that draw's pixel shader `16042a3744b3f449`, and SPIR-V disassembly confirms an `OpImageWrite`. The current exact path excludes draws that bind storage images. [Indexed split source before the validate change](https://git.disroot.org/gmanka/kyty/commit/5daa8a783) · [Predicting-batch fix](https://git.disroot.org/flo/kyty/pulls/491)
 
 From the first partial interval at **286.3 s** through **595.5 s**, the renderer counted **289 partial** and **zero complete** presentations. Captures showed the illustrated loading screen followed by blue frames. There were **zero lost predicting batches**. Of **799,966** chained refusals, the root report attributed **656,088 later refusals** to the clamped draw and **141,952** to four unreadable descriptor-line roots. The latter have a separate upstream proposal. Player control and open-world FPS remain unverified. [Unreadable descriptor-line proposal](https://git.disroot.org/flo/kyty/pulls/489)
+
+## Write-only storage images in split draws
+
+**Run by** [@gmankab](https://github.com/gmankab) on Fedora Linux 45 with a Radeon RX 6800 and Toolbox RADV 26.2.7. The local revision `298c891d0` admits write-only storage images to selected exact indexed splits when the draw has no storage-image feedback or heap alias. Each split retains the image access and a host wait before the next submit. The two targeted planner tests passed, including the case that keeps a read-write storage image on the guarded path.
+
+| Fixture | Expected marked texels | Split with unchanged base | Split with original base preserved |
+| --- | ---: | ---: | ---: |
+| Lavapipe, using a single unsplit draw as reference | 74,463 | 65,536 | 74,463 |
+| RX 6800, using the CPU-generated reference | 74,463 | 65,536 | 74,463 |
+
+The corrected storage images matched every reference texel for original bases **0** and **37**. Khronos synchronization validation reported zero Vulkan errors on both devices.
+
+The **600 s** Linux native title run used the same seed and renderer flags as the preceding indexed test. It also included the invalid buffer-range tracking change from #489. The final captures at **556.6 s** and **596.0 s** still showed illustrated loading artwork. The selected indexed path recorded **zero** readbacks, so the title run did not exercise the storage-image change. The last completed flip during loading recorded **4,137** submissions and **32.7 s** waiting for units. Both host guards stayed clear, device counters matched, and the package view detached. A file search and CPU build overlapped part of the run. [Buffer-range proposal](https://git.disroot.org/flo/kyty/pulls/489)
+
+REA and the x86-64 instruction listing agreed that the guest indexed-draw callback passes a data offset and a modifier from draw state to `AgcDcbDrawIndexIndirect`. The instance count is read from the indirect record. The callback remains unverified as the live caller for the two selected draw sites.
