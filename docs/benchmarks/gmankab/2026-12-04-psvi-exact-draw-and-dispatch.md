@@ -178,3 +178,11 @@ The guarded plan admitted module `6aac6843f2f4e0e9`. It rejected one indirect re
 Six operations were first refused because a validator dword's GPU-written arena extent had been dropped. The diagnostic attributed **170,580** downstream refusals to those six operations. The arena reported **34** evictions of written extents. The run did not identify which dropped ranges caused the missing validation inputs. [Arena placement design](https://git.disroot.org/flo/kyty/pulls/345)
 
 REA confirmed a separate guest call to the asynchronous indirect-dispatch wrapper. Its call site tests a state flag and forwards a saved offset. The relationship between that call and the rejected workgroup count remains unverified.
+
+## Trace of dropped GPU-written arena extents
+
+**Run by** [@gmankab](https://github.com/gmankab) on Fedora Linux 45, Xeon E5-2670 v3 and Radeon RX 6800 with Toolbox RADV 26.2.7. I repeated the 500 s, 768 MiB capped-descriptor run with tracing at the points where the arena drops GPU-written backing and where validation asks for a value from dropped backing. The traced renderer used the same warm seed and shader ABI 1.8. The title reached the time limit with clear GPU and storage monitors, matching Btrfs counters and a detached read-only package view.
+
+From **254.3 s** through the last report at **495.2 s**, the renderer counted **380 partial** and **zero complete** presentations. It lowered **117,131** of **1,103,203** released operations. The new trace recorded one early arena reset that dropped a written extent. No validation lookup reported lost backing in this run, so the six failures from the preceding run remain unattributed.
+
+The dominant refusal was in the same compute module, `6aac6843f2f4e0e9`. Its indirect record contained **4,194,286 workgroups** when the GPU guard read it, against a **24,414-group** allowance. The later-frame trace attributed **966,420** refusals to that single record and **19,684** to a separate clamped draw. REA confirmed a tail jump to the guest draw-command-buffer indirect-dispatch wrapper from a local executable slice. The producer of the oversized GPU record and the link to that wrapper remain unverified.
