@@ -308,3 +308,7 @@ I matched **672 bytes** from the local executable to the registered shader hash 
 Eight separate thread-count records supplied **4,294,967,295** along Z and were zeroed by the guard. Staging was the dominant source of dependent refusals in this run. The renderer recorded **1,381** staging rollbacks and **154** refusals when the frame region was already full. The final root report attributed **789,699 of 790,019** tracked dependent refusals to those two staging cases. The prior run with the same arena sizing had zero staging rollbacks.
 
 The mixed report at **311.0 s** counted **81 complete** presentations and one partial presentation. The subsequent intervals through **751.6 s** counted **175 partial** and **zero complete** presentations, lowering **74,772 of 860,640** released operations. Player control and open-world FPS remain unverified.
+
+## Indexed-draw upstream submission
+
+**Run by** [@gmankab](https://github.com/gmankab) on Fedora Linux 45, Xeon E5-2670 v3 and Radeon RX 6800. I rebased the indexed-draw changes onto Flo's PSVI branch after its indirect-dispatch split merged. The submitted revision passed **682** release tests with seven ignored. The replay binaries passed `cargo check`, and the release FFI library built successfully. The live test of the three **74,463-instance** draws above used the earlier integrated revision. [Kyty PR #505](https://git.disroot.org/flo/kyty/pulls/505)
