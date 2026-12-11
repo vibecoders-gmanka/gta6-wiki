@@ -51,6 +51,21 @@ The [round-trip test](https://git.disroot.org/gmanka/kyty/src/commit/bb7f65b3bdd
 | GPU validation and host kernel log | No VUIDs, synchronization hazards or GPU faults in the three successful runs |
 | CPU and Lavapipe suite | 101 passed, two hardware-only tests ignored |
 
-[PR #717](https://git.disroot.org/flo/kyty/pulls/717) includes the hardware test command. The transfers were ordered. Concurrent writes, replacing a backing page while it is in use, and open-world gameplay remain untested here.
+## Retest after review
+
+The [review of PR #717](https://git.disroot.org/flo/kyty/pulls/717#issuecomment-393804) identified a test dependency cycle. I moved the [hardware case to psvi-coherence](https://git.disroot.org/gmanka/kyty/src/commit/723f5b2a6584c35d08966fc23b20b3c6884cbd2e/crates/psvi-coherence/tests/memfd_gpu.rs) and checked that Vulkan selected host-coherent memory before the CPU touched the import. At `723f5b2a`, the following command replaces the original one in the PR description. I set `validation_dir` to the directory containing the Khronos layer manifest.
+
+```sh
+PSVI_ALLOW_REAL_GPU=1 GLSLC=/usr/bin/glslc CARGO_BUILD_JOBS=4 \
+VK_DRIVER_FILES=/usr/share/vulkan/icd.d/radeon_icd.x86_64.json \
+VK_ADD_LAYER_PATH="$validation_dir" VK_LOADER_DEBUG=layer \
+VK_INSTANCE_LAYERS=VK_LAYER_KHRONOS_validation VK_LAYER_VALIDATE_SYNC=1 \
+cargo test --offline --locked --release -p psvi-coherence --test memfd_gpu -- \
+  tracked_memfd_gpu_round_trip --ignored --exact --nocapture
+```
+
+On the same RX 6800, three further runs each printed `verified four 4 KiB copies`. I checked for the device and success line because an explicit skip can also return a successful exit status. The Khronos layer loaded each time. No validation error, synchronization hazard or kernel GPU fault appeared. I also observed the expected skips with no opt-in, with only Lavapipe available and with `/dev/udmabuf` absent.
+
+With Lavapipe selected and hardware opt-in unset, the release suites for `psvi-vk`, `psvi-coherence` and `psvi-xtask` passed 117 tests, including `workspace_has_no_dev_dependency_cycles`. Two hardware cases were ignored. The transfers were ordered. Concurrent writes, replacing a backing page while it is in use, and open-world gameplay remain untested here.
 
 **Evidence** [All 16 trials](../../../data/benchmarks/gmankab/2026-12-12-kyty-memfd-export.csv) · [Earlier CPU and renderer tests](2026-12-02-flo-psvi-cpu-patches.md#memfd-guest-view-with-a-separate-dma-buf-export)
