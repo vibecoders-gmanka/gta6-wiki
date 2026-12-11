@@ -704,3 +704,20 @@ The contributor counts include inherited history where the host lists it. AnyKyt
 | [AnyPS5 #27966](https://github.com/boykopovar/AnyPS5/pull/27966) | Open. New Windows test results and a blend-equation review followed our earlier Linux RDNA2 packed-format checks. |
 | [KytyPS5 #2599](https://github.com/KytyPS5/KytyPS5/pull/2599), [AnyKyty #349](https://github.com/simnJS/AnyPS5/issues/349) | The former stayed open and the latter stayed closed. Both had no new activity since December 4. |
 | [Flo PSVI #508](https://git.disroot.org/flo/kyty/pulls/508), [#505](https://git.disroot.org/flo/kyty/pulls/505) | The staging-limit diagnostic merged. The selected indexed-draw proposal was closed. |
+
+## December 12 PS5 fork check
+
+I checked the default branches and recent public changes below at about 04:26 Almaty time. GitHub contributor counts include inherited history. Total PRs include open and closed requests. None of these updates provided a measured 30 FPS open-world run on an RX 6800.
+
+| Repository and checked commit | Relevant change | Stars | Forks | Contributors | Open / total PRs |
+| --- | --- | ---: | ---: | ---: | ---: |
+| [simnJS/AnyPS5](https://github.com/simnJS/AnyPS5/tree/37c9239f7e0a7cb94278ae897f4c5322ef74d57f) | The AnyKyty head remains at `37c9239f`. [#1045](https://github.com/simnJS/AnyPS5/pull/1045) covers split-mirror address queries. | 357 | 45 | 409 | 36 / 874 |
+| [MastaG/KytyPS5-Native](https://github.com/MastaG/KytyPS5-Native/tree/34889381240857bb7b2eddc6ab99b9827850e687) | Recent work covers Decky integration and ZAR archives. Its direct GPU backend targets the BC-250 APU. | 54 | 10 | 104 | 3 / 19 |
+| [her2604d/KytyPS5-Native](https://github.com/her2604d/KytyPS5-Native/tree/34889381240857bb7b2eddc6ab99b9827850e687) | Same default head as MastaG. A [separate TAA change](https://github.com/her2604d/KytyPS5-Native/commit/bc1bf642036ea730a166fea7a3915fbffe0f3415) targets pause and loading blur. | 0 | 0 | 104 | 0 / 0 |
+| [gr33k/KytyPS5](https://github.com/gr33k/KytyPS5/tree/ff097082824543e4fc6f5aa23dd6c2d1ffe0c973) | Records recent GPU work and adds a fallback when a depth pipeline cannot be created. | 2 | 0 | 123 | 0 / 0 |
+| [kleinergoo7/AnyKyty-Kleiner](https://github.com/kleinergoo7/AnyKyty-Kleiner/tree/70d2f1a8871d1d163dc0be9893a3ab4f445ffd72) | Experimental backend with additional reference checks. | 0 | 0 | 410 | 0 / 0 |
+| [Coder787-source/KytyPlus](https://github.com/Coder787-source/KytyPlus/tree/01796117fb44316f8bd49a5eeed3171a5359a637) | The latest update covers startup, PS5 Pro title selection and the launcher. | 122 | 5 | 100 | 0 / 7 |
+
+[Molier #4](https://github.com/Molier/KytyPS5/pull/4) still points to `ac1fb2b6`, the revision in [@gmankab’s December 4 test](benchmarks/gmankab/2026-12-04-molier-kytyps5-pr4.md). The [latest page-tracking experiment in AnyKyty #715](https://github.com/simnJS/AnyPS5/issues/715#issuecomment-7527803457) reduced some readbacks. The author put the FPS difference within run-to-run variation.
+
+Flo merged the [CPU tracking benchmark](https://git.disroot.org/flo/kyty/pulls/716). The [hardware test](https://git.disroot.org/flo/kyty/pulls/717) moved to `psvi-coherence` after review. The [current command](benchmarks/gmankab/2026-12-12-kyty-memfd-export.md#retest-after-review) checks GPU writes to the same exported pages. [#719](https://git.disroot.org/flo/kyty/pulls/719) corrects the FPS script for irregular report intervals.
