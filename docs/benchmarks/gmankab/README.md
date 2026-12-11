@@ -17,6 +17,7 @@ Run by [@gmankab](https://github.com/gmankab) on the machine below. Each result 
 
 ## Reports
 
+- [December 12, 2026 · Kyty PSVI opening cinematic and Mesa shader cache reuse](2026-12-12-kyty-psvi-world.md)
 - [December 12, 2026 · Kyty CPU write tracking during DMA-BUF export](2026-12-12-kyty-memfd-export.md)
 - [December 12, 2026 · AnyKyty mirror windows and heap recovery](2026-12-12-anykyty-pr1021.md)
 - [December 12, 2026 · AnyKyty split mirror on the RX 6800](2026-12-12-anykyty-split-mirror.md)
