@@ -36,4 +36,21 @@ done
 
 On the RX 6800 with Mesa RADV 26.2.8, the existing [PSVI Vulkan test](https://git.disroot.org/flo/kyty/src/commit/9a95edfd211d2613cfa148a8b982daea9ab6c9e5/crates/psvi-vk/src/dma_buf.rs) shared one Vulkan allocation between two logical devices. Two 4 KiB buffers at offsets 65,536 and 69,632 shared one import. Four CPU writes reached the GPU and one GPU write reached the CPU. Both instances loaded Khronos validation 1.4.350. This case logged no validation errors or synchronization hazards. It exercised a Vulkan allocation. The memfd benchmark above exercised CPU tracking only.
 
+## Vulkan import of the tracked memfd
+
+[Kyty merged the CPU benchmark](https://git.disroot.org/flo/kyty/commit/7608d0a8964d4dc8aa6ac66ea346eab04fd989a2). I then tested GPU access to those pages on the RX 6800 with the same driver and validation layer.
+
+A local readback probe imported two disjoint 4 KiB pages. Across four submissions, all 32 KiB returned by the GPU matched the CPU reference, including a same-value write. This probe used the [benchmark revision](https://git.disroot.org/gmanka/kyty/src/commit/18ffdc99785a4e129ef614657292233c00790ff8) and temporary test code.
+
+The [round-trip test](https://git.disroot.org/gmanka/kyty/src/commit/bb7f65b3bdd9ed1b52bef967d2a0b8d3c0f0e106/crates/psvi-vk/tests/gpu.rs) imports two adjacent 4 KiB pages starting at offset 64 KiB. The CPU fills one page, Vulkan copies it to the other, and the test waits for completion before reading the destination or writing again. Each CPU write reported exactly one page. GPU copies produced no CPU write events. The next same-value CPU store was still detected.
+
+| Check | Result |
+| --- | --- |
+| Correct import | 3/3 runs passed, four verified copies per run |
+| Local control importing from offset zero | Failed the destination-byte check on the first copy |
+| GPU validation and host kernel log | No VUIDs, synchronization hazards or GPU faults in the three successful runs |
+| CPU and Lavapipe suite | 101 passed, two hardware-only tests ignored |
+
+[PR #717](https://git.disroot.org/flo/kyty/pulls/717) includes the hardware test command. The transfers were ordered. Concurrent writes, replacing a backing page while it is in use, and open-world gameplay remain untested here.
+
 **Evidence** [All 16 trials](../../../data/benchmarks/gmankab/2026-12-12-kyty-memfd-export.csv) · [Earlier CPU and renderer tests](2026-12-02-flo-psvi-cpu-patches.md#memfd-guest-view-with-a-separate-dma-buf-export)
