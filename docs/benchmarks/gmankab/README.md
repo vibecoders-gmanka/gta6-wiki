@@ -17,6 +17,7 @@ Run by [@gmankab](https://github.com/gmankab) on the machine below. Each result 
 
 ## Reports
 
+- [December 12, 2026 · Xbyak and 4 KiB page comparisons on a Xeon](2026-12-12-xbyak-pages.md)
 - [December 12, 2026 · Rebuilding Kyty’s shader store for the active compiler](2026-12-12-kyty-compiler.md)
 - [December 12, 2026 · Kyty queued copies and cinematic CPU profile](2026-12-12-kyty-queued-copies.md)
 - [December 12, 2026 · Kyty PSVI guest mirror feed during the opening cinematic](2026-12-12-kyty-guest-mirror.md)
