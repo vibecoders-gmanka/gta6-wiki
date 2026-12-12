@@ -47,3 +47,9 @@ KYTY_SHADER_WALK_LIMIT=262144 PSVI_STATE_FROZEN=1 \
 All 2,340 measured calls across the preliminary and three-build comparisons agreed on nested folds, masked uses and bitcast round trips for the same work. For the parallel stage I compared the set of counter triples with multiplicities because completion order varies. Every tested module and plan matched its stored counterpart.
 
 I ran a separate 120-module sample once per build without the timer. All three builds matched 120 of 120 modules and plans, with one and four workers. All six shader C API checks passed. The workspace check and test build passed. Seven renderer decision snapshot checks passed with the existing shader bundle. The C API tests and the offline store comparisons directly exercised the patched C++ object.
+
+## Linux native renderer build
+
+I rebuilt the release `psvi-ffi` library with [both commits](https://git.disroot.org/gmanka/kyty/commit/246b2831a9c0e3bec5d5bcd9819e00d6a99e2eb0). Among the 152 static archive members, only `ExecSelectElimination.cpp.o` changed. I compared it byte for byte with the tested object. REA confirmed the linked renderer imports the C++ monotonic memory resource and uses the same five shared libraries as the previous local build.
+
+The new `libpsvi_ffi.so` has SHA-256 `09ea84e287152f13e8bc48b1dce317e28ae334fd109e0b31f4885d15eeaa8389`. Both libraries reported ABI 8 and exported the same 31 `psvi_ffi_` functions. With an empty synthetic host, each observer processed eight flip events, dropped none and shut down with an empty queue. There were no draw commands and zero rendered frames. This verifies loading and event handling only. The game was not launched with this build.
