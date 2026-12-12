@@ -1,0 +1,5 @@
+run,category,origins,same_frame,next_frame,later_frames,total_consequences
+L,dispatch_over_budget,2,1068,4500,136153,141721
+L,other_zeroed,304,69,905,236765,237739
+L,host_staging_budget,1,9,0,0,9
+L,loop_cap,9,0,0,0,0

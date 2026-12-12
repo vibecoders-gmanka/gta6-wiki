@@ -17,6 +17,7 @@ Run by [@gmankab](https://github.com/gmankab) on the machine below. Each result 
 
 ## Reports
 
+- [December 12, 2026 · Kyty and oversized indirect dispatch counts](2026-12-12-kyty-writer.md)
 - [December 12, 2026 · Kyty with one learned readback at startup](2026-12-12-kyty-readback-seed.md)
 - [December 12, 2026 · Kyty display failures and indirect dispatch readbacks](2026-12-12-kyty-readback.md)
 - [December 12, 2026 · Kyty GPU reads from shared Linux pages](2026-12-12-kyty-memfd-read.md)
