@@ -17,6 +17,7 @@ Run by [@gmankab](https://github.com/gmankab) on the machine below. Each result 
 
 ## Reports
 
+- [December 12, 2026 · Kyty shader compiler time and memory use](2026-12-12-kyty-masked-use.md)
 - [December 12, 2026 · Kyty GPU reads through the PSVI guest page table](2026-12-12-kyty-memfd-pages.md)
 - [December 12, 2026 · Kyty raw buffer sizes in the opening cinematic](2026-12-12-kyty-view.md)
 - [December 12, 2026 · Kyty and oversized indirect dispatch counts](2026-12-12-kyty-writer.md)
