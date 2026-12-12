@@ -48,6 +48,24 @@ The plain shader store supplied 3,499 modules and 3,603 program plans. The trans
 
 The two shots differed. The baseline showed two characters by a car and D showed a character against a bright background. With one run per condition there is no evidence of a repeatable speedup. Even the time the scan thread spent translating operations alone was over ten times the 33.3 ms budget for 30 FPS.
 
+## Where the scan thread spent time
+
+I matched the same ten reports to the `PSVI-STEPS` timings in each log. C translated 29,041 of 87,426 released operations (33.2%). D translated 40,110 of 84,594 (47.4%). Refused operations can cost time before the renderer decides to skip them.
+
+| Time per frame request, ms | C, 33.2% translated | D, 47.4% translated |
+| --- | ---: | ---: |
+| Total elapsed time in lowering | 928.83 | 1,236.36 |
+| Checking deferred inputs and resolving them again when needed | 289.55 | 348.96 |
+| Submitting work during lowering | 135.34 | 297.39 |
+| Changing frames | 121.64 | 100.06 |
+| Reserving memory | 117.88 | 99.76 |
+| Processing individual operations | 243.83 | 373.80 |
+| Of which, preparing buffer bindings and shader data | 7.06 | 10.93 |
+
+These [step timers](https://git.disroot.org/gmanka/kyty/src/commit/d21b8593e6f8471eb1befe073757b4887c44903f/docs/CPU-COST.md) include waits. The last row is part of processing individual operations. The rows cover selected costs and should not be summed. The CSV columns prefixed with `step_` give the original elapsed times per request.
+
+Preparing buffer bindings alone took under 11 ms per request. The larger opportunity for a resident mirror is to avoid rereading intermediate results on the CPU when the GPU could consume them directly. The deferred input check includes several kinds of work, so its full duration cannot be counted as savings. The earlier resolve stage by itself used 35.85 ms of scan-thread CPU per request in C and 33.10 ms in D. That is already around the entire 33.3 ms frame budget.
+
 ## First three minutes after the transition
 
 I identified the first report with refusals and at least 500 released operations. It still contained loading frames, so I kept it in the CSV as `transition` and excluded it from these totals. I then took all complete reporting intervals ending within 180 seconds of that boundary. The intervals include black frames and shader waits.
