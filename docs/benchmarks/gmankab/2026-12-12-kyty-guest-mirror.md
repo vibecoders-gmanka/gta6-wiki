@@ -66,6 +66,25 @@ These [step timers](https://git.disroot.org/gmanka/kyty/src/commit/d21b8593e6f84
 
 Preparing buffer bindings alone took under 11 ms per request. The larger opportunity for a resident mirror is to avoid rereading intermediate results on the CPU when the GPU could consume them directly. The deferred input check includes several kinds of work, so its full duration cannot be counted as savings. The earlier resolve stage by itself used 35.85 ms of scan-thread CPU per request in C and 33.10 ms in D. That is already around the entire 33.3 ms frame budget.
 
+## Why small readbacks stalled the renderer
+
+I checked [the readback counters](../../../data/benchmarks/gmankab/2026-12-12-kyty-readback-waits.csv) for the same ten reports. When a draw needed a result still being produced on the GPU, the renderer sometimes [submitted its pending work](https://git.disroot.org/gmanka/kyty/src/commit/d21b8593e6f8471eb1befe073757b4887c44903f/crates/psvi-ffi/src/live/deferral.rs#L454) to get that result back. The table covers only these `defer_submit` calls. All values are per frame request.
+
+| Measurement | C, 33.2% translated | D, 47.4% translated |
+| --- | ---: | ---: |
+| Readback calls | 15.76 | 15.54 |
+| Calls that found earlier GPU work unfinished | 15.68 | 15.47 |
+| Data returned, KiB | 8.63 | 11.54 |
+| Total elapsed time, ms | 145.26 | 206.41 |
+| Waiting for the recording thread to reach the request, ms | 48.53 | 56.48 |
+| Waiting for previous GPU submissions, ms | 92.95 | 146.08 |
+| Submitting and waiting for the copy itself, ms | 2.52 | 2.70 |
+| Remaining work, ms | 1.26 | 1.16 |
+
+The first two waits accounted for **97.4% in C and 98.1% in D**. The [copy timer](https://git.disroot.org/gmanka/kyty/src/commit/d21b8593e6f8471eb1befe073757b4887c44903f/crates/psvi-backend/src/render/device.rs#L4126) starts after recording the copy commands and ends when the submitted copy finishes. These waits already contribute to the elapsed times above. Reducing the bytes copied would leave most of this delay in place. The next question is which results can stay on the GPU until the CPU actually needs them.
+
+The CSV keeps all [readback classes](https://git.disroot.org/gmanka/kyty/src/commit/d21b8593e6f8471eb1befe073757b4887c44903f/crates/psvi-backend/src/render/rb_census.rs) in the two ten-report samples, `at8` and `end`. Each row reports one class in one reporting interval. `flips` counts frame requests in that interval and repeats across its classes. Filter to one class before weighting by frame requests. The counters are rounded, so the parts can differ slightly from the total.
+
 ## First three minutes after the transition
 
 I identified the first report with refusals and at least 500 released operations. It still contained loading frames, so I kept it in the CSV as `transition` and excluded it from these totals. I then took all complete reporting intervals ending within 180 seconds of that boundary. The intervals include black frames and shader waits.
