@@ -1,0 +1,11 @@
+run,category,origins,same_frame,next_frame,later_frames,total_consequences
+H,dispatch_over_budget,2,723,2002,172033,174758
+H,prior_wait_probe,222,0,1523,231820,233343
+H,clamped,1,264,677,8814,9755
+H,other_zeroed,78,50,273,2216,2539
+H,descriptor,1,50,54,73,177
+H,loop_cap,25,0,94,344,438
+H,unreadable_guest,1,7,0,0,7
+I,global_caps,19,1030,1419,10056,12505
+I,other_zeroed,130,30,1179,190348,191557
+I,loop_cap,3,0,0,0,0

@@ -17,6 +17,7 @@ Run by [@gmankab](https://github.com/gmankab) on the machine below. Each result 
 
 ## Reports
 
+- [December 12, 2026 · Kyty display failures and indirect dispatch readbacks](2026-12-12-kyty-readback.md)
 - [December 12, 2026 · Kyty GPU reads from shared Linux pages](2026-12-12-kyty-memfd-read.md)
 - [December 12, 2026 · Kyty with a warm shader and pipeline cache](2026-12-12-kyty-warm.md)
 - [December 12, 2026 · CPU tuning and profile-guided optimization in Kyty’s shader compiler](2026-12-12-kyty-pgo.md)
