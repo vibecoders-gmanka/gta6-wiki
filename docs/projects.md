@@ -707,16 +707,19 @@ The contributor counts include inherited history where the host lists it. AnyKyt
 
 ## December 12 PS5 fork check
 
-I checked the default branches and recent public changes below at about 04:26 Almaty time. GitHub contributor counts include inherited history. Total PRs include open and closed requests. None of these updates provided a measured 30 FPS open-world run on an RX 6800.
+I checked the default branches at 04:26 and again at 05:35 Almaty time. The six original heads were unchanged. I added Nawid3333’s fork on the second pass. Contributor counts include inherited Git history and exclude anonymous contributors. Total PRs include open and closed requests. None of these updates provided a measured 30 FPS open-world run on an RX 6800.
 
 | Repository and checked commit | Relevant change | Stars | Forks | Contributors | Open / total PRs |
 | --- | --- | ---: | ---: | ---: | ---: |
-| [simnJS/AnyPS5](https://github.com/simnJS/AnyPS5/tree/37c9239f7e0a7cb94278ae897f4c5322ef74d57f) | The AnyKyty head remains at `37c9239f`. [#1045](https://github.com/simnJS/AnyPS5/pull/1045) covers split-mirror address queries. | 357 | 45 | 409 | 36 / 874 |
+| [simnJS/AnyPS5](https://github.com/simnJS/AnyPS5/tree/37c9239f7e0a7cb94278ae897f4c5322ef74d57f) | The AnyKyty head remains at `37c9239f`. [#1045](https://github.com/simnJS/AnyPS5/pull/1045) covers split-mirror address queries. | 357 | 45 | 409 | 41 / 879 |
 | [MastaG/KytyPS5-Native](https://github.com/MastaG/KytyPS5-Native/tree/34889381240857bb7b2eddc6ab99b9827850e687) | Recent work covers Decky integration and ZAR archives. Its direct GPU backend targets the BC-250 APU. | 54 | 10 | 104 | 3 / 19 |
 | [her2604d/KytyPS5-Native](https://github.com/her2604d/KytyPS5-Native/tree/34889381240857bb7b2eddc6ab99b9827850e687) | Same default head as MastaG. A [separate TAA change](https://github.com/her2604d/KytyPS5-Native/commit/bc1bf642036ea730a166fea7a3915fbffe0f3415) targets pause and loading blur. | 0 | 0 | 104 | 0 / 0 |
 | [gr33k/KytyPS5](https://github.com/gr33k/KytyPS5/tree/ff097082824543e4fc6f5aa23dd6c2d1ffe0c973) | Records recent GPU work and adds a fallback when a depth pipeline cannot be created. | 2 | 0 | 123 | 0 / 0 |
 | [kleinergoo7/AnyKyty-Kleiner](https://github.com/kleinergoo7/AnyKyty-Kleiner/tree/70d2f1a8871d1d163dc0be9893a3ab4f445ffd72) | Experimental backend with additional reference checks. | 0 | 0 | 410 | 0 / 0 |
 | [Coder787-source/KytyPlus](https://github.com/Coder787-source/KytyPlus/tree/01796117fb44316f8bd49a5eeed3171a5359a637) | The latest update covers startup, PS5 Pro title selection and the launcher. | 122 | 5 | 100 | 0 / 7 |
+| [Nawid3333/KytyPS5](https://github.com/Nawid3333/KytyPS5/commit/58558470a53a46853dfc77c8e3862e2b72ff76ca) | The default branch changed CI notifications. [KytyPS5 #2631](https://github.com/KytyPS5/KytyPS5/pull/2631) caps merged buffer windows in the original renderer. AnyKyty’s sparse mirror is a separate allocation. | 1 | 2 | 124 | 0 / 18 |
+
+In [AnyPS5 #1059](https://github.com/simnJS/AnyPS5/pull/1059), @gmankab reproduced a bounds check that accepted a page belonging to a different Vulkan buffer. Both focused Linux native tests passed with the fix on the RX 6800. The buffer-cache test still logged the oversized default mirror in [#736](https://github.com/simnJS/AnyPS5/issues/736) once per run. The split-buffer test logged no validation errors. These were synthetic tests. The [Kyty cinematic timings](benchmarks/gmankab/2026-12-12-kyty-guest-mirror.md) used a different renderer.
 
 [Molier #4](https://github.com/Molier/KytyPS5/pull/4) still points to `ac1fb2b6`, the revision in [@gmankab’s December 4 test](benchmarks/gmankab/2026-12-04-molier-kytyps5-pr4.md). The [latest page-tracking experiment in AnyKyty #715](https://github.com/simnJS/AnyPS5/issues/715#issuecomment-7527803457) reduced some readbacks. The author put the FPS difference within run-to-run variation.
 
