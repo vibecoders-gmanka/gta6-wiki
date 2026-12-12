@@ -40,6 +40,17 @@ I calculated complete frames by subtracting stale, incomplete, unrendered and un
 
 There were no compilation skips in either comparison window. Three later reports in J recorded 146 operations skipped for pending pipelines and 1,903 dependent reads skipped. I kept those columns separate from refusals so the full operation totals reconcile. K had no reported skips after its marker. J had about 101 seconds more rendering time after the marker, so the late totals cover different content.
 
+## CPU time while preparing rendering commands
+
+Kyty measures [CPU time on the scan thread](https://git.disroot.org/gmanka/kyty/src/commit/d21b8593e6f8471eb1befe073757b4887c44903f/crates/psvi-ffi/src/cputime.rs#L5) using the Linux thread CPU clock. The `cpu_lower` column measures CPU time [inside the command preparation loop](https://git.disroot.org/gmanka/kyty/src/commit/d21b8593e6f8471eb1befe073757b4887c44903f/crates/psvi-ffi/src/live.rs). It excludes time the thread spent asleep.
+
+| Per request in the same windows | J | K |
+| --- | ---: | ---: |
+| Command preparation CPU | 358.90 ms | 370.96 ms |
+| Share of scan thread CPU | 81.4% | 81.5% |
+
+At 30 FPS, the time between frames is 33.3 ms. Command preparation alone used more than ten times that much CPU time per request on one thread in this instrumented scene. Optimizing the game’s CPU instructions alone would leave this emulator work. The [Xbyak page comparison](2026-12-12-xbyak-pages.md) measured a different operation and gives no estimate of a frame rate gain here.
+
 ## First 200 eligible display requests
 
 | Display writer diagnostics | J, empty list | K, one entry |
