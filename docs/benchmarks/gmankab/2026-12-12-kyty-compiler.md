@@ -56,6 +56,6 @@ The opening cinematic was visible by 593 seconds in F. Scenery and lighting were
 | Complete / requested frames | 0 / 75 | 13 / 44 |
 | Cumulative guest clock hold for compilation | 200.5 s | 192.7 s |
 
-The post-run store contained 5,051 modules. All 569,758,339 bytes passed the reader’s integrity check. This confirms that the new cache accepted writes. A successful integrity check cannot establish correct rendering. I have no result for a repeat launch with those additional cached modules.
+The post-run store contained 5,051 modules. All 569,758,339 bytes passed the reader’s integrity check. This confirms that the new cache accepted writes. A successful integrity check cannot establish correct rendering. The [repeat launch](2026-12-12-kyty-warm.md) reused those modules and the pipeline caches.
 
 The [frame intervals](../../../data/benchmarks/gmankab/2026-12-12-kyty-compiler-frames.csv) retain the last ten reports before eight minutes and at shutdown. I divided the change in the window’s presentation counter by elapsed PSVI seconds. The [translator counters](../../../data/benchmarks/gmankab/2026-12-12-kyty-compiler-xlate.csv) are cumulative at the same checkpoints. I kept the caches and captures private.

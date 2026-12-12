@@ -1,0 +1,5 @@
+run,endpoint,t,translated,emitted,emit_failed,wait_timeouts,last_reported_guest_hold_s,requests,handoffs,complete
+F,start,277.7,411,128,0,3838,12.4,0,0,0
+F,end,455.3,941,1434,0,4853,150.3,63,38,0
+G,start,202.8,31,31,0,0,0,0,0,0
+G,end,380.1,78,193,1,0,46.0,203,188,63
