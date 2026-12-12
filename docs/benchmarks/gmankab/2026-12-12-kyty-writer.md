@@ -26,6 +26,18 @@ The [writer diagnostic](https://git.disroot.org/gmanka/kyty/src/commit/d21b8593e
 
 [Kyty PR #697](https://git.disroot.org/flo/kyty/pulls/697) added a way to interpret a raw buffer descriptor’s length as bytes. The [switch](https://git.disroot.org/gmanka/kyty/src/commit/d21b8593e6f8471eb1befe073757b4887c44903f/crates/psvi-resolve/src/resolve.rs#L133) was off in this run. The observed spacing alone cannot establish the descriptor type or size. Before changing the rendering path, I would compare which candidate ranges cover each record with both size calculations.
 
+## Offline check of the writer selection
+
+I built a [synthetic test](https://git.disroot.org/gmanka/kyty/commit/62410901ad0f40d8cb72b7c5f16760645af0cad5) of Kyty’s resolver and writer ledger on the same CPU with Fedora Rust 1.100.1. An earlier operation owns three dispatch records spaced 64 bytes apart. The next operation declares a buffer immediately before the table, with a length field of 256 and a stride of 64. I passed both size calculations explicitly to the resolver. This test ran on the CPU, with no title or graphics device.
+
+| Buffer type | Default calculation | Raw byte calculation |
+| --- | --- | --- |
+| Raw, stride 64 | 16,384 bytes, newer operation | 256 bytes, original writer |
+| Raw, stride 0 | 256 bytes, original writer | 256 bytes, original writer |
+| Structured, stride 64 | 16,384 bytes, newer operation | 16,384 bytes, newer operation |
+
+In all six configurations, a record inside the buffer and one crossing its end still matched the newer operation. A record beginning just beyond the widest buffer had no writer. The release tests of `psvi-backend` and `psvi-resolve` passed 648 tests and ignored seven. The synthetic case shows how a false match can occur. Run L did not record the candidate buffer’s descriptor, so its type is unknown.
+
 ## What the player could see
 
 The [display trace](../../../data/benchmarks/gmankab/2026-12-12-kyty-writer-display.csv) covers a separate sample of 200 requests with at least 600 recorded operations. Kyty accepted 34 targets, reported 160 missing writers and marked six stale. Of the missing writers, 78 traced to zeroed records without an allowance label and 34 to a dispatch over the loop budget. The remaining 48 had no earlier cause in the trace.
