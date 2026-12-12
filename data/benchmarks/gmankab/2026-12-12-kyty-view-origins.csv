@@ -1,0 +1,7 @@
+run,category,origins,same_frame,next_frame,later_frames,total_consequences
+N,dispatch_over_budget,4,1888,4639,73064,79591
+N,other_zeroed,195,170,421,113461,114052
+N,unreadable_guest,2,70,305,574,949
+N,descriptor_write,2,124,26,298,448
+N,loop_cap,48,0,101,356774,356875
+N,descriptor_read,3,71,104,4377,4552

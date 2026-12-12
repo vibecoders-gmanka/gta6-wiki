@@ -1,0 +1,6 @@
+x_ge_2pow24,same_candidate_as_L,reader_in_L_pair,wildcard,writable,overlaps,strided_raw_overlaps,lost_if_bytes,samples
+0,0,0,0,2,1,0,0,1
+0,0,0,0,2,1,1,0,2
+0,0,0,0,7,1,1,0,1
+1,1,0,0,1,1,0,0,1
+1,1,1,0,1,1,0,0,194
