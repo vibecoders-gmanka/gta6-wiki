@@ -41,3 +41,20 @@ An affected operation reads indirect arguments from a guest range whose last wri
 Median CPU time reported by `PSVI-V2-FLIP us.total` was 51.01 ms off and 49.56 ms on. The 95th percentiles were 78.32 and 85.09 ms, respectively. These timings exclude actual GPU execution and presentation. Missing modules alone accounted for more than 70% of operations in each run.
 
 I then restored live translation with the check on, setting both `PSVI_RESOLVE_PROGRAM_WAIT_MS` and `PSVI_RESOLVE_LIVE_INLINE_MS` to zero. The 255-second trial stopped advancing after flip 10,208. The largest completed flip contained 159 operations. Removing those waits did not reproduce the progress seen with translation disabled. No GPU or storage guard fired in these three trials.
+
+## Live translation after sharing shader dependency walks
+
+**Run by** [@gmankab](https://github.com/gmankab) on the same Linux native CPU setup. These follow-up runs kept live translation enabled and both wait budgets at zero. The recorder still ran on the null backend. [Kyty #806](https://git.disroot.org/flo/kyty/pulls/806) changes how the renderer finds the shader resource table (SRT) words that feed device addresses.
+
+In the profiled run before the change, the last completed flip was 9,913. The busy renderer thread repeatedly walked shader dependencies and hashed node IDs. A first attempt kept the old walk for modules that filled the eight-word list. It completed five heavy flips, with 56.14 seconds in recipe preparation on the first. Sharing the walks in both directions preserves first use and duplicate overflow even for those large modules. I checked the result against the original per-pointer algorithm on 2,500 generated graphs, including 1,877 with overflow.
+
+| 255-second live trial | Heavy flips | Recorded / total ops | First heavy recipe time | Median CPU time | 95th percentile |
+|---|---:|---:|---:|---:|---:|
+| #806 first commit, without #805 | 274 | 414,031 / 622,594 | 8.02 s | 77.28 ms | 558.42 ms |
+| #806 both commits, with #805 | 186 | 309,323 / 471,898 | 7.75 s | 79.70 ms | 584.89 ms |
+
+The [counts](../../../data/benchmarks/gmankab/2026-12-15-kyty-srt.csv) cover completed flips with at least 600 operations. The two trials saw different command streams and used different revisions. Their timing difference cannot isolate the cost of #805. Neither trial triggered a GPU or storage guard.
+
+With #805, the recorder accepted zero of the 8,350 indirect consumers with refused producers. The check itself rejected 3,522. Other checks already rejected the rest. Without #805, 4,888 of 11,690 affected consumers reached the recorder.
+
+The main remaining refusal was `v2-lower-srt-pointer`, accounting for 158,596 of 162,575 refusals in the combined run. Only 47 were `no-module` and 392 were `v2-pipe-no-module`. The median CPU time alone exceeded the 33.3 ms budget for 30 FPS. These trials do not establish visual correctness, open-world controls, GPU stability or gameplay FPS.
