@@ -41,3 +41,11 @@ At 07:52:38 local time, AMDGPU reported page faults attributed to Niri. At 07:52
 E had 53 renderer requests classified as complete and 39 incomplete over 96.8 seconds. This covers whole reporting intervals within 100 seconds after the first report with at least 500 GPU-dependent operations. The renderer classification does not guarantee correct visuals. Neither run confirmed player control in the open world. There is no open-world FPS measurement here.
 
 [Input comparisons for E](../../../data/benchmarks/gmankab/2026-12-15-kyty-inputs.csv) · [Grouped input sizes and outcomes for F](../../../data/benchmarks/gmankab/2026-12-15-kyty-group.csv) · [Renderer reports including the truncated F window](../../../data/benchmarks/gmankab/2026-12-15-kyty-window.csv)
+
+## Offline follow-up · Pending writes through a second mapping
+
+I found a separate issue in the Linux native v1 renderer. When two guest addresses refer to the same physical memory, Kyty checks pending reads using a common address for that memory. The list of command-processor writes and the replay filter still used the original guest address. A read through the other mapping could miss a write from the current frame.
+
+In a CPU-only regression test I split an eight-byte write across two mappings. With the original comparisons extracted into helpers, the first four bytes were classified as earlier-frame data. [Kyty PR #799](https://git.disroot.org/flo/kyty/pulls/799) indexes both pieces by their common addresses and keeps the original command for replay. I checked both pieces, the gap between them, retirement at a frame boundary and a change back to a single mapping.
+
+The [tested revision](https://git.disroot.org/gmanka/kyty/commit/4d3f0522cb277b0b5bcbc3b2cee120a413d4292a) passed 402 library tests with five ignored. The workspace check passed with warnings. The test covers write classification and replay selection. F lacks the address history needed to link this bug to the oversized count or GPU reset. I have no gameplay measurement for this patch.
