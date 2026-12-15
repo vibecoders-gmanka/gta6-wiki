@@ -1,0 +1,5 @@
+phase,first,calls,bytes,runs,baseline_ns,candidate_ns
+before,baseline,2,196144,1,66010,23214
+before,candidate,3,70752,4,12446,12497
+after,baseline,4178,4047762280,363229,803042106,719506137
+after,candidate,4162,3998265868,309557,738763572,753236499
