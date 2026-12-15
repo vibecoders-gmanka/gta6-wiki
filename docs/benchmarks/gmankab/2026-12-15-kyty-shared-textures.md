@@ -92,3 +92,15 @@ I restored the original caches and enabled [Kyty’s parallel loading of shader 
 The 64 KiB figure includes 1,000.44 MiB from fragmented requests. The rows overlap. [Per-flip counters](../../../data/benchmarks/gmankab/2026-12-15-kyty-heavy-prefetch.csv) include the renderer timestamp in seconds and the gap from the preceding report. For the first heavy flip, the gap was 9.1 seconds and the core thread reported 5.19 seconds of CPU time. Its recipe timer excludes time spent waiting for workers. This local build predates the [upstream prefetch wall timer](https://git.disroot.org/flo/kyty/commit/b36f00091456e1cdb60682da5696c12ad1c09904).
 
 Earlier runs also sometimes passed this transition without prefetch. One success cannot establish that the switch prevents the fault. Dry recording discarded the submissions. I could not verify player control or measure open-world FPS from these logs.
+
+## Cost of scanning shader pointer dependencies
+
+For [Kyty #833](https://git.disroot.org/flo/kyty/pulls/833) I compared [upstream](https://git.disroot.org/flo/kyty/commit/4e3f767ad21818933fae41d7553a37684e72a843) with [the scanner change](https://git.disroot.org/gmanka/kyty/commit/ccf903700431726923920f17f319fd2d71272096) in one optimized Linux native CPU harness. I loaded 2,332 cached modules before timing. For each group I ran the base, patched, patched and base versions of `pointer_word_groups` in that order. The patch skips building a dependency graph when there are no integer-to-pointer conversions.
+
+| Conversions per module | Modules | Base passes in ms | Patched passes in ms |
+| --- | ---: | ---: | ---: |
+| None | 1,328 | 620.261, 616.997 | 16.364, 15.667 |
+| One | 34 | 66.854, 67.181 | 68.998, 69.124 |
+| Multiple | 970 | 11,422.897, 11,519.433 | 11,544.845, 11,467.389 |
+
+The summed mean time fell from 12.157 to 11.591 seconds, a 4.65% reduction. The two groups with conversions were slightly slower on average. Ordered pointer groups and write sets matched for all modules. Five scanner outputs also matched on 3,280 generated sample variants. The four-crate suite passed 631 tests with five ignored. This CPU measurement is separate from the dry runs above. The scanner change was absent from those runs.
