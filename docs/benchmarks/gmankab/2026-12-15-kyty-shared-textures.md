@@ -104,3 +104,31 @@ For [Kyty #833](https://git.disroot.org/flo/kyty/pulls/833) I compared [upstream
 | Multiple | 970 | 11,422.897, 11,519.433 | 11,544.845, 11,467.389 |
 
 The summed mean time fell from 12.157 to 11.591 seconds, a 4.65% reduction. The two groups with conversions were slightly slower on average. Ordered pointer groups and write sets matched for all modules. Five scanner outputs also matched on 3,280 generated sample variants. The four-crate suite passed 631 tests with five ignored. This CPU measurement is separate from the dry runs above. The scanner change was absent from those runs.
+
+## When should the GPU read shared bytes directly?
+
+I tested the 47 heavy-flip byte counts above on the RX 6800 with Linux native RADV and Vulkan synchronization validation. The input to each pass was 3,755.81 MiB of **synthetic** data. I used the `blocks64` column to size the transfers and packed each flip into contiguous windows of at most 64 MiB. That produced 94 windows per pass. The test reproduces byte volume only. It does not reproduce the original addresses, fragmentation, access order or shader workload.
+
+The [three-way fixture](https://git.disroot.org/gmanka/kyty/src/commit/b0186a3a3a5b75af7324bc7907ae5fbe9b4d610e/crates/psvi-v2-img/tests/bank_traffic.rs) used a coherent memfd exported as a DMA-BUF. The CPU changed a generation marker in every 4 KiB page before handing it to the GPU. Each destination was a separate region in device memory. I waited for completion before changing the source. The GPU-staged case used a transfer barrier between the bank copy and subsequent reads.
+
+| Path | One read, mean ms | Four reads, mean ms |
+| --- | ---: | ---: |
+| CPU writes the sparse VRAM bank, GPU reads the bank | 560.72 | 802.85 |
+| GPU reads the shared source directly | **327.35** | 1,189.35 |
+| GPU copies the shared source to the sparse VRAM bank once, then reads the bank | 408.82 | **639.86** |
+
+Each cell is the mean of two whole passes. I warmed up each path, then ran CPU, direct, staged, staged, direct, CPU. The timer covers the optional CPU upload, command recording, submission and wait. It excludes creation, sparse commitment, input generation and verification. I compared every output byte after timing. All comparisons passed with no reported validation errors or synchronization hazards.
+
+An [earlier two-way run](https://git.disroot.org/gmanka/kyty/commit/624ba8d0449051a50bd6f044143d7d6d7f23a5b1) had the same ordering. CPU and direct respectively took 569.06 and 328.29 ms with one read, then 794.72 and 1,188.25 ms with four. [Two-way CSV](../../../data/benchmarks/gmankab/2026-12-15-kyty-transfer.csv) · [Three-way CSV](../../../data/benchmarks/gmankab/2026-12-15-kyty-stage.csv)
+
+To repeat the three-way experiment from the test checkout with the wiki root in `WIKI`, use an idle RX 6800 with access to /dev/udmabuf. My Toolbox had glslc and the Khronos validation layer available.
+
+```bash
+export BLOCK_COUNTS=$(awk -F, 'NR>1{print $10/65536}' "$WIKI/data/benchmarks/gmankab/2026-12-15-kyty-heavy-prefetch.csv" | paste -sd,)
+export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/radeon_icd.x86_64.json
+export PSVI_ALLOW_REAL_GPU=1 VK_INSTANCE_LAYERS=VK_LAYER_KHRONOS_validation VK_LAYER_VALIDATE_SYNC=1
+export CARGO_PROFILE_TEST_DEBUG=0 CARGO_PROFILE_DEV_DEBUG=0 CARGO_INCREMENTAL=0 GLSLC=/usr/bin/glslc
+flock -n "$HOME/.psvi-gpu.lock" timeout 300s cargo test --offline --locked -p psvi-v2-img --test bank_traffic -- --ignored --nocapture --test-threads=1
+```
+
+The results favor direct reads for single-use data and GPU staging for repeated reads on this setup. The benchmark branch is test-only. A live path would have to keep CPU writes and remaps away from queued reads until completion. The measurements do not establish an FPS gain or a safe live import policy.
