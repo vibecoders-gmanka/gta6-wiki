@@ -17,6 +17,7 @@ Run by [@gmankab](https://github.com/gmankab) on the machine below. Each result 
 
 ## Reports
 
+- [December 15, 2026 · Kyty v2 shader preparation and indirect commands](2026-12-15-kyty-indirect.md)
 - [December 15, 2026 · Kyty memory map CPU costs](2026-12-15-kyty-census.md)
 - [December 15, 2026 · Kyty partial guest mirror writes](2026-12-15-kyty-mirror-retry.md)
 - [December 15, 2026 · Kyty compute inputs and interrupted GPU run](2026-12-15-kyty-writer-inputs.md)

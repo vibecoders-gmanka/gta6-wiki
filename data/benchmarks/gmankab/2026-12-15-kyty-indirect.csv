@@ -1,0 +1,3 @@
+profile,check,first_heavy,heavy_flips,ops,recorded,refused,missing_module,indirect_affected,indirect_recorded,indirect_rejected_by_check,median_cpu_ms,p95_cpu_ms
+store-only,0,10079,232,426849,68674,358175,306981,115045,3680,0,51.01,78.32
+store-only,1,9799,301,555275,61442,493833,406818,155417,0,14925,49.56,85.09

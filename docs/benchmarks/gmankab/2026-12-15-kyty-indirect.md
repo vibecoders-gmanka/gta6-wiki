@@ -1,0 +1,43 @@
+# December 15, 2026 · Kyty v2 shader preparation and indirect commands
+
+**Run by** [@gmankab](https://github.com/gmankab) on Fedora Linux 45, Linux 7.3.8, Xeon E5-2670 v3, 48 GiB DDR4. Linux native Kyty with a saved Radeon RX 6800 device profile.
+
+The [previous GPU run](2026-12-15-kyty-writer-inputs.md) ended in a desktop reset. I wanted to find out how often [Kyty #805](https://git.disroot.org/flo/kyty/pulls/805) would reject an indirect command because the renderer had refused an earlier command that should have written its arguments. The local street traces lacked the accompanying memory snapshot, so I tested live input instead.
+
+## What the test measures
+
+The v2 null backend records commands without executing them. The emulator had no access to the Radeon. There is no rendered image to identify the scene, and the flip counters cannot measure gameplay FPS. I sent Continue after flip 7,193, using the timing of an earlier visual run. I counted a completed flip with at least 600 operations as heavy. The threshold separates lightweight loading work from larger command batches and cannot establish that the player has control.
+
+The [renderer](https://git.disroot.org/flo/kyty/pulls/805) was built at `2ae487255` in release mode. All runs used `PSVI_CORE=v2`, `PSVI_RENDER_DEVICE=null`, the same device facts, `PSVI_V2_RECORD=1` and `PSVI_V2_REFUSED_READS=1`. The check column corresponds to `PSVI_V2_INDIRECT_TAINT`.
+
+| Host and store | Check | Completed flips | Most ops in a completed flip | Elapsed | Outcome |
+|---|---|---:|---:|---:|---|
+| Earlier host, frozen default directory | Off | 11,999 | 69 | 204 s | Exit 65 |
+| Earlier host, fresh v2 cache | Off | 10,596 | 69 | 184 s | Exit 65 |
+| Rebuilt host, prebuilt plans | Off | 9,897 | 33 | 270 s | Timed out |
+| Rebuilt host, prebuilt plans | On | 9,879 | 70 | 179 s | Exit 65 |
+
+The first two runs used [host 7608d0a89](https://git.disroot.org/flo/kyty/src/commit/7608d0a8964d4dc8aa6ac66ea346eab04fd989a2). The host set aside the 569,758,339-byte shader file because it came from a different build. The renderer reported 2,378 programs. A fresh v2 cache started building plans on demand. It was still incomplete when the run stopped. A C++ build ran concurrently with the fresh-cache trial, so elapsed times cannot isolate the cache cost.
+
+For the last two runs I rebuilt the host with the Linux mapping changes from [upstream](https://git.disroot.org/flo/kyty/src/commit/cc30493d5bd46942f0da94cc418c7bcfe1abe700) and put the seeded store in a separate directory. The offline walk-cache builder lowered all 3,368 plans in 28.2 seconds on six threads. Both runs loaded 3,368 programs and 92 cached call programs. The two runs used identical host, renderer and walk-cache hashes.
+
+## Where progress stopped
+
+In all four trials the last completed flip contained a single recorded operation. None of the completed flips reported an indirect read from a refused producer. The three exit-65 reports share the fault location described in [Kyty #141](https://git.disroot.org/flo/kyty/issues/141). Groups of threads had waited 30.8 to 32.2 seconds. That is consistent with a watchdog timeout, but the logs do not establish which work held up the next flip. The timed-out run also stopped advancing. No GPU or storage guard fired.
+
+These trials cannot establish whether #805 prevents a GPU timeout. The check needs a frame with affected indirect commands. The comparison also says nothing about XMem performance.
+
+## Heavy flips with live shader translation disabled
+
+I kept the rebuilt host and the prebuilt plans and set `PSVI_RESOLVE_LIVE_TRANSLATE=0`. Both 245-second trials advanced into heavy work. The [counts](../../../data/benchmarks/gmankab/2026-12-15-kyty-indirect.csv) cover only completed heavy flips. Each row is a separate live run. Differences in frame content and count prevent a direct speed comparison.
+
+| Check | Heavy flips | Ops recorded / total | Missing module refusals | Affected indirect ops | Of those, recorded | Rejected by #805 |
+|---|---:|---:|---:|---:|---:|---:|
+| Off | 232 | 68,674 / 426,849 | 306,981 | 115,045 | 3,680 | 0 |
+| On | 301 | 61,442 / 555,275 | 406,818 | 155,417 | 0 | 14,925 |
+
+An affected operation reads indirect arguments from a guest range whose last writer in that frame was refused. Many affected operations already fail for another reason. The check rejected 14,925 operations explicitly and the diagnostic counted zero affected operations recorded with it on. This is evidence for the recorder check under heavy shader loss. It does not show that all argument buffers are valid, especially when a recorded writer consumed stale inputs.
+
+Median CPU time reported by `PSVI-V2-FLIP us.total` was 51.01 ms off and 49.56 ms on. The 95th percentiles were 78.32 and 85.09 ms, respectively. These timings exclude actual GPU execution and presentation. Missing modules alone accounted for more than 70% of operations in each run.
+
+I then restored live translation with the check on, setting both `PSVI_RESOLVE_PROGRAM_WAIT_MS` and `PSVI_RESOLVE_LIVE_INLINE_MS` to zero. The 255-second trial stopped advancing after flip 10,208. The largest completed flip contained 159 operations. Removing those waits did not reproduce the progress seen with translation disabled. No GPU or storage guard fired in these three trials.
