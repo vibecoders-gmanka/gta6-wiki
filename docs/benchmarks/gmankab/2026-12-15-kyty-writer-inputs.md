@@ -24,6 +24,16 @@ Of those 16, eight were refused due to an earlier descriptor rejection and seven
 
 The [Kyty descriptor policy](https://git.disroot.org/flo/kyty/commit/8600cdc9f3f9b96db6dc758ee893a964e8a2aae6) can interpret a large mapped descriptor as an unbounded buffer and limit the binding to 256 MiB or less. The CPU-only test `mapped_u32_byte_sentinel_strided_vsharp_lowers_capped_at_256_mib` passed with the render feature enabled. The trace records the declared extent. It cannot establish the actual allocation or binding size. The next useful comparison is between the original resource table and the table after Kyty resolves it, with the final bound range recorded separately.
 
+## Offline follow-up · Does the walker change the count?
+
+I loaded the selected module's resource plan from F's local shader cache and passed synthetic tables through the Kyty Rust walker. The table count and the first buffer's record count come from **the same input word**. The descriptor uses four bytes per record. A count of 3 produced 12 bytes and a count of 1,020,501,558 produced 4,082,006,232 bytes. Changing the terminal value alone left both counts unchanged. The size agreement in F therefore provides no independent check on the input word.
+
+I ran 54 cases per entry point using three table addresses, three terminal values and six count steps including a return to the starting count. One address exercised a carry into the upper half of the pointer. The reference Rust walk, fast walk and forced interpreter all returned the expected fields. The fast path reported that this plan was not predecoded, so the last two calls shared the interpreter.
+
+I also tested 54 cache entries at fixed addresses. Changing each of 32 words in turn gave 216 misses for the four words read by the plan and 1,512 hits for the other words. All 54 separate count substitutions missed and all 54 restorations hit. The nine existing `psvi-resolve` tests selected by `walkresult` passed in a Linux native Release build.
+
+This narrows the next check to what memory the resolver sees. The offline test supplied the values directly. It cannot tell whether the live CPU view, the command processor's pending changes and the GPU view agreed when the table was read. The recording has only the resolved values and declared ranges. No hardware workload was repeated.
+
 ## Interruption and measurement limits
 
 At 07:52:38 local time, AMDGPU reported page faults attributed to Niri. At 07:52:40 the graphics ring timed out with Weston named in the timeout report. The driver reported VRAM loss and completed the reset at 07:52:42. These events do not establish the cause of the reset. The launcher exited with status 143. The package view detached and all Btrfs device error counters stayed at zero. I excluded F from performance comparisons and did not repeat the GPU workload.
