@@ -1,0 +1,7 @@
+runner,run,tier,committed_vram_bytes,committed_host_bytes,reserved_bytes,device_local_bytes,commit_ms,take_ms,updated_correct_of_6,neighbor_correct_of_4
+gmankab,1,vram,196608,0,2097152,2097152,0.3,0.0,6,4
+gmankab,1,host,0,196608,2097152,0,90.5,90.1,6,4
+gmankab,2,vram,196608,0,2097152,2097152,0.3,0.0,6,4
+gmankab,2,host,0,196608,2097152,0,0.6,0.3,6,4
+gmankab,3,vram,196608,0,2097152,2097152,0.4,0.0,6,4
+gmankab,3,host,0,196608,2097152,0,0.6,0.3,6,4
