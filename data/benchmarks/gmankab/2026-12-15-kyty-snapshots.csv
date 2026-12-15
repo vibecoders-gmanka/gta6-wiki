@@ -1,0 +1,3 @@
+trial,heavy_flips,ops,recorded,refused,srt_pointer,srt_heap,args_full,other,eligible,fresh_lowerings,replacements,tables,relocation_failures,cache_hits,record_ms_median,cpu_ms_median
+jobs-1,292,479061,474899,4162,3442,0,0,720,116457,116457,0,5,0,330369,19.785,78.056
+snapshot-1,302,605098,601995,3103,2522,0,0,581,193963,193963,0,5,0,572261,30.529,99.408
