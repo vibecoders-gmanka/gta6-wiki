@@ -1,0 +1,6 @@
+run,status,seconds,layer_insertions,validation_errors,sync_hazards,populated_allocations,populated_bytes,live_at_teardown
+dma-before,passed,9.41,1,1,0,5,81920,0
+dma-after,passed,9.30,1,1,0,5,81920,0
+dma-split-new,passed,8.96,1,0,0,5,81920,0
+dma-negative,failed as intended,8.56,1,0,0,3,49152,0
+dma-restored,passed,8.40,1,0,0,5,81920,0

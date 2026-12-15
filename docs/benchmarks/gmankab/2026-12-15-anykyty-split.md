@@ -31,3 +31,11 @@ All 16 split memory fixtures passed with DMA-BUF requested. The two repeated win
 I ran verbose serial CTest without a display, with `ANYPS5_REQUIRE_VULKAN=1`, `ANYPS5_NO_SHADER_CACHE=1`, `KYTY_DISABLE_DEVICE_MEMORY_REPORT=1`, `VK_LAYER_KHRONOS_validation` 1.4.350, synchronization validation, and loader layer diagnostics. The CPU admission test needs no Vulkan layer. I saw no synchronization hazards or kernel GPU faults.
 
 These tests exercise emulator fixtures. Enabling `KYTY_HOST_IMPORT_DMA_BUF` requests imports when the memory is eligible. The switch alone cannot show which pages a shader read. The older [RADV XMem experiment](2026-12-01-anykyty-radv-xmem.md) used a different renderer and driver. This test cannot establish its speed or an open-world FPS result.
+
+## Can a shader see another CPU write to an imported page?
+
+I tested this in [AnyPS5 #1267](https://github.com/simnJS/AnyPS5/pull/1267) on the same Linux native machine. The dedicated sparse-import test disables host-pointer import. A compute shader read three populated pages in a 4 GiB sparse range by device address. After each read finished, I inverted the same eight bytes on the CPU and had the shader read them again before any refresh or remap.
+
+Both the upstream layout and the split mirror returned the updated values. In a separate split-mirror control I kept the first result by omitting the second dispatch. The new check failed as intended. Restoring that dispatch passed. [All five runs with validation and import counters](../../../data/benchmarks/gmankab/2026-12-15-anykyty-rewrite.csv)
+
+Each passing run recorded five populated imports totaling 80 KiB, including two holes filled later. All five were released. The two unsplit runs each reported the existing buffer-size error in #736. The three split runs had no validation errors. This confirms visibility after a completed read in the fixture. It does not establish which path gameplay shaders use or how concurrent access performs.
