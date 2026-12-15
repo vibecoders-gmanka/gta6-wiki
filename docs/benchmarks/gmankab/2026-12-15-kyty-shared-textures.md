@@ -44,3 +44,15 @@ I used a 6 GiB managed allocation limit, a 128 MiB idle texture target, a 32 MiB
 | Missing or out-of-bounds page | 3.53 MiB | 0.05% |
 
 [Byte counts by run and phase](../../../data/benchmarks/gmankab/2026-12-15-kyty-backing.csv) include repeat reads. They measure traffic, not unique pages or recoverable memory. Alignment here is a screening criterion for Kyty’s 64 KiB blocks. Smaller portions of other requests may qualify. A stable generation during a walk cannot guarantee that the CPU will leave the pages unchanged until GPU completion. No guest data was imported in these dry runs.
+
+## Can one shared allocation receive writes across a guest bank boundary?
+
+For [Kyty #831](https://git.disroot.org/flo/kyty/pulls/831), I ran [the render-target fixture](https://git.disroot.org/gmanka/kyty/commit/632a672517763f7d0247e295f4172da7eec328ae) on the same Linux native setup. A 320×180 target starts 128 KiB before a 2 GiB guest bank boundary. I placed the two views in reverse order in one DMA-BUF, separated by a 64 KiB gap filled with `0x5a`. This layout makes an incorrect assumption about adjacent addresses visible in the readback.
+
+| Bank path | Checks passed | Extra bytes in Kyty’s Vulkan suballocator per pair |
+| --- | ---: | ---: |
+| Lavapipe ordinary buffers | 20/20 | 6,291,456 |
+| RX 6800 ordinary buffers | 20/20 | 6,291,456 |
+| RX 6800 shared allocation | 22/22 | 0 |
+
+Both RGBA8 color and D32 depth matched the CPU reference. The two extra checks confirmed that the gap remained intact in each case. Vulkan validation reported no errors or synchronization hazards. The shared case still required 6,356,992 bytes of external memory including the gap. CPU access and GPU execution were serialized. These checks cover write placement and leave concurrent access and open-world FPS unmeasured.
