@@ -71,3 +71,20 @@ The [command processor](https://github.com/simnJS/AnyPS5/blob/92866dfb4fb7996ad1
 | Fixture acquires, both test orders | 8192 | Expected writes | Expected writes |
 
 For this comparison I dumped all 65,536 bytes of Scratch and Aside, 4,096 bytes of Output and 65,536 bytes of Target. All four hashes matched independently generated patterns for each barrier and acquire run. The six runs logged no Vulkan validation errors, sync hazards or GPU incidents. The low-budget test still fails the import requirement. The acquire isolates an unresolved CPU readback problem. These diagnostics provide no evidence for adding a barrier to every dispatch or for a gameplay speedup.
+
+## CPU readback at idle
+
+[AnyPS5 PR #1268](https://github.com/simnJS/AnyPS5/pull/1268) addresses the stale CPU read separately from ordering between dispatches. The synthetic replay waits for idle without a suspend point. A trace showed no scan of the indirect write bitmap before the dumps. Adding a suspend point to the five-dispatch diagnostic recorded eight pages, marked both 64 KiB source ranges GPU-modified and restored all four dumps. The submitted change processes pending writes at idle without advancing the frame.
+
+The [new fixture](https://github.com/gmankab/simnjs-anyps5/commit/3dab53a91722d842ec1d8f11687cc30084f2fa09) uses one store, a guest acquire and one copy. It forces the mirror path with a 1 MiB import budget and checks the log for refusal. It retains the existing guest-miss tests. I ran the three cases with DMA-BUF enabled on the unsplit Linux native build, then exercised two additional controls on the [patched runtime](https://github.com/gmankab/simnjs-anyps5/commit/86c4ca4d4974555329b633d8878f0f124092d25b).
+
+| Runtime and conditions | Result |
+| --- | --- |
+| Upstream 92866dfb with the new test | Both original cases passed. The new case copied all 64 values correctly on the GPU but the CPU still saw 64 original words. |
+| Patched runtime | All three passed. The new case checked 64 output lanes and 16,384 target words. |
+| Patched runtime with DMA-BUF off | Mirror case passed. |
+| Patched runtime with an 8192 MiB cap and DMA-BUF on | Import succeeded. CTest skipped the mirror case as intended. |
+
+The output digest started with `31ee0b15aa706e87` in both low-budget revisions. The target digest changed from `978e2a5a57a1b4b9` to `9bba813234dbd00b`. I verified the child logs, dump hashes and GPU guard for both builds. The unsplit runs retained the existing [#736](https://github.com/simnJS/AnyPS5/issues/736) validation error once per replay with no additional errors or synchronization hazards.
+
+To reproduce, use the environment above with DMA-BUF enabled and run `ctest --test-dir build -V -j1 -R '^kyty_shim_bda_guest_miss_'`. The new case supplies its own budget cap. I used isolated copies of the generated CTest entries to preserve the logs and hashes. This establishes readback correctness for the tested replay. It does not establish a gameplay frame rate.
