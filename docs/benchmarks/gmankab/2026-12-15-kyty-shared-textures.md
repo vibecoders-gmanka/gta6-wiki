@@ -114,12 +114,12 @@ The [three-way fixture](https://git.disroot.org/gmanka/kyty/src/commit/b0186a3a3
 | Path | One read, mean ms | Four reads, mean ms |
 | --- | ---: | ---: |
 | CPU writes the sparse VRAM bank, GPU reads the bank | 560.72 | 802.85 |
-| GPU reads the shared source directly | **327.35** | 1,189.35 |
+| GPU reads the shared source directly | **327.35** | 1,189.36 |
 | GPU copies the shared source to the sparse VRAM bank once, then reads the bank | 408.82 | **639.86** |
 
 Each cell is the mean of two whole passes. I warmed up each path, then ran CPU, direct, staged, staged, direct, CPU. The timer covers the optional CPU upload, command recording, submission and wait. It excludes creation, sparse commitment, input generation and verification. I compared every output byte after timing. All comparisons passed with no reported validation errors or synchronization hazards.
 
-An [earlier two-way run](https://git.disroot.org/gmanka/kyty/commit/624ba8d0449051a50bd6f044143d7d6d7f23a5b1) had the same ordering. CPU and direct respectively took 569.06 and 328.29 ms with one read, then 794.72 and 1,188.25 ms with four. [Two-way CSV](../../../data/benchmarks/gmankab/2026-12-15-kyty-transfer.csv) · [Three-way CSV](../../../data/benchmarks/gmankab/2026-12-15-kyty-stage.csv)
+An [earlier two-way run](https://git.disroot.org/gmanka/kyty/commit/624ba8d0449051a50bd6f044143d7d6d7f23a5b1) had the same ordering. CPU and direct respectively took 569.06 and 328.29 ms with one read, then 794.71 and 1,188.25 ms with four. [Two-way CSV](../../../data/benchmarks/gmankab/2026-12-15-kyty-transfer.csv) · [Three-way CSV](../../../data/benchmarks/gmankab/2026-12-15-kyty-stage.csv)
 
 To repeat the three-way experiment from the test checkout with the wiki root in `WIKI`, use an idle RX 6800 with access to /dev/udmabuf. My Toolbox had glslc and the Khronos validation layer available.
 
