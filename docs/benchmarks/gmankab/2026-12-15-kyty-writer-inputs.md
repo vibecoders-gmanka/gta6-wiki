@@ -1,0 +1,33 @@
+# December 15, 2026 · Where do oversized indirect dispatch counts come from?
+
+**Run by** [@gmankab](https://github.com/gmankab) on Fedora Linux 45, Linux 7.3.8, Xeon E5-2670 v3, 48 GiB DDR4 and Radeon RX 6800 16 GiB with RADV 26.2.8.
+
+## Test setup
+
+The [writer lookup](2026-12-15-kyty-writer-match.md) identified an overlapping compute operation. I tested whether its inputs could predict the oversized X count that the renderer rejected. Both Linux native runs used the Kyty v1 renderer, the same save and cache seed, a 1280 × 720 headless Wayland window and a 16-second shader wait budget. I left the GPU limits unchanged and xmem off.
+
+Offline inspection of the translated compute module found two possible subtractions for X. One subtracts adjacent entries in the first input buffer. The other subtracts an entry from word 3 of the flattened resource table, counting from zero. The second buffer contributes to a different output field. The module passed SPIR-V validation for Vulkan 1.3 with uniform buffer standard layout enabled. Validation alone cannot establish that the translation preserves the original calculation.
+
+## E · Compare guest memory with GPU memory
+
+At renderer revision `7fed071653b1`, I requested a GPU wait before each of the first 16 selected operations. All waits completed. The sampled first input matched in 93 of 93 words. In the second input, 32 of 256 words differed across ten operations. Sampling covered at most 64 bytes per input.
+
+Only one sampled operation also appeared as a candidate writer in the bounded log of rejected dispatches. Its last input and the observed X count implied a terminal value of 896 if subtraction wrapped at 32 bits. E did not measure that value directly. Thirteen sampled operations were themselves refused, so the comparison is limited.
+
+E ended early with a guest CPU fault at `eboot+0x4ee2a4`, also seen [December 4](2026-12-04-psvi-exact-draw-and-dispatch.md). The last report showed zero suspend timeouts. The fault remains unexplained.
+
+## F · Record input sizes without extra waits
+
+I used a local diagnostic build (`524d62ee6739`) that logged the first eight table words at most and read small input buffers up to 128 bytes. It added no GPU readbacks. Of 20 samples, three showed a 12-byte first input and a terminal value of 896. One had only two buffer accesses, making the first access incomparable. The remaining 16 showed a first input extent of 4,082,006,232 bytes. That matches four times the entry count in the resource table. The output still covered 192 bytes.
+
+Of those 16, eight were refused due to an earlier descriptor rejection and seven traced to a later loop cap. The remaining operation appeared in the pre-submission log. Its output overlapped the next three rejected argument records at offsets 32, 96 and 160. The size limit on the diagnostic excluded its input words. **No rejected record could be checked against both operands of the subtraction.** Seeing 896 in other operations is insufficient to confirm E's hypothesis.
+
+The [Kyty descriptor policy](https://git.disroot.org/flo/kyty/commit/8600cdc9f3f9b96db6dc758ee893a964e8a2aae6) can interpret a large mapped descriptor as an unbounded buffer and limit the binding to 256 MiB or less. The CPU-only test `mapped_u32_byte_sentinel_strided_vsharp_lowers_capped_at_256_mib` passed with the render feature enabled. The trace records the declared extent. It cannot establish the actual allocation or binding size. The next useful comparison is between the original resource table and the table after Kyty resolves it, with the final bound range recorded separately.
+
+## Interruption and measurement limits
+
+At 07:52:38 local time, AMDGPU reported page faults attributed to Niri. At 07:52:40 the graphics ring timed out with Weston named in the timeout report. The driver reported VRAM loss and completed the reset at 07:52:42. These events do not establish the cause of the reset. The launcher exited with status 143. The package view detached and all Btrfs device error counters stayed at zero. I excluded F from performance comparisons and did not repeat the GPU workload.
+
+E had 53 renderer requests classified as complete and 39 incomplete over 96.8 seconds. This covers whole reporting intervals within 100 seconds after the first report with at least 500 GPU-dependent operations. The renderer classification does not guarantee correct visuals. Neither run confirmed player control in the open world. There is no open-world FPS measurement here.
+
+[Input comparisons for E](../../../data/benchmarks/gmankab/2026-12-15-kyty-inputs.csv) · [Grouped input sizes and outcomes for F](../../../data/benchmarks/gmankab/2026-12-15-kyty-group.csv) · [Renderer reports including the truncated F window](../../../data/benchmarks/gmankab/2026-12-15-kyty-window.csv)

@@ -1,0 +1,7 @@
+first_access_bytes,access_count,presubmit,refusal_root,zeroed_followers_per_op,samples
+12,3,1,none,0,2
+12,3,0,loop_budget,0,1
+192,2,0,descriptor,0,1
+4082006232,3,0,descriptor,0,8
+4082006232,3,1,none,3,1
+4082006232,3,0,loop_cap,0,7
