@@ -1,0 +1,5 @@
+run,logged,selected,unjoined,threads64,over_global,same_x,guest_zero,guest_inf_bits,guest_yz_match,unit_writes,full,hoist,arena_hoist,arena,guest_or_copy
+A,161,157,0,157,157,0,20,101,0,157,,,,,
+B,200,194,0,194,194,0,3,127,0,194,,,,,
+C,16,15,0,15,15,0,0,15,0,15,,,,,
+D,200,196,0,196,196,0,50,73,0,187,196,9,9,187,187

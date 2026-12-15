@@ -17,6 +17,7 @@ Run by [@gmankab](https://github.com/gmankab) on the machine below. Each result 
 
 ## Reports
 
+- [December 15, 2026 · Kyty dispatch counts and guard order](2026-12-15-kyty-guard-order.md)
 - [December 15, 2026 · Kyty dispatch writer attribution](2026-12-15-kyty-writer-match.md)
 - [December 15, 2026 · Kyty shader waits in the opening cinematic](2026-12-15-kyty-hold.md)
 - [December 15, 2026 · Kyty shader resource table compilation](2026-12-15-kyty-walker.md)
