@@ -75,3 +75,20 @@ These figures only cover startup. They show how much traffic meets the alignment
 I tested [Kyty #832](https://git.disroot.org/flo/kyty/pulls/832) with two simulated timeline cases. On [the base revision](https://git.disroot.org/flo/kyty/commit/b36f00091456e1cdb60682da5696c12ad1c09904), a deferred request read the bank once before a replacement writer completed. A second test entered the flush hook after the resolver dropped the page. Refreshing the current request before the flush prevented both operations. The focused suite went from 8/10 to 10/10. The sync and FFI suites passed 476 tests with seven ignored.
 
 I ran the existing single-writer GPU fault test separately on Linux native RX 6800 RADV with synchronization validation. All 13 checks passed. The CPU read waited behind a closed gate, deferred once and completed once. It saw the GPU-written half and the untouched CPU half. In this one trial the fetch took 1,074 µs from gate opening to service, including 361 µs spent copying. The hardware test still copies the page. It does not cover the replacement-writer case or establish a link to the startup fault.
+
+## Does loading binding information in parallel reach heavier rendering?
+
+I kept the same Linux native renderer and 255-second limit as the two interrupted startup attempts. I first switched to caches saved by an earlier run that had reached heavy rendering. Kyty loaded 114.9 MiB of driver cache and listed 1,690 pipelines, up from 93.0 MiB and 1,547. It still reached the same null-address fault. The scan thread consumed about one CPU core while flips stopped, and compile workers continued running.
+
+I restored the original caches and enabled [Kyty’s parallel loading of shader binding information](https://git.disroot.org/flo/kyty/commit/447add334b978bbf588cfdc65a42d69ccf1b8353) with `PSVI_V2_FACTS_PREFETCH=1`. I checked the running process for that flag, `PSVI_V2_REC_DRY=1` and `KYTY_PSVI_SEAM=pages`. The run reached the planned timeout with both host guards clear. It recorded 47 heavy flips from 10,487 through 10,533. Across 94,955 operations, Kyty recorded 87,523 and refused 7,432.
+
+| Heavy-flip upload traffic | MiB | Share |
+| --- | ---: | ---: |
+| All requests | 3,967.39 | 100% |
+| Whole requests aligned to 64 KiB | 902.63 | 22.75% |
+| Complete 64 KiB blocks within runs | 3,755.81 | 94.67% |
+| Complete 4 KiB pages within runs | 3,966.20 | 99.97% |
+
+The 64 KiB figure includes 1,000.44 MiB from fragmented requests. The rows overlap. [Per-flip counters](../../../data/benchmarks/gmankab/2026-12-15-kyty-heavy-prefetch.csv) include the renderer timestamp in seconds and the gap from the preceding report. For the first heavy flip, the gap was 9.1 seconds and the core thread reported 5.19 seconds of CPU time. Its recipe timer excludes time spent waiting for workers. This local build predates the [upstream prefetch wall timer](https://git.disroot.org/flo/kyty/commit/b36f00091456e1cdb60682da5696c12ad1c09904).
+
+Earlier runs also sometimes passed this transition without prefetch. One success cannot establish that the switch prevents the fault. Dry recording discarded the submissions. I could not verify player control or measure open-world FPS from these logs.
