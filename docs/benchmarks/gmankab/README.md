@@ -17,6 +17,7 @@ Run by [@gmankab](https://github.com/gmankab) on the machine below. Each result 
 
 ## Reports
 
+- [December 15, 2026 · Kyty v2 image table refusals and stage indexing](2026-12-15-kyty-heap.md)
 - [December 15, 2026 · Kyty v2 command resolution and scan pool timings](2026-12-15-kyty-resolve.md)
 - [December 15, 2026 · Kyty v2 shader preparation and indirect commands](2026-12-15-kyty-indirect.md)
 - [December 15, 2026 · Kyty memory map CPU costs](2026-12-15-kyty-census.md)

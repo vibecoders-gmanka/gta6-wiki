@@ -51,6 +51,8 @@ Modules with at least two conversions dominate the scan cost. Skipping analysis 
 
 The hash-1 run kept the split-1 settings and used the original scan pool. The first heavy flip (10,908) had 24,074 operations and took 26.50 seconds of renderer CPU, including 22.86 seconds preparing recipes. The recorder resumed and completed 147 heavy flips before the 255-second timeout. Of 335,092 operations, it recorded 244,981 and refused 90,111. All 95 indirect consumers with missing producer writes were refused.
 
+> **Correction.** The original breakdown could omit the pixel shader because it used the wrong module slot. The total refusal counts still apply. See the [corrected image-table analysis](2026-12-15-kyty-heap.md) before interpreting the categories below.
+
 The largest remaining category was 89,187 operations reading pointers from flattened shader resource tables. Of those, 44,023 had no identifiable constant adjacent word pair, 35,792 had other values, 9,239 had zero pairs and 133 had slot placeholders. These are diagnostic categories. They cannot establish that an address is valid for GPU execution.
 
 Median renderer CPU was 81.75 ms. Only three flips met the earlier size filter, compared with 156 in split-1. The live streams differ too much to infer a speedup. The GPU and storage monitors logged no incidents. We have no rendered gameplay FPS from this run.

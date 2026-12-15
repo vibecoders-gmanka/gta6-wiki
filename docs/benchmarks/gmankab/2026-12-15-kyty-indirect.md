@@ -66,6 +66,8 @@ The main remaining refusal was `v2-lower-srt-pointer`, accounting for 158,596 of
 - **helper** required all conversions in the module to consume a recognized helper result.
 - **helper2** allowed other conversions only when their dependency graph did not reach the flattened SRT and the helper group did. Both probes kept the refusal for pointers flagged as written through.
 
+> **Correction.** The original breakdown could omit the pixel shader because it used the wrong module slot. The total refusal counts still apply. See the [corrected image-table analysis](2026-12-15-kyty-heap.md) before interpreting the categories below.
+
 | Heavy-flip results | helper | helper2 |
 |---|---:|---:|
 | Completed heavy flips | 212 | 236 |
