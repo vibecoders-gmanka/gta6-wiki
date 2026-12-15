@@ -1,0 +1,5 @@
+trial,subset,flips,stages,unresolved,unresolved_words,same_frame,same_frame_words,earlier_frame,earlier_frame_words,changed_or_new,changed_or_new_words,peak_distinct_words
+reuse-1,all,11802,5,0,0,3,3145731,0,0,2,2097154,1048577
+reuse-1,heavy,0,0,0,0,0,0,0,0,0,0,0
+clean-1,all,10132,150721,0,0,449923,471778909571,1350,1415578950,6,6291462,5242885
+clean-1,heavy,271,150719,0,0,449922,471777860994,1350,1415578950,5,5242885,5242885

@@ -1,0 +1,5 @@
+trial,subset,flips,no_table,count_mismatch,header_mismatch,exact_headers,samples,over_budget,mirror_missing,unsupported_view,pack_error,packed,slot_words,descriptors
+reuse-1,all,11802,0,0,0,5,4,0,0,0,0,4,4194308,92518
+reuse-1,heavy,0,0,0,0,0,0,0,0,0,0,0,0,0
+clean-1,all,10132,1693,0,0,150721,64,0,0,0,0,64,146800780,1053310
+clean-1,heavy,271,1693,0,0,150719,63,0,0,0,0,63,145752203,1038707
