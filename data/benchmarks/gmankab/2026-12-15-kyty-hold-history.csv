@@ -1,0 +1,10 @@
+run,rev,shader_compile,hold_ms,first_interval_end_s,frames_in_interval,exhausted,program_ms,module_ms,call_program_ms,pipeline_ms,translation_timeouts_counter,missing_modules_in_interval,missing_modules_throughout,reports_frames,original_refusals,dependent_refusals
+1,d21b8593e6f8,async,8000,163.3,147,0,7,512,0,2162,0,0,0,276,330,421017
+2,d21b8593e6f8,async,8000,203.8,143,0,13,440,0,2106,0,0,0,217,152,204062
+3,d21b8593e6f8,async,8000,109.2,115,0,17,443,0,2214,0,0,0,294,313,787280
+4,d21b8593e6f8,async,8000,208.1,105,0,44,613,0,1799,0,0,0,282,266,744539
+5,d21b8593e6f8,async,8000,232.0,127,1,5043,149,0,2876,10,0,0,230,316,379469
+6,4692829851b9,async,8000,161.7,21,0,14,496,0,1671,0,0,0,263,254,556467
+7,246b2831a9c0,async,8000,291.9,90,1,4514,19,0,3683,9,0,0,124,72,219322
+8,246b2831a9c0,async,8000,157.2,124,1,5480,1559,15,956,2,0,0,182,161,332722
+9,5fa1571a8fc6,async,8000,305.5,60,1,5356,517,15,2112,41,1,1,90,40,171965

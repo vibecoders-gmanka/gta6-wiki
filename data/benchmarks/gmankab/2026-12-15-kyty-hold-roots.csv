@@ -1,0 +1,13 @@
+run,category,roots,weight,same,next,later,chained,total_frames,total_original_roots,total_chained,total_unattributed
+R,no_compiled_module,1,10617,1277,9340,121976,132593,90,40,171965,0
+R,indirect_over_loop_budget,2,3426,777,2649,35231,38657,90,40,171965,0
+R,indirect_other_zeroed,33,151,35,116,564,715,90,40,171965,0
+R,loop_cap,4,0,0,0,0,0,90,40,171965,0
+A,indirect_over_loop_budget,2,2980,653,2327,115465,118445,232,176,353412,0
+A,descriptor_read,1,2479,1340,1139,8409,10888,232,176,353412,0
+A,indirect_other_zeroed,159,231,42,189,223527,223758,232,176,353412,0
+A,descriptor_write,2,34,6,28,287,321,232,176,353412,0
+A,loop_cap,12,0,0,0,0,0,232,176,353412,0
+B,indirect_over_loop_budget,3,6024,2096,3928,191708,197732,194,238,275856,0
+B,indirect_other_zeroed,211,218,67,151,75030,75248,194,238,275856,0
+B,loop_cap,24,134,0,134,2742,2876,194,238,275856,0
