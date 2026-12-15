@@ -162,3 +162,25 @@ flock -n "$HOME/.psvi-gpu.lock" timeout 300s cargo test --offline -p psvi-core-v
 ```
 
 The fixture selects each path programmatically. It does not test the launch switch in a running title or measure gameplay FPS.
+
+## How often did title uploads use the staging path?
+
+I applied the [8 MiB staging experiment](https://git.disroot.org/gmanka/kyty/commit/7508ccde4eace231317c7bef41e827afd23c3d09) to my local diagnostic build at `ef6788f6b492e5c2e31f70c547b5e803fd8f2b5d`. REA and sha256sum both identified the Linux native renderer as `39eb94da2d6c2fe67a5a0fcfe6c631b1ff0d2dc63a03d2cf970120477c3b8826`. I ran staging on first and off second. I verified the running processes had the intended `PSVI_V2_STAGE_BANKS` values, parallel facts loading enabled, the page table enabled and the same 6 GiB managed allocation cap. Both loaded 93.0 MiB of driver cache and listed 1,547 pipelines. I sent one Cross input after flip 7,193 in each.
+
+The bank uploader executed real transfers. The renderer discarded game command submissions with `PSVI_V2_REC_DRY=1`. Both runs reached the 255-second limit. Neither host guard fired and the uploader reported zero failures.
+
+| Heavy frames only, at least 600 operations | Staging on | Staging off |
+| --- | ---: | ---: |
+| First heavy flip | 9,643 | 10,623 |
+| Heavy flips | 62 | 12 |
+| Operations | 122,331 | 76,961 |
+| Refused operations | 14,397 | 19,041 |
+| Upload MiB | 4,276.41 | 3,745.23 |
+| Staged MiB | 1,998.36 | 0 |
+| Flips using staging | 13 | 0 |
+
+[All heavy flips](../../../data/benchmarks/gmankab/2026-12-15-kyty-bank-heavy.csv) show that staging handled 46.73% of upload bytes in the enabled run. The first heavy flip had 4,543 operations with staging and 20,844 without it. The workloads diverged. No heavy pair met the matching criteria below. The allocation cap rejected a 33,177,600-byte screenshot buffer on flip 9,704 with staging enabled. The counts cannot establish a heavy-frame speedup, gameplay FPS or player control.
+
+For [33 pairs of startup flips](../../../data/benchmarks/gmankab/2026-12-15-kyty-bank-startup.csv), I matched total, recorded and refused operations, upload bytes, copy count and all ten backing counters. I paired repeated occurrences in order and included only pairs where the enabled run staged bytes. The rows alternate enabled (`bank1`) and disabled (`bank0`). The operation digest includes relocated addresses and did not match across runs. Equal counts cannot establish identical contents.
+
+Those pairs covered 1,614.84 MiB per run. The enabled run staged 1,562.03 MiB. Summed bank write time fell from 357.0 to 193.8 ms, with lower times in 32 of 33 pairs. Guest reads also differed, at 640.2 and 470.6 ms respectively. These are wall timers rounded to 0.1 ms per flip. The separate `us.upload` field measures core-thread CPU time. Run order and the absence of a repeated control limit the comparison.
