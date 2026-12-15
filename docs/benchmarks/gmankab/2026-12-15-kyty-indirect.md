@@ -58,3 +58,26 @@ The [counts](../../../data/benchmarks/gmankab/2026-12-15-kyty-srt.csv) cover com
 With #805, the recorder accepted zero of the 8,350 indirect consumers with refused producers. The check itself rejected 3,522. Other checks already rejected the rest. Without #805, 4,888 of 11,690 affected consumers reached the recorder.
 
 The main remaining refusal was `v2-lower-srt-pointer`, accounting for 158,596 of 162,575 refusals in the combined run. Only 47 were `no-module` and 392 were `v2-pipe-no-module`. The median CPU time alone exceeded the 33.3 ms budget for 30 FPS. These trials do not establish visual correctness, open-world controls, GPU stability or gameplay FPS.
+
+## How many refused pointers use the page-table helper?
+
+**Run by** [@gmankab](https://github.com/gmankab) on the same Fedora Linux 45 host and Linux native null recorder. Both 255-second trials used #805 and #806, live translation and the prebuilt plans. The two local probes on `test/psvi-srt-helper` cannot change Vulkan recording. I used [upstream's page-table classification](https://git.disroot.org/flo/kyty/commit/bae9a21e0b0683bb281c96a232ed3b41eea2216e) as a starting point. A page-table read anywhere in the dependency graph could also occur alongside a raw pointer. I looked specifically for a direct call returning zero on a miss or a page entry plus a masked offset.
+
+- **helper** required all conversions in the module to consume a recognized helper result.
+- **helper2** allowed other conversions only when their dependency graph did not reach the flattened SRT and the helper group did. Both probes kept the refusal for pointers flagged as written through.
+
+| Heavy-flip results | helper | helper2 |
+|---|---:|---:|
+| Completed heavy flips | 212 | 236 |
+| Checks passing the helper rule | 22,246 | 22,725 |
+| SRT refusals remaining | 107,489 | 124,280 |
+| Slot placeholders | 55 | 140 |
+| Zero address pairs | 12,349 | 10,747 |
+| Other address pairs | 49,391 | 45,234 |
+| No constant adjacent pair identified | 45,694 | 68,159 |
+| Median CPU time | 71.31 ms | 74.02 ms |
+| 95th percentile CPU time | 218.59 ms | 423.85 ms |
+
+The four categories partition the remaining SRT refusals. All were classified as loads. Checks include revalidation and may still fail at a later stage. The [operation counts](../../../data/benchmarks/gmankab/2026-12-15-kyty-helper.csv) show no affected indirect consumers recorded. Different command streams prevent a speed comparison. Neither probe establishes that device addresses, descriptor contents or GPU execution are correct.
+
+In **helper2**, the median `us.resolve` was 40.48 ms, including initial resolution and revalidation work. Recording took 13.95 ms and recipe preparation took 5.21 ms at the median. The stage medians are independent. Resolution alone exceeded 33.3 ms on this workload, before GPU execution. The next profiling question is how much of that time goes to repeated resolution.
