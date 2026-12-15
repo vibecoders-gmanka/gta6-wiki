@@ -1,0 +1,7 @@
+writer,match,records,writer_ops,record_addresses,x_field_above_2_pow_22
+frequent,overlap,15,5,3,15
+frequent,wildcard,0,0,0,0
+frequent,none,0,0,0,0
+other,overlap,1,1,1,0
+other,wildcard,0,0,0,0
+other,none,0,0,0,0
