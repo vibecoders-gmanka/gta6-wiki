@@ -39,3 +39,11 @@ I tested this in [AnyPS5 #1267](https://github.com/simnJS/AnyPS5/pull/1267) on t
 Both the upstream layout and the split mirror returned the updated values. In a separate split-mirror control I kept the first result by omitting the second dispatch. The new check failed as intended. Restoring that dispatch passed. [All five runs with validation and import counters](../../../data/benchmarks/gmankab/2026-12-15-anykyty-rewrite.csv)
 
 Each passing run recorded five populated imports totaling 80 KiB, including two holes filled later. All five were released. The two unsplit runs each reported the existing buffer-size error in #736. The three split runs had no validation errors. This confirms visibility after a completed read in the fixture. It does not establish which path gameplay shaders use or how concurrent access performs.
+
+## Does the split mirror preserve shader cache selection?
+
+I built birdmarty’s [AnyPS5 #1224](https://github.com/simnJS/AnyPS5/pull/1224) on AnyKyty and ran the synthetic replay only on the [split mirror](https://github.com/gmankab/simnjs-anyps5/commit/4badc470875a6f22e2450471c253a6e7d6e7e8df) with the same three commits applied through [6e01476778c](https://github.com/simnJS/AnyPS5/commit/6e01476778c). I set `KYTY_LOCAL_SPLIT_MIRROR=1` and `KYTY_HOST_IMPORT_DMA_BUF=0` to isolate shader selection from host imports.
+
+The cached exact pipeline matched the seed output and served zero generic draws. Both cache misses used the generic fallback and matched the exact control. The repeated miss recorded zero shader translations and zero compiles. All five replay processes loaded Vulkan validation with synchronization checks enabled. I found no validation errors, synchronization hazards or kernel GPU resets.
+
+The full CTest took 52.83 seconds. It checks output and pipeline selection. Gameplay FPS remains unmeasured.
