@@ -132,3 +132,33 @@ flock -n "$HOME/.psvi-gpu.lock" timeout 300s cargo test --offline --locked -p ps
 ```
 
 The results favor direct reads for single-use data and GPU staging for repeated reads on this setup. The benchmark branch is test-only. A live path would have to keep CPU writes and remaps away from queued reads until completion. The measurements do not establish an FPS gain or a safe live import policy.
+
+## Does staging still help when the CPU must take a snapshot?
+
+I added an opt-in path to Kyty’s serial bank uploader on [the experimental branch](https://git.disroot.org/gmanka/kyty/src/branch/test/psvi-staged-banks). With `PSVI_V2_STAGE_BANKS=1`, the CPU reads guest bytes directly into a reusable 64 MiB system-memory buffer. The GPU transfers them into a committed sparse bank. The uploader waits before reusing the snapshot. This removes the need for the GPU to read mutable guest pages. It still costs one CPU copy and one GPU transfer. The ordinary path reads into a vector, then the CPU writes the bank.
+
+I ran Kyty’s actual `upload_banks` function with a synthetic reader on Linux native RADV. Each pass used 3,755.81 MiB across 47 heavy-flip sizes. I first packed the data into 94 windows. I then divided each flip’s blocks as evenly as possible across the recorded number of contiguous backing runs, giving 3,041 windows. Their individual sizes and the actual number of guest upload requests are unknown from these aggregates.
+
+| Minimum staged size | Distribution | Ordinary ms | Opt-in ms | MiB staged per pass |
+| --- | --- | ---: | ---: | ---: |
+| [1 MiB](https://git.disroot.org/gmanka/kyty/commit/07c017764b1bdd1e148b5806756dcac859566470) | Packed | 888.94 | 729.70 | 3,755.00 |
+| 1 MiB | Even | 758.78 | 943.61 | 3,243.50 |
+| [8 MiB](https://git.disroot.org/gmanka/kyty/commit/7508ccde4eace231317c7bef41e827afd23c3d09) | Packed | 909.13 | 737.38 | 3,655.94 |
+| 8 MiB | Even | 751.69 | 753.79 | 0 |
+
+The 1 MiB cutoff made the even distribution 24% slower. I raised the minimum to 8 MiB, which kept all small transfers in that distribution on the ordinary path. The packed workload still took 19% less time. That result depends on the distribution. I kept the experiment off by default.
+
+[Per-flip counters](../../../data/benchmarks/gmankab/2026-12-15-kyty-bank-feed.csv) use pass order ordinary, opt-in, opt-in, ordinary. The table averages two complete passes per cell. The timer includes collecting dirty pages, reading the synthetic source, writing the bank and waiting for staged transfers. It excludes setup and verification. I stopped an initial attempt because direct CPU verification of VRAM was too slow. For every completed run I copied each result to cached system memory after timing and compared all bytes. I also checked read cancellation, zero-fill, retry without another CPU write, and unchanged neighboring bytes. No Vulkan validation errors were reported.
+
+To run the ignored fixture with the same driver and validation environment as the previous section, set `WIKI` to the wiki checkout and run from the test branch.
+
+```bash
+sizes="$WIKI/data/benchmarks/gmankab/2026-12-15-kyty-heavy-prefetch.csv"
+export BLOCK_COUNTS=$(awk -F, 'NR>1{print $10/65536}' "$sizes" | paste -sd,)
+unset BLOCK_RUNS
+flock -n "$HOME/.psvi-gpu.lock" timeout 300s cargo test --offline -p psvi-core-v2 --lib --locked staged_bank_feed -- --ignored --nocapture --test-threads=1
+export BLOCK_RUNS=$(awk -F, 'NR>1{print $12}' "$sizes" | paste -sd,)
+flock -n "$HOME/.psvi-gpu.lock" timeout 300s cargo test --offline -p psvi-core-v2 --lib --locked staged_bank_feed -- --ignored --nocapture --test-threads=1
+```
+
+The fixture selects each path programmatically. It does not test the launch switch in a running title or measure gameplay FPS.
