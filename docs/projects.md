@@ -724,3 +724,25 @@ In [AnyPS5 #1059](https://github.com/simnJS/AnyPS5/pull/1059), @gmankab reproduc
 [Molier #4](https://github.com/Molier/KytyPS5/pull/4) still points to `ac1fb2b6`, the revision in [@gmankab’s December 4 test](benchmarks/gmankab/2026-12-04-molier-kytyps5-pr4.md). The [latest page-tracking experiment in AnyKyty #715](https://github.com/simnJS/AnyPS5/issues/715#issuecomment-7527803457) reduced some readbacks. The author put the FPS difference within run-to-run variation.
 
 Flo merged the [CPU tracking benchmark](https://git.disroot.org/flo/kyty/pulls/716). The [hardware test](https://git.disroot.org/flo/kyty/pulls/717) moved to `psvi-coherence` after review. The [current command](benchmarks/gmankab/2026-12-12-kyty-memfd-export.md#retest-after-review) checks GPU writes to the same exported pages. [#719](https://git.disroot.org/flo/kyty/pulls/719) corrects the FPS script for irregular report intervals.
+
+## December 15, 2026 · PS5 runtime and fork review
+
+[@gmankab](https://github.com/gmankab) checked GitHub, Disroot, Reddit and public X search results. The search produced no reproducible RX 6800 open-world frame rate. A [BC-250 benchmark author](https://www.reddit.com/r/BC250Gaming/comments/1yk363o/benchmark_tool_gta6_kytyps5/) described replaying a five-minute drive with periodic position corrections. The post said results were still pending. The BC-250 runs a different GPU backend.
+
+GitHub counts below include inherited contributors. PR counts are open and total at the time of the check. Each link pins the revision reviewed. These are source observations.
+
+| Repository and revision | Stars | Contributors | PRs open / total | Change to investigate |
+|---|---:|---:|---:|---|
+| [simnJS/AnyPS5](https://github.com/simnJS/AnyPS5/commit/92866dfb4fb7996ad1aa5e42505347da4f01523e) | 361 | 409 | 202 / 1,084 | AnyKyty integrated both split-buffer checks and the memory admission changes. |
+| [PaN1C27/KytyPS5](https://github.com/PaN1C27/KytyPS5/commit/8f4cca550fe276ffd5e88b067a53da49a7df961e) | 0 | 122 | 0 / 0 | CPU synchronization and GPU page tracking changed together. |
+| [Xx-LiDAF-xX/KytyPS5](https://github.com/Xx-LiDAF-xX/KytyPS5/commit/6621e46ebf951d527bcf17609a0699fff615c8bb) | 3 | 122 | 0 / 0 | RDNA 2 shader handling of NaN and infinity and multiple color outputs. |
+| [gr33k/KytyPS5](https://github.com/gr33k/KytyPS5/commit/8e37e009aae753c7c9c878429d9a686408f0dfef) | 2 | 123 | 0 / 0 | Logs the pipeline before driver creation to identify the last one attempted. |
+| [birdmarty/AnyKyty](https://github.com/birdmarty/AnyKyty/commit/688dbf145d8d59521a9812740d7bee302cccd41b) | 1 | 410 | 0 / 1 | Selection of compute derivative groups. |
+| [mixstudiotech/agc-driver-for-anyps5](https://github.com/mixstudiotech/agc-driver-for-anyps5/commit/ba23c61ecdf150370d389a3394ea987e0d24116b) | 1 | 1 | 0 / 0 | AMD graphics work targets GFX12. The RX 6800 is RDNA 2. |
+| [MastaG/KytyPS5-Native, bc250](https://github.com/MastaG/KytyPS5-Native/commit/59731f79980aeaa5912d8638e08999c8f375b942) | 55 | 104 | 1 / 26 | The active BC-250 branch differs from the default branch. |
+
+In [AnyPS5 #736](https://github.com/simnJS/AnyPS5/issues/736#issuecomment-7685735736), @Alexofbulgaria reported the same distribution of validation failures on Windows with an Arc A770 as [our Linux native RX 6800 comparison](benchmarks/gmankab/2026-12-12-anykyty-split-mirror.md). Both used the experimental split branch. The maintainer merged [#1045](https://github.com/simnJS/AnyPS5/pull/1045) and [#1059](https://github.com/simnJS/AnyPS5/pull/1059). Those changes cover the missing offset and wrong-buffer cases. They leave the full-size runtime selection separate.
+
+[Flo’s core v2](https://git.disroot.org/flo/kyty/commit/665293a3544b83b5a40e1c7e642f63f602322d47) can now receive frame boundaries during live drive mode. The author traced growing CPU time to snapshots retained across frames. The switch defaults to off and leaves offline replays unchanged. [Slend](https://git.disroot.org/Slend/kyty/commit/aee1bef47eaf346ffb2c3fc5dd756dd3b3b48d62) added reporting per flip. [Itsmemarx](https://git.disroot.org/itsmemarx/kyty/commit/dfd721e010b72cae6249154a26d0f6bf8b59a025) added an offline driver compilation benchmark.
+
+Flo merged our [Linux memfd read benchmark](https://git.disroot.org/flo/kyty/pulls/725), [FPS calculation note](https://git.disroot.org/flo/kyty/pulls/726), [refusal report changes](https://git.disroot.org/flo/kyty/pulls/727), [ownership report repair](https://git.disroot.org/flo/kyty/pulls/728) and [shader compiler optimization](https://git.disroot.org/flo/kyty/pulls/729).
