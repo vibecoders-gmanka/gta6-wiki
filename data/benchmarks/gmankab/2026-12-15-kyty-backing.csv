@@ -1,0 +1,7 @@
+trial,phase,rows_with_traffic_or_heavy_ops,uploads,unavailable,hole,fragmented,contiguous_other,contiguous_aligned,changed
+backing,light,9745,8001601536,8001601536,0,0,0,0,0
+backing,heavy,79,4879187968,4879187968,0,0,0,0,0
+backing-pages,light,10362,8239398912,0,0,42467328,6153404416,2041315328,2211840
+backing-pages,heavy,0,0,0,0,0,0,0,0
+backing-retry,light,9550,8008876032,0,0,48955392,6087098368,1872822272,0
+backing-retry,heavy,81,8106180608,0,3702784,1985429504,4488937472,1628110848,0

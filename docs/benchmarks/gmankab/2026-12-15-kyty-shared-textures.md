@@ -25,3 +25,22 @@ I withheld a bank mapping during a read and restored it for the retry. In the in
 [The patched revision](https://git.disroot.org/gmanka/kyty/commit/840fdcdca6de5fec86bb3633805d9fdddeae0799) passed 20/20 color and depth checks and 12/12 sampling checks on each backend. The CPU test also confirmed that a failure on the second of three copies leaves only the last two pending. I found no validation errors or synchronization hazards. The pull requests include the commands and environment settings.
 
 These are correctness tests. Open-world FPS with and without shared memory remains unmeasured.
+
+## How much upload traffic comes from contiguous guest memory?
+
+Kyty [landed the shared-bank fixture](https://git.disroot.org/flo/kyty/commit/5dcda2697). For a separate experiment I used local revision `d8d153452` on the same Linux native machine. I counted the bytes requested by the guest upload reader and classified each entire request using the emulator’s page table. I left the ordinary copy path in place. The release renderer SHA-256 was `e0601d114c3f54e5f4fdb12483315aaf4e46267c77bdcbf67c56a6bd8cd06a9f` for all three trials.
+
+I used a 6 GiB managed allocation limit, a 128 MiB idle texture target, a 32 MiB tile-back reserve, pool release and descriptor snapshot reuse. Each run used the same warm cache seed and one Cross input after flip 7,193. The renderer discarded submissions in dry mode. I counted a flip as heavy at 600 operations or more.
+
+- With `KYTY_PSVI_SEAM` unset, the renderer lacked a page table for every recorded upload. This says nothing about physical fragmentation.
+- With `KYTY_PSVI_SEAM=pages`, the host granted the requested page table. The first attempt ended with the recurring null-address fault before any heavy flips. The mapping generation changed during walks covering 2,211,840 bytes.
+- An identical retry reached the 255-second limit. All 9,631 reported upload totals matched the sums of their classes. There were 9,633 discarded submissions and 81 heavy flips. Neither host guard fired. Device-wide VRAM peaked at 3,076 MiB.
+
+| Whole-request classification in the retry’s heavy flips | Traffic | Share |
+| --- | ---: | ---: |
+| Contiguous with guest address, backing offset and length aligned to 64 KiB | 1,552.69 MiB | 20.08% |
+| Contiguous with at least one alignment mismatch | 4,280.98 MiB | 55.38% |
+| Fully backed across multiple runs | 1,893.45 MiB | 24.49% |
+| Missing or out-of-bounds page | 3.53 MiB | 0.05% |
+
+[Byte counts by run and phase](../../../data/benchmarks/gmankab/2026-12-15-kyty-backing.csv) include repeat reads. They measure traffic, not unique pages or recoverable memory. Alignment here is a screening criterion for Kyty’s 64 KiB blocks. Smaller portions of other requests may qualify. A stable generation during a walk cannot guarantee that the CPU will leave the pages unchanged until GPU completion. No guest data was imported in these dry runs.
