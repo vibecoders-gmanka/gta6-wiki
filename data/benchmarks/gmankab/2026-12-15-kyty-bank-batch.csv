@@ -1,0 +1,57 @@
+pair,version,case,blocks,calls,total_us,us_per_block,take_us_per_block,zero_us_per_block,bind_us_per_block
+1,verify,single,64,64,5435.6,84.93,1.39,20.84,61.28
+1,verify,scattered-batch,256,1,14555.7,56.86,0.3,18.99,37.39
+1,verify,contiguous-16MiB,256,1,5307.7,20.73,0.31,19.61,0.71
+1,verify,contiguous-256MiB,4096,1,87326.0,21.32,4.7,16.29,0.18
+1,verify,contiguous-256MiB (no zeroing),4096,1,25653.2,6.26,5.98,0.0,0.18
+1,verify,contiguous-256MiB-reused (no zeroing),4096,1,26022.0,6.35,6.07,0.0,0.18
+1,verify,contiguous-256MiB-reused,4096,1,87193.4,21.29,6.13,14.84,0.22
+1,gpu,single,64,64,5695.4,88.99,1.46,20.39,65.78
+1,gpu,scattered-batch,256,1,32412.1,126.61,0.09,87.86,38.37
+1,gpu,contiguous-16MiB,256,1,1335.9,5.22,0.29,2.9,1.89
+1,gpu,contiguous-256MiB,4096,1,36588.6,8.93,4.65,3.96,0.18
+1,gpu,contiguous-256MiB (no zeroing),4096,1,26168.8,6.39,6.1,0.0,0.18
+1,gpu,contiguous-256MiB-reused (no zeroing),4096,1,26114.0,6.38,6.08,0.0,0.19
+1,gpu,contiguous-256MiB-reused,4096,1,49034.3,11.97,6.31,5.19,0.19
+2,verify,single,64,64,5934.1,92.72,1.43,21.37,68.65
+2,verify,scattered-batch,256,1,14550.6,56.84,0.32,19.11,37.23
+2,verify,contiguous-16MiB,256,1,5210.2,20.35,0.3,19.03,0.91
+2,verify,contiguous-256MiB,4096,1,89643.0,21.89,4.98,16.57,0.18
+2,verify,contiguous-256MiB (no zeroing),4096,1,27383.0,6.69,6.4,0.0,0.18
+2,verify,contiguous-256MiB-reused (no zeroing),4096,1,27672.7,6.76,6.39,0.0,0.26
+2,verify,contiguous-256MiB-reused,4096,1,90506.6,22.1,6.57,15.24,0.18
+2,gpu,single,64,64,6148.3,96.07,1.47,21.06,72.24
+2,gpu,scattered-batch,256,1,32337.9,126.32,0.09,88.95,36.98
+2,gpu,contiguous-16MiB,256,1,1060.0,4.14,0.17,2.97,0.88
+2,gpu,contiguous-256MiB,4096,1,37115.9,9.06,4.79,3.83,0.29
+2,gpu,contiguous-256MiB (no zeroing),4096,1,26387.9,6.44,6.13,0.0,0.2
+2,gpu,contiguous-256MiB-reused (no zeroing),4096,1,26883.1,6.56,6.23,0.0,0.21
+2,gpu,contiguous-256MiB-reused,4096,1,65469.9,15.98,6.09,9.5,0.2
+3,verify,single,64,64,5686.9,88.86,1.41,21.06,64.99
+3,verify,scattered-batch,256,1,14475.6,56.55,0.3,18.84,37.22
+3,verify,contiguous-16MiB,256,1,5119.1,20.0,0.31,18.9,0.67
+3,verify,contiguous-256MiB,4096,1,93906.6,22.93,7.04,15.55,0.19
+3,verify,contiguous-256MiB (no zeroing),4096,1,27259.8,6.66,6.38,0.0,0.17
+3,verify,contiguous-256MiB-reused (no zeroing),4096,1,27624.6,6.74,6.47,0.0,0.17
+3,verify,contiguous-256MiB-reused,4096,1,90575.6,22.11,6.55,15.28,0.17
+3,gpu,single,64,64,5938.0,92.78,1.99,21.72,67.67
+3,gpu,scattered-batch,256,1,28984.8,113.22,0.1,75.22,37.64
+3,gpu,contiguous-16MiB,256,1,1257.3,4.91,0.2,2.95,1.63
+3,gpu,contiguous-256MiB,4096,1,48725.2,11.9,6.51,5.05,0.18
+3,gpu,contiguous-256MiB (no zeroing),4096,1,25480.1,6.22,5.93,0.0,0.18
+3,gpu,contiguous-256MiB-reused (no zeroing),4096,1,26304.5,6.42,6.12,0.0,0.19
+3,gpu,contiguous-256MiB-reused,4096,1,55019.2,13.43,6.48,6.46,0.21
+4,verify,single,64,64,5691.7,88.93,1.49,21.48,64.57
+4,verify,scattered-batch,256,1,16825.5,65.72,0.32,18.86,46.25
+4,verify,contiguous-16MiB,256,1,6003.4,23.45,0.37,21.56,1.35
+4,verify,contiguous-256MiB,4096,1,93393.7,22.8,6.61,15.84,0.21
+4,verify,contiguous-256MiB (no zeroing),4096,1,25834.3,6.31,6.03,0.0,0.18
+4,verify,contiguous-256MiB-reused (no zeroing),4096,1,28681.0,7.0,6.68,0.0,0.21
+4,verify,contiguous-256MiB-reused,4096,1,90220.3,22.03,6.75,14.99,0.18
+4,gpu,single,64,64,6055.8,94.62,1.58,21.25,70.4
+4,gpu,scattered-batch,256,1,29884.2,116.74,0.08,78.94,37.41
+4,gpu,contiguous-16MiB,256,1,1298.1,5.07,0.21,3.55,1.18
+4,gpu,contiguous-256MiB,4096,1,53715.4,13.11,7.45,5.32,0.19
+4,gpu,contiguous-256MiB (no zeroing),4096,1,27529.6,6.72,6.41,0.0,0.2
+4,gpu,contiguous-256MiB-reused (no zeroing),4096,1,26742.4,6.53,6.23,0.0,0.19
+4,gpu,contiguous-256MiB-reused,4096,1,48179.0,11.76,6.35,5.08,0.19
