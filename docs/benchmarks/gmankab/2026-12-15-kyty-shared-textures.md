@@ -69,3 +69,9 @@ I repeated the warm-cache Linux native dry run twice with the page table enabled
 Both attempts ended at the same null-address fault before any flip reached 600 operations. Neither host guard fired. [The CSV](../../../data/benchmarks/gmankab/2026-12-15-kyty-runs.csv) counts rows with upload traffic or heavy operations, so it omits two zero-traffic flips in attempt 2. All traffic columns are bytes except `block_runs`, which counts contiguous runs containing at least one complete 64 KiB block. The block and page columns overlap.
 
 These figures only cover startup. They show how much traffic meets the alignment condition. They cannot establish how long a page stays valid, how many bytes could safely skip a copy, or what happens to gameplay FPS.
+
+## Does a deferred read wait for the current writer?
+
+I tested [Kyty #832](https://git.disroot.org/flo/kyty/pulls/832) with two simulated timeline cases. On [the base revision](https://git.disroot.org/flo/kyty/commit/b36f00091456e1cdb60682da5696c12ad1c09904), a deferred request read the bank once before a replacement writer completed. A second test entered the flush hook after the resolver dropped the page. Refreshing the current request before the flush prevented both operations. The focused suite went from 8/10 to 10/10. The sync and FFI suites passed 476 tests with seven ignored.
+
+I ran the existing single-writer GPU fault test separately on Linux native RX 6800 RADV with synchronization validation. All 13 checks passed. The CPU read waited behind a closed gate, deferred once and completed once. It saw the GPU-written half and the untouched CPU half. In this one trial the fetch took 1,074 µs from gate opening to service, including 361 µs spent copying. The hardware test still copies the page. It does not cover the replacement-writer case or establish a link to the startup fault.
