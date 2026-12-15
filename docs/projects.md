@@ -761,3 +761,7 @@ Of the eleven gurtgg changes listed in the report, seven had merged by the time 
 [@gmankab](https://github.com/gmankab) checked [superSniper4576154’s latest measurements](https://github.com/boykopovar/AnyPS5/discussions/27523#discussioncomment-20412098). Standing at a prison cell window on the Windows 11, Ryzen 9 9950X3D and RTX 3090 system described above, the author reported 3.1–3.2 FPS at 4K output and 3.7 FPS at 1080p. The frame preparation thread took about 230 ms and 220 ms respectively. The author counted about 140 GPU readbacks per frame.
 
 The author reported that [AnyKyty #1032](https://github.com/simnJS/AnyPS5/pull/1032) increased frame time from 315 to 335 ms in that scene. This change tracks CPU reads of tiled images written by the GPU. It is part of the public code. I found no public AnyKyty branch in [the tester’s fork](https://github.com/superSniper4576154/AnyPS5/branches) matching their experimental build. These figures describe a stationary prison scene on the tester’s hardware. Linux native RX 6800 open-world performance is still unknown.
+
+### December 15 follow-up on AnyKyty-Kleiner
+
+[@gmankab](https://github.com/gmankab) checked the [fork’s December 15 status report](https://github.com/kleinergoo7/AnyKyty-Kleiner/blob/c030b0186da438a743656f9a1d984505ec213113/docs/dev/CURRENT_STATE.md). The maintainer reports about 590 seconds of runtime with loading screens and no demonstrated 3D gameplay frame rate. The fork’s own 3 FPS player-control target remains unmet. I excluded that duration from gameplay comparisons.
