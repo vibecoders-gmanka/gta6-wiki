@@ -56,3 +56,16 @@ For [Kyty #831](https://git.disroot.org/flo/kyty/pulls/831), I ran [the render-t
 | RX 6800 shared allocation | 22/22 | 0 |
 
 Both RGBA8 color and D32 depth matched the CPU reference. The two extra checks confirmed that the gap remained intact in each case. Vulkan validation reported no errors or synchronization hazards. The shared case still required 6,356,992 bytes of external memory including the gap. CPU access and GPU execution were serialized. These checks cover write placement and leave concurrent access and open-world FPS unmeasured.
+
+## How many complete blocks fit inside larger uploads?
+
+I repeated the warm-cache Linux native dry run twice with the page table enabled and local diagnostic revision `ec29713dd535bf8451f8232225ce9a93ec190501`. The settings and Cross input matched the whole-request experiment above. Within each contiguous run of backing memory I counted complete blocks aligned at both the guest and backing addresses. I excluded requests whose mapping generation changed during the walk. The denominator includes all upload traffic, including repeats.
+
+| Attempt | Discarded submissions | Whole requests aligned to 64 KiB | Complete 64 KiB blocks | Complete 4 KiB pages |
+| --- | ---: | ---: | ---: | ---: |
+| 1 | 11,155 | 25.97% | 95.82% | 99.97% |
+| 2 | 10,661 | 25.10% | 95.64% | 100.00% |
+
+Both attempts ended at the same null-address fault before any flip reached 600 operations. Neither host guard fired. [The CSV](../../../data/benchmarks/gmankab/2026-12-15-kyty-runs.csv) counts rows with upload traffic or heavy operations, so it omits two zero-traffic flips in attempt 2. All traffic columns are bytes except `block_runs`, which counts contiguous runs containing at least one complete 64 KiB block. The block and page columns overlap.
+
+These figures only cover startup. They show how much traffic meets the alignment condition. They cannot establish how long a page stays valid, how many bytes could safely skip a copy, or what happens to gameplay FPS.

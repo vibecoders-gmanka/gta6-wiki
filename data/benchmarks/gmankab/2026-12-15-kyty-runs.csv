@@ -1,0 +1,5 @@
+trial,phase,rows_with_traffic_or_heavy_ops,uploads,unavailable,hole,fragmented,contiguous_other,contiguous_aligned,changed,blocks64,pages4,block_runs,fragment_blocks64
+1,light,11155,8371388416,0,0,98205696,6096601088,2174353408,2228224,8021409792,8369160192,1490,97976320
+1,heavy,0,0,0,0,0,0,0,0,0,0,0,0
+2,light,10659,8261632000,0,0,43352064,6144327680,2073952256,0,7901085696,8261632000,1472,43319296
+2,heavy,0,0,0,0,0,0,0,0,0,0,0,0
